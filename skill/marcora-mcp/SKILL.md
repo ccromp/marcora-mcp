@@ -4,7 +4,7 @@ description: "Use this skill BEFORE calling any Marcora MCP tool (create_content
 license: MIT
 metadata:
   mcp-server: marcora
-  version: 0.8.7
+  version: 0.8.8
 ---
 
 # Marcora AI Workflows
@@ -58,6 +58,7 @@ The Marcora MCP server is hosted; the user's MCP client connects directly. You d
 | Review, approve, edit, or discard proposed updates to existing documents (from update-mode plans, playbook steps, or workflows) | `list_document_updates`, `get_document_update`, `approve_document_update`, `discard_document_update` | `references/plans-and-playbooks.md` |
 | Create a blueprint (template), or browse / import one from the Blueprint Exchange | `create_blueprint`, `list_community_blueprints` | `references/blueprints.md` |
 | Share a document externally or export it to Word | `create_external_share`, `convert_markdown_to_word_doc` | `references/share-and-export.md` |
+| Publish a document to a connected app destination (Google Docs, Notion, etc.), update linked copies, or check publish status | `publish_content` | `references/share-and-export.md` |
 
 Also on demand:
 - **Two tools look like they both fit** (documents vs context items, briefs, editing vs the Content Assistant, refreshing web pages, search vs browse, teams) → `references/choosing-tools.md`.
@@ -66,6 +67,21 @@ Also on demand:
 - **A call you are unsure about, or a convention you don't recognise** → `references/pitfalls-and-conventions.md`.
 
 **Workflow vs. Playbook.** A *playbook* produces a batch of content plans for a human to produce. A *workflow* runs an agent through arbitrary steps in the background. "Save this content sequence as a template" → playbook. "Every Monday, sweep competitor blogs and email me a digest" → workflow.
+
+### What only the Marcora agent can do
+
+Outside MCP clients cannot start or continue a Marcora agent thread. Before attempting a task below (or waiting for a refusal), tell the user that only the **Marcora agent** can do it — and that they can ask the Marcora agent in the **Marcora app** or in **Slack, Microsoft Teams, Google Chat, or Discord**:
+
+- **Agent memory** — explicitly asking Marcora to remember, recall, or forget something across conversations.
+- **Deleting or archiving items, and context history** — requesting deletion of content, context items, collections, projects, or workflows, archiving projects or workflows, or viewing and restoring context-item revision history. *(Confirming a deletion or archive request uses the **Review changes** card in the Marcora web app.)*
+- **Built-in workflow templates** — browsing Marcora's built-in workflow templates, previewing or setting up a workflow from a template, or saving an existing workflow as a template.
+- **Workflow team notes** — adding or listing workflow team notes. *(Withdrawing a note happens in the Marcora web app.)*
+- **Legacy workflow document-update history** — reading legacy per-workflow document-update history. *(Unified document-update review — `list_document_updates`, `get_document_update`, `approve_document_update`, `discard_document_update` — works over external MCP; ChatGPT sees plan updates only.)*
+- **Running playbook `action` steps** — external MCP clients can create and read `kind: "action"` playbook steps, while running the step itself executes through the owner's Marcora agent using their connected apps.
+
+Some actions also have **web-app-only finishers** (even a chat-app Marcora agent returns a web app link for these): confirming a deletion or archive request, finishing ICP buyer research setup, setting up publish destinations (`publish_content` `setup_url`), turning on or editing a custom workflow schedule (**Resume schedule**), and withdrawing a workflow note.
+
+Client-specific MCP limits (not agent-only): ChatGPT hides Marcora's workflow tools, workflow playbook steps, and workflow-sourced document updates (ask the Marcora agent in the Marcora app or in Slack, Microsoft Teams, Google Chat, or Discord); Slack's AI hides blueprint creation (ask the Marcora agent instead — in the Marcora app or in Slack, Microsoft Teams, Google Chat, or Discord). See `references/choosing-tools.md` for details.
 
 ---
 

@@ -44,7 +44,7 @@ When things go wrong, surface the raw error to the user — don't silently retry
 
 **Symptom.** You create a workflow, set it Active, and tell the user it's live — and nothing ever runs on its schedule. Or the user asks to "pause" a workflow and `update_workflow status:"paused"` is refused.
 
-**Cause.** A workflow has two independent switches. The workflow is **Active** or **Inactive**; its schedule is **On** or **Paused**. Scheduled runs need both — Active **and** On. `create_workflow` saves the workflow Inactive and every schedule Paused, and no MCP tool can turn a schedule On: only the user can, in the app, with **Resume schedule**. There is no `paused` workflow status; `status` accepts only `active`, `inactive` and `archived`.
+**Cause.** A workflow has two independent switches. The workflow is **Active** or **Inactive**; its schedule is **On** or **Paused**. Scheduled runs need both — Active **and** On. `create_workflow` saves the workflow Inactive by default and every schedule Paused, and no MCP tool can turn a schedule On: only the user can, in the app, with **Resume schedule**. There is no `paused` workflow status; `status` accepts only `active`, `inactive` and `archived`.
 
 **What to do.** Read `next_step` (from `create_workflow` / `update_workflow`) or `run_state` (from `get_workflow`) and lead your reply with it — it is computed from what was actually saved. Whenever you say a workflow is Active, say in the same sentence whether its schedule is On, Paused, or absent. If the schedule is Paused, hand the user the workflow's `link_url` exactly as returned and ask them to click **Resume schedule**. To stop scheduled runs but keep manual runs, the user pauses the schedule in the app; to stop everything, set the workflow `inactive`.
 
@@ -83,6 +83,16 @@ Don't show the user a UUID like `7b2c4f...` as an identifier. Surface the human-
 **Cause.** Creating new documents, workspace-level context management, grounding/CI fixes, share-link analytics, and connected-app call imports require an active `Admin` or `Creator` role (`create_project` `team_visibility: "team"` makes a project visible to team Admins, Creators, and Viewers). (`find_app` works for any active team role.) Collaborators can read and update project-scoped content (`get_content`, `update_content`) in their projects.
 
 **What to do.** Check `marcora:get_current_user_info` (`teams[].your_role`), explain that an Admin or Creator role is required, and suggest asking a workspace Admin to upgrade their role if needed.
+
+---
+
+## E22 — Task requires the Marcora agent (or is restricted in ChatGPT / Slack's AI)
+
+**Symptom.** The user asks for agent memory (remember/recall/forget), item deletion or archiving, context-item revision history, setting up a workflow from a built-in template or saving one as a template, workflow team notes, legacy workflow document-update reads, or running a playbook `action` step — or ChatGPT refuses a workflow tool / workflow-step playbook edit (`"Workflows aren't available in ChatGPT..."`), or Slack's AI refuses blueprint creation (`"Creating blueprints isn't available through Slack's AI..."`).
+
+**Cause.** External MCP clients do not expose the interactive Marcora agent tools, and ChatGPT and Slack's AI each hide specific tool sets (`references/choosing-tools.md`).
+
+**What to do.** Tell the user the Marcora agent can handle it — in the **Marcora app** or in **Slack, Microsoft Teams, Google Chat, or Discord** (and in Slack, distinguish Slack's own AI from the Marcora agent in Slack). If the task includes a web-app-only finisher (confirming a deletion/archive on the **Review changes** card, finishing ICP buyer research setup, setting up a publish destination, turning a workflow schedule On with **Resume schedule**, or withdrawing a workflow note), mention that the Marcora agent will provide a link to finish that step in the Marcora web app.
 
 ---
 
