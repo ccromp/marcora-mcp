@@ -4,7 +4,7 @@ description: "Use this skill BEFORE calling any Marcora MCP tool (create_content
 license: MIT
 metadata:
   mcp-server: marcora
-  version: 0.8.8
+  version: 0.8.9
 ---
 
 # Marcora AI Workflows
@@ -53,7 +53,7 @@ The Marcora MCP server is hosted; the user's MCP client connects directly. You d
 | Find or browse curated Enablement Hub documents (battlecards, objection handling, case studies, pricing guides; when Enablement is enabled for the team) | `find_enablement_documents` | `references/choosing-tools.md` |
 | Read or change Brand Foundation (company overview, brand voice, writing style, writing examples) | `get_brand_foundation`, `update_brand_foundation` | `references/brand-foundation.md` |
 | Check a document's claims against the library ("is this accurate?", "does it contradict anything?"), answer Context Intelligence questions, apply fixes, or undo an applied fix | `check_content_grounding`, `list_ci_findings`, `answer_finding_question`, `apply_finding_fix`, `undo_finding_fix` | `references/grounding.md`, then `references/grounding-recipe.md` to run a check end to end |
-| Make something reusable, recurring or scheduled ("every Monday…", "automate this", "an agent that does X"); build, activate or run a workflow | `create_workflow` and the workflow tools | `references/workflows.md` |
+| Make something reusable, recurring or scheduled ("every Monday…", "automate this", "an agent that does X"); build, activate or run a workflow; or set up Competitor watch from a template | `create_workflow`, `get_setup_workflow_template`, `preview_competitor_watch_setup`, `setup_competitor_watch` | `references/workflows.md` |
 | Plan content (a launch calendar, ideas on the plans board), produce a plan, save / run a reusable sequence of content (playbook), or follow a running playbook cycle (what is due, add or attach a step, complete a step, generate all its content) | `create_plan`, `produce_plan`, playbook and cycle tools | `references/plans-and-playbooks.md` |
 | Review, approve, edit, or discard proposed updates to existing documents (from update-mode plans, playbook steps, or workflows) | `list_document_updates`, `get_document_update`, `approve_document_update`, `discard_document_update` | `references/plans-and-playbooks.md` |
 | Create a blueprint (template), or browse / import one from the Blueprint Exchange | `create_blueprint`, `list_community_blueprints` | `references/blueprints.md` |
@@ -74,7 +74,7 @@ Outside MCP clients cannot start or continue a Marcora agent thread. Before atte
 
 - **Agent memory** — explicitly asking Marcora to remember, recall, or forget something across conversations.
 - **Deleting or archiving items, and context history** — requesting deletion of content, context items, collections, projects, or workflows, archiving projects or workflows, or viewing and restoring context-item revision history. *(Confirming a deletion or archive request uses the **Review changes** card in the Marcora web app.)*
-- **Built-in workflow templates** — browsing Marcora's built-in workflow templates, previewing or setting up a workflow from a template, or saving an existing workflow as a template.
+- **Built-in workflow templates** — browsing workflow templates, previewing or setting up a workflow from one, or saving an existing workflow as a template. Exception: MCP clients other than ChatGPT can list templates and set up Competitor watch with `list_setup_workflow_templates`, `get_setup_workflow_template`, `preview_competitor_watch_setup` and `setup_competitor_watch` (see `references/workflows.md`). Saving a workflow as a template stays agent-only.
 - **Workflow team notes** — adding or listing workflow team notes. *(Withdrawing a note happens in the Marcora web app.)*
 - **Legacy workflow document-update history** — reading legacy per-workflow document-update history. *(Unified document-update review — `list_document_updates`, `get_document_update`, `approve_document_update`, `discard_document_update` — works over external MCP; ChatGPT sees plan updates only.)*
 - **Running playbook `action` steps** — external MCP clients can create and read `kind: "action"` playbook steps, while running the step itself executes through the owner's Marcora agent using their connected apps.

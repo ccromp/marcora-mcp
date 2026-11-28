@@ -120,6 +120,19 @@ Neither error returns any context or the project's brief.
 - Add credits or upgrade through the link in the message, then retry.
 - Check what's left with `get_current_user_info` (`teams[].ai_credits_available`).
 
+### Competitor watch setup errors (`confirmation_token_*`, `slack_*`, `app_only_template`, `unsafe_url`)
+
+**Cause:**
+- `confirmation_token_required`, `confirmation_token_expired`, `confirmation_token_invalid`, or `confirmation_token_mismatch` on `setup_competitor_watch`: activating (`activation: "active"`) or running (`run_now: true`) Competitor watch requires a ~1h `confirmation_token` from `preview_competitor_watch_setup` bound to the exact previewed team, template, inputs, and approximate `credit_estimate`.
+- `slack_not_connected` / `slack_connection_expired` / `needs_history_permission`: Slack is disconnected, expired, or lacks read-history permission for a public `chat_channel`.
+- `app_only_template`: templates such as `icp-buyer-research` and `publish-to-app` must be set up in the Marcora app or via the Marcora agent.
+- `unsafe_url` on `suggest_competitor_watch_pages`: private, loopback, and metadata URLs are blocked; only public `https://` URLs are allowed.
+
+**Solutions:**
+- On token errors, call `preview_competitor_watch_setup` again with the current inputs, show the user the setup summary and approximate `credit_estimate`, and wait for confirmation before calling `setup_competitor_watch`.
+- On Slack errors, surface the returned `connect_action.href` or `details.action.href` link verbatim so the user can connect or grant permissions.
+- On `create_workflow` / `update_workflow`, built-in-only workflow blocks are refused because they can only be created from Marcora templates.
+
 ## Account Setup
 
 ### "Your Marcora account is still being set up"
