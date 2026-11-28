@@ -3066,7 +3066,7 @@ Create a new workflow template for the specified team (`team_id`). New workflows
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `name` | string | Yes | Human-readable workflow name. Confirm with the user before creating |
 | `description` | string | No | One or two sentences; becomes part of the runner's system prompt |
-| `steps` | array | Yes | Ordered list of steps. Each should be specific enough that a fresh agent can execute it without follow-up questions |
+| `steps` | array | Yes | Ordered list of steps. Each should be specific enough that a fresh agent can execute it without follow-up questions. Steps using built-in-only workflow blocks are refused (those blocks can only be created from Marcora templates) |
 | `inputs` | object | No | Declares what the workflow needs (e.g. `topic`, `date_range`) |
 | `allowed_tools` | array | **Yes** | **Required, non-empty.** The tools the runner agent is instructed to use when the workflow runs. A workflow cannot be created without an explicit allowlist. Prefer tight allowlists, especially for scheduled runs |
 | `tags` | string[] | No | Optional tags |
@@ -3097,7 +3097,7 @@ Partial update of a workflow — only the keys you send mutate; unspecified keys
 | `name` | string | No | New name |
 | `description` | string | No | New description |
 | `status` | string | No | `active`, `inactive`, or `archived` (use `archived` as soft-delete; restore with `inactive` or `active`) |
-| `steps` | array | No | Replacement step definitions |
+| `steps` | array | No | Replacement step definitions. Steps using built-in-only workflow blocks (which can only be created from Marcora templates) are refused |
 | `inputs` | object | No | Replacement input schema |
 | `allowed_tools` | array | No | Replacement list of the tools the runner agent is instructed to use. Overwrites the existing list |
 | `tags` | string[] | No | Replacement tags |
@@ -3169,3 +3169,148 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 - "Show me the latest runs of this workflow"
 - "What did that run do?"
 - "Show me the failed runs"
+
+---
+
+### `list_setup_workflow_templates`
+
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+
+Read-only. Lists published workflow templates eligible for external MCP setup (excludes app-only templates such as `icp-buyer-research` and `publish-to-app`).
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `scope` | string | No | Scope filter: `all` (default), `global`, `team`, or `private` |
+| `category` | string | No | Exact template category filter (e.g. `"Competitive intelligence"` or `"Custom workflows"`) |
+| `search` | string | No | Case-insensitive substring matched against template names and descriptions |
+| `cursor` | string (uuid) | No | `next_cursor` UUID from the previous page |
+| `limit` | integer | No | Maximum templates per page (1 to 100, default 20) |
+
+**Output:** `{ items, next_cursor }`. Each item includes `id`, `slug`, `version_id`, `version`, `name`, `description`, `category`, `scope` (`global` \| `team` \| `private`), `uses`, `saved_by_name`, `ask_field_labels`, and `prerequisite_summary` (`{ ready, checks }`).
+
+**Example prompts:**
+- "What workflow templates can we set up from here?"
+
+---
+
+### `get_setup_workflow_template`
+
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+
+Read-only. Returns setup `fields` schema, schedule and channel options, `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. Refuses app-only templates (`app_only_template`, such as `icp-buyer-research`).
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to |
+| `template_key` | string | No | Template UUID or URL-safe slug (never an integer id). Defaults to `competitor-watch` |
+| `version_id` | string (uuid) | No | Optional specific version UUID; omit for the latest published version |
+
+**Output:** `{ template, prerequisite_state, capabilities }`. `template` includes `id`, `slug`, `version_id`, `version`, `name`, `description`, `category`, `scope`, `uses`, `saved_by_name`, `can_retire`, `ask_field_labels`, `prerequisite_summary`, `fields`, `ui`, `prerequisites`, `blocks`, `panels`, `step_summary`, and optional `blueprint_defaults`.
+
+**Example prompts:**
+- "What fields and connections do I need to set up Competitor watch?"
+
+---
+
+### `suggest_competitor_watch_pages`
+
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+
+Read-only and free (`discovery_cost: null`). Suggests public competitor pages (pricing, changelog, docs, blog, features), company name aliases, and a YouTube channel for a competitor website URL using SSRF-protected discovery. Private, loopback, and metadata addresses are refused (`unsafe_url`).
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to |
+| `website` | string | Yes | Public `https://` URL of the competitor's website (up to 2048 characters) |
+| `template_key` | string | No | Optional template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
+| `field_key` | string | No | Target `website_list` setup field key (defaults to `"competitors"`) |
+
+**Output:** `{ suggestions, warnings, discovery_cost, names, youtube }`. Each suggestion carries `label`, `url`, `confidence` (`high` \| `medium` \| `low`), and `reason`; `discovery_cost` is `null`; `names` carries `suggested_name` and `aliases[]`; `youtube` carries `channel` (`channel_id`, `url`, `title`, `confidence`, `reason` or `null`).
+
+**Example prompts:**
+- "Find the best pages to watch on acme.com"
+
+---
+
+### `list_workflow_slack_channels`
+
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+
+Read-only. Lists the caller's Slack connections and channels for digest posting (`slack_channel`) or monitoring (`chat_channel`), or probes read-history permission for a chosen `channel_id`. When Slack is not connected or expired, calling without `channel_id` returns `connect_action` with an absolute link for the user; calling with `channel_id` refuses with `slack_not_connected` or `slack_connection_expired` instead.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to |
+| `connection_id` | integer | No | Optional Slack connection id from `connections[].id`; defaults to the primary active connection |
+| `channel_id` | string | No | Optional Slack channel ID (e.g. `"C012AB3CD"`) to probe history-reading permission instead of listing channels |
+| `search` | string | No | Optional substring filter on channel names (up to 100 characters) |
+| `cursor` | string | No | Pagination cursor (`next_cursor`) from the previous channel list response |
+| `limit` | integer | No | Maximum channels per page (1 to 200) |
+
+**Output:** `{ connected, state, connection_id, connections, connect_action, channels, next_cursor, probe }`. When `channel_id` is passed, `probe` contains `connection` (`ready` \| `expired` \| `needs_history_permission`), `channel_accepted`, `message`, and `action` (with an absolute `update_permissions=slack` link when permission is needed).
+
+**Example prompts:**
+- "Which Slack channels can we post our competitor digest to?"
+
+---
+
+### `preview_competitor_watch_setup`
+
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+
+Read-only (writes nothing). Validates Competitor watch setup `field_values`, resolves source readiness (Website, News, Calls, Slack chat, YouTube) with absolute connect links for any app needing connection, computes an approximate Studio Credit estimate (`credit_estimate` alongside `available_credits`), and issues a ~1-hour server-signed `confirmation_token` bound to user, team, template, normalized inputs, and `credit_estimate` (`null` when `field_errors` is non-empty).
+
+> **Required confirmation flow:** present the setup summary and `credit_estimate` (explicitly labelled **approximate**) to the user and wait for explicit confirmation of **this** preview before calling `setup_competitor_watch` with `activation: "active"` or `run_now: true`. Never pass a `confirmation_token` from a preview the user has not yet seen (do not preview and activate in the same turn).
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to |
+| `template_key` | string | No | Template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
+| `version_id` | string (uuid) | No | Optional template version UUID (defaults to latest published version) |
+| `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
+| `field_values` | object | No | Competitor watch setup values (`competitors[]`, `schedule`, `digest_enabled`, `slack_enabled`, `slack_channel`, `calls_enabled`, `calls_toolkit`, `chat_enabled`, `chat_channel`, `news_enabled`, `youtube_enabled`, `battlecard_enabled`, `meaningful_change_bar`, among others; `get_setup_workflow_template` lists every field) |
+
+**Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note }`.
+
+**Example prompts:**
+- "Preview a weekly Competitor watch for Acme and Globex and estimate credits"
+
+---
+
+### `setup_competitor_watch`
+
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+
+Creates and optionally activates (`activation: "active"`, workflow status Active and schedule On) and/or queues an initial first-look run (`run_now: true`, requires `activation: "active"`) for a Competitor watch workflow in the target team. Always call `preview_competitor_watch_setup` first, show the normalized summary and approximate `credit_estimate`, and pass `confirmation_token` from that user-confirmed preview when setting `activation: "active"` or `run_now: true`. If any inputs changed after confirmation, re-preview and ask again. Inactive drafts (`activation: "inactive"` or omitted, with `run_now: false`) need no `confirmation_token`. Refuses with `slack_not_connected` or `slack_connection_expired` (with `details.action.href`) when `slack_enabled` or `chat_enabled` is true without an active Slack connection; only a public channel can be read (`chat_channel`), while `slack_channel` can be private.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to |
+| `template_key` | string | No | Template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
+| `version_id` | string (uuid) | No | Optional template version UUID (defaults to latest published version) |
+| `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
+| `name` | string | No | Optional workflow name, defaulting to the template name |
+| `field_values` | object | No | Validated Competitor watch setup values matching the template fields schema |
+| `activation` | string | No | `"active"` (workflow Active + schedule On) or `"inactive"` (default) |
+| `run_now` | boolean | No | Queue an immediate first-look run when `activation: "active"` (default `false`) |
+| `confirmation_token` | string | No | Short-lived (~1h) token from `preview_competitor_watch_setup`; required for `activation: "active"` or `run_now: true` |
+| `request_key` | string (uuid) | No | Optional UUID idempotency key for safe retries with identical inputs |
+
+**Output:** `{ workflow, workflow_url, setup, trigger, triggers, initial_run_id, run_now, estimate, team }`. `run_now` carries `{ state, reason }` (`queued` \| `unavailable` \| `not_requested`). Present `workflow_url` verbatim.
+
+**Example prompts:**
+- "Go ahead and activate that Competitor watch and run the first look now"
+

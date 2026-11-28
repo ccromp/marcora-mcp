@@ -86,11 +86,24 @@ Don't show the user a UUID like `7b2c4f...` as an identifier. Surface the human-
 
 ## E22 — Task requires the Marcora agent (or is restricted in ChatGPT / Slack's AI)
 
-**Symptom.** The user asks for agent memory (remember/recall/forget), item deletion or archiving, context-item revision history, setting up a workflow from a built-in template or saving one as a template, workflow team notes, legacy workflow document-update reads, or running a playbook `action` step — or ChatGPT refuses a workflow tool / workflow-step playbook edit (`"Workflows aren't available in ChatGPT..."`), or Slack's AI refuses blueprint creation (`"Creating blueprints isn't available through Slack's AI..."`).
+**Symptom.** The user asks for agent memory (remember/recall/forget), item deletion or archiving, context-item revision history, browsing workflow templates, setting up app-only workflow templates (such as ICP & buyer research), saving a workflow as a template, workflow team notes, legacy workflow document-update reads, or running a playbook `action` step — or ChatGPT refuses a workflow tool / workflow-step playbook edit (`"Workflows aren't available in ChatGPT..."`), or Slack's AI refuses blueprint creation (`"Creating blueprints isn't available through Slack's AI..."`).
 
-**Cause.** External MCP clients do not expose the interactive Marcora agent tools, and ChatGPT and Slack's AI each hide specific tool sets (`references/choosing-tools.md`).
+**Cause.** External MCP clients do not expose the interactive Marcora agent tools, and ChatGPT and Slack's AI each hide specific tool sets (`references/choosing-tools.md`). (MCP clients other than ChatGPT can list setup templates and set up Competitor watch via `list_setup_workflow_templates`, `get_setup_workflow_template`, `preview_competitor_watch_setup`, and `setup_competitor_watch`, while saving a workflow as a template and app-only templates stay agent-only.)
 
 **What to do.** Tell the user the Marcora agent can handle it — in the **Marcora app** or in **Slack, Microsoft Teams, Google Chat, or Discord** (and in Slack, distinguish Slack's own AI from the Marcora agent in Slack). If the task includes a web-app-only finisher (confirming a deletion/archive on the **Review changes** card, finishing ICP buyer research setup, setting up a publish destination, turning a workflow schedule On with **Resume schedule**, or withdrawing a workflow note), mention that the Marcora agent will provide a link to finish that step in the Marcora web app.
+
+---
+
+## E23 — Competitor watch setup token, Slack, or app-only refusals
+
+**Symptom.** `setup_competitor_watch` returns `confirmation_token_required`, `confirmation_token_expired`, `confirmation_token_invalid`, or `confirmation_token_mismatch`; `list_workflow_slack_channels` or `setup_competitor_watch` returns `slack_not_connected` / `slack_connection_expired` / `needs_history_permission`; `get_setup_workflow_template` / `preview_competitor_watch_setup` / `setup_competitor_watch` returns `app_only_template`; or `suggest_competitor_watch_pages` returns `unsafe_url`.
+
+**Cause.** Activating (`activation: "active"`) or running (`run_now: true`) Competitor watch requires a fresh (~1h) `confirmation_token` bound to the exact previewed team, template, inputs, and approximate `credit_estimate`; Slack steps require an active Slack connection (and read-history permission on a public `chat_channel`); templates such as `icp-buyer-research` and `publish-to-app` are app-only; and page discovery accepts public `https://` URLs only.
+
+**What to do.**
+- On token errors: call `preview_competitor_watch_setup` again with the current inputs, present the setup summary and approximate `credit_estimate` to the user, and wait for explicit confirmation before calling `setup_competitor_watch` with the new token.
+- On Slack errors: surface the returned `connect_action.href` or `details.action.href` link verbatim so the user can connect or grant permissions, then re-run.
+- On `app_only_template`: direct the user to the Marcora agent or the Marcora web app (`references/choosing-tools.md`).
 
 ---
 
