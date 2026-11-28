@@ -3139,6 +3139,8 @@ Create a new workflow template for the specified team (`team_id`). New workflows
 
 > **Scheduling:** include `schedule_config` ONLY if the user explicitly wants the workflow scheduled. Otherwise omit it and the workflow runs on demand via `run_workflow`.
 
+> **Built-in-only blocks:** `steps` containing built-in-only blocks reserved for Marcora templates at any nesting depth are rejected; workflows using those blocks can only be created from Marcora templates in the app.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -3146,7 +3148,7 @@ Create a new workflow template for the specified team (`team_id`). New workflows
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `name` | string | Yes | Human-readable workflow name. Confirm with the user before creating |
 | `description` | string | No | One or two sentences; becomes part of the runner's system prompt |
-| `steps` | array | Yes | Ordered list of steps. Each should be specific enough that a fresh agent can execute it without follow-up questions. Steps using built-in-only workflow blocks are refused (those blocks can only be created from Marcora templates) |
+| `steps` | array | Yes | Ordered list of steps. Each should be specific enough that a fresh agent can execute it without follow-up questions. Built-in-only blocks reserved for Marcora templates are rejected |
 | `inputs` | object | No | Declares what the workflow needs (e.g. `topic`, `date_range`) |
 | `allowed_tools` | array | **Yes** | **Required, non-empty.** The tools the runner agent is instructed to use when the workflow runs. A workflow cannot be created without an explicit allowlist. Prefer tight allowlists, especially for scheduled runs |
 | `tags` | string[] | No | Optional tags |
@@ -3168,6 +3170,8 @@ Partial update of a workflow — only the keys you send mutate; unspecified keys
 
 > **Do NOT send `schedule_config`** — it is silently ignored and the call still returns success. Editing a schedule and turning it On or Paused happen in the Marcora app.
 
+> **Built-in-only blocks:** Sending `steps` containing built-in-only blocks reserved for Marcora templates at any nesting depth is rejected (template-backed workflows continue returning `setup_required` on raw `steps` edits). Edits that omit `steps` (such as renaming or changing `status`) are unaffected.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -3177,7 +3181,7 @@ Partial update of a workflow — only the keys you send mutate; unspecified keys
 | `name` | string | No | New name |
 | `description` | string | No | New description |
 | `status` | string | No | `active`, `inactive`, or `archived` (use `archived` as soft-delete; restore with `inactive` or `active`) |
-| `steps` | array | No | Replacement step definitions. Steps using built-in-only workflow blocks (which can only be created from Marcora templates) are refused |
+| `steps` | array | No | Replacement step definitions. Built-in-only blocks reserved for Marcora templates are rejected (template-backed workflows continue returning `setup_required` on raw `steps` edits) |
 | `inputs` | object | No | Replacement input schema |
 | `allowed_tools` | array | No | Replacement list of the tools the runner agent is instructed to use. Overwrites the existing list |
 | `tags` | string[] | No | Replacement tags |
@@ -3196,6 +3200,8 @@ Partial update of a workflow — only the keys you send mutate; unspecified keys
 Manually run a workflow now. Creates a run record and starts an automated agent session that carries out the workflow's steps, using Marcora tools and your connected apps; the session is instructed to use only the tools in the workflow's `allowed_tools`. Inspect the returned `status` to know what happened. Who can run it: for a workflow set up from a template and shared with the team, any team member; if it is private, only its owner; for any other workflow, only its creator (`created_by_user_id`). Only an **Active** workflow can run; an Inactive or archived one is refused. The schedule plays no part in a manual run.
 
 > **Check `status`:** `running` → dispatch succeeded, the agent session is live; `failed` → dispatch failed, read `error_reason` for the cause; `skipped` → the runner decided no work was needed (rare for manual runs).
+
+> **In-app confirmation guard:** When a template-backed workflow requires in-app review and quote acceptance before running, `run_workflow` returns a `409` conflict (`isError: true`) with a `link_url` (`https://app.marcora.ai/workflows/<id>`) directing the user to review and confirm in the Marcora app before running.
 
 **Parameters:**
 

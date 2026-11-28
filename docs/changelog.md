@@ -11,6 +11,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 ### Changed
 
 - **Context Intelligence decide → queue → apply / decline → undo (`list_ci_findings`, `get_ci_finding`, `update_ci_finding_status`, `apply_finding_fix`):** `list_ci_findings` adds `bucket` (`questions` | `queued` | `applied` | `cleared`, filtering library findings only), keeps omitted `bucket` returning all non-draft decided library and `content_grounding` findings across statuses while hiding undecided library rows, withholds evidence and target details the caller cannot access, and includes `can_undo`, `declined`, and `target`. `update_ci_finding_status` adds `decline` and `undecline` (requiring full evidence readability). `apply_finding_fix` applies queued library `auto_fix` findings synchronously via optional `applied[]` (`[{ finding_id, can_undo, target? }]`), returns `finding_needs_answer` / `finding_declined` in `errors[]`, and keeps the async `jobs[]` path for `content_grounding` and legacy `health_audit`.
+- **`create_workflow`, `update_workflow` & `run_workflow` template-guard docs refinement:** clarified nested built-in-only block refusal on `create_workflow`/`update_workflow` (`steps`-less `update_workflow` edits unaffected) and documented the `409` `link_url` (`https://app.marcora.ai/workflows/<id>`) returned when `run_workflow` requires in-app review and quote acceptance.
 
 ## 2026-11-28 (Competitor watch template setup, v2 local-time workflow schedules, proactive agent-only guidance & free Word export)
 
