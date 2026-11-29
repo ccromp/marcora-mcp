@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-11-28 (Title-first search ranking, collection discovery & Marcora Collection scopes)
+
+### Skill → v0.8.10 · plugin → v1.3.10
 
 ### Changed
 
