@@ -617,7 +617,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 
 **Privacy:** items in private collections (where you are not the creator) and items in private projects (where you are not a member) are filtered out — they will not appear in the response.
 
-**Optional `search`:** pass a natural-language query to sort the list by similarity instead of recency. Each item is scored by its best-matching passage and carries a `relevance_score` (cosine `0`–`1`, higher = more similar); items with no indexed passages yet have a `null` score and sort last. Search only re-orders: every item the user can see is still returned, with no cutoff, so the response is as large as the library. To find the passages that are relevant to a question, use `get_relevant_context`.
+**Optional `search`:** pass a query to re-order all visible context items without dropping any (no cutoff, so the response is still the whole library). Title matches rank first (`title_exact` exact title, `title_prefix` starts-with, `title_words` all query words in title, `title_fuzzy` close spelling), then semantic `meaning` (`relevance_score >= 0.4`), then unmatched context items (`none`) in their default order. Each item carries `match` (indicating how it matched) and `relevance_score` (cosine `0`–`1`, higher = more similar; `null` for items with no indexed passages yet, or omitted if query embedding fails). To find the passages that are relevant to a question, use `get_relevant_context`.
 
 **Parameters:**
 
@@ -625,7 +625,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `reference_library_only` | boolean | No | When `true`, returns only items not in any project or collection (`collection_ids: []` and `project_id: null`). Default `false` returns everything |
-| `search` | string | No | Optional natural-language query. When provided, every item you can see is scored by its best-matching passage and the list is sorted by that score instead of recency; each item gains a `relevance_score`. Nothing is dropped, so the response is still the whole library. Omit or leave empty for the normal recency-ordered list. To retrieve the passages relevant to a question, use `get_relevant_context` |
+| `search` | string | No | Optional query. Re-orders all visible context items with no cutoff: title matches first (`title_exact`, `title_prefix`, `title_words`, `title_fuzzy`), then `meaning` (cosine `relevance_score >= 0.4`), then unmatched items (`none`) in default order; adds `match` and `relevance_score` (omitted if query embedding fails) to each item. Omit or leave empty for newest-first order. To retrieve the passages relevant to a question, use `get_relevant_context` |
 | `collection_id` | integer | No | Return only items in this team collection or active Marcora Collection (id from `list_context_collections` or `list_marcora_collections`). Omit to include every accessible collection |
 | `content_type` | string | No | Return only items of this type, for example `call_transcript` (calls), `manual` (pasted text), or `webpage`. Omit for every type |
 | `date_from` | string | No | Return only items dated on or after this, as `YYYY-MM-DD` or ISO 8601. Compared with the call's own date (when it happened) for calls, and the created date (when it was added) for every other item. A call with no known date does not match a date bound (`date_from` must not be after `date_to`) |
@@ -654,7 +654,8 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `link_url` | string | URL to view this context item in the Marcora web app |
 | `audience` | string | Present (`"only_me"`) only on an Only me item, visible to its owner alone; Team items omit it |
 | `call` | object | Call details (`date`, `kind`, `company`, `people`, `visibility`); present only on call items |
-| `relevance_score` | number \| null | Present only when a `search` query is supplied. Cosine similarity (`0`–`1`, higher = more similar) of the item's best-matching passage to the query; `null` when the item has no indexed passage yet |
+| `match` | string | Present only when a non-empty `search` query is supplied: `title_exact` (exact title), `title_prefix` (title starts with query words), `title_words` (all query words in title), `title_fuzzy` (close title spelling), `meaning` (cosine similarity `>= 0.4`), or `none` (unmatched) |
+| `relevance_score` | number \| null | Present only when a `search` query is supplied and query embedding succeeds. Cosine similarity (`0`–`1`, higher = more similar) of the item's best-matching passage to the query; `null` when the item has no indexed passage yet |
 
 **Other ways to discover context-item IDs:**
 - `get_project({ team_id, project_id }).context_items` — items attached to a specific project
@@ -713,9 +714,13 @@ The IDs you pass here can come from `list_context_items`, `get_project({ team_id
 
 Searches the team's context library and returns the passages most relevant to a given prompt, with sources.
 
-**How results are ranked:** each passage is scored on its own and against the whole document it belongs to, and the two scores are blended; weak matches are dropped, so fewer than 10 can come back. `dimension_option_ids` lean the ranking toward the chosen audience, persona or industry. It searches the reference library plus the project, collections and shared collections the user can access.
+**How results are ranked:** each passage is scored on its own and against the whole document it belongs to, and the two scores are blended; weak matches are dropped, so fewer than 10 Reference Library passages can come back. `dimension_option_ids` lean the ranking toward the chosen audience, persona or industry. General search covers the **Reference Library** alone — added Marcora Collections leave general search and never take Reference Library slots.
 
-`collection_ids` and `project_id` are **additive** by default: they broaden the search to ALSO include those collections / that project's context alongside your general reference library — they do not restrict results to only that collection or project unless you pass `only_these_collections: true` (which restricts the search strictly to `collection_ids`, excluding the general Reference Library, and cannot combine with `project_id` or `calls`).
+In default scope (when `only_these_collections` is omitted or `false`), any readable team collection item whose name — or a distinctive word from its name — appears in `prompt` is also surfaced in its own named block (`--- From the "<name>" collection: <desc> ---` for a team collection), up to 3 items and up to 3 passages each, alongside up to 10 library passages. Name matching applies to the caller's readable team collection items and added Marcora Collections (the latter come back in `--- From the "<title>" Marcora Collection: <desc> ---` blocks), and never runs for `only_these_collections: true`, Calls, or collections already passed in `collection_ids`. Passing `collection_ids` still searches an entire collection semantically.
+
+`collection_ids` and `project_id` are **additive** by default: they broaden the search to ALSO search those collections (including added Marcora Collections passed by ID, which get their own full `--- From the "<title>" Marcora Collection ---` block) or that project's context alongside the Reference Library — they do not restrict results unless you pass `only_these_collections: true` (which restricts the search strictly to `collection_ids`, excluding the Reference Library, discovery, `project_id`, and `calls`). When `only_these_collections` is not `true` and name/concept discovery is enabled, matching items from readable team collections or added Marcora Collections can surface in separate blocks (up to 3 name-matched and 2 concept-matched items, max 3 passages each, never taking Reference Library slots); with discovery off, pass an added Marcora Collection's ID in `collection_ids` to search it.
+
+**Default-scope collection concept matching:** whenever `only_these_collections` is not `true`, `get_relevant_context` also checks your readable team collections and added Marcora Collections (skipping Calls, collections already passed in `collection_ids`, and items in the current `project_id`) and adds up to 2 collection items (max 3 passages each) whose meaning matches `prompt` clearly better than the best result from the general pool (the Reference Library). Matches appear in their own named collection blocks (`--- From the "<name>" collection: <desc> ---`), without repeating items already selected by name matching. Passing `collection_ids` still searches an entire collection semantically.
 
 **When to use it:**
 - The user wants writing grounded in their team's brand or company context (a blog post, email, social post, landing page, press release, ad or messaging), including *"write it and save it in Marcora"*: call it with `include_brand_foundation: true`, write it yourself from what it returns, then save it with `create_content` `content` if asked to.
@@ -776,7 +781,7 @@ Set `include_brand_foundation: true` to also receive the team's Brand Foundation
 
 > **Passage source labels and block headers (inside `relevant_context`):**
 > - Every passage starts with `<!-- source: company|third_party|unclassified -->` on the line right after its `<!-- ## BEGIN [...] -->` marker: `company` is your team's authoritative material (`company_authoritative`), `third_party` is external reference material (`reference_material`), another team's item (shared Marcora Collection), or a call / call-derived item, and `unclassified` is unclassified team material (never `third_party`). Treat `third_party` passages as claims about others or external material, never as your team's own facts or voice.
-> - Passages are grouped under headers: `--- From the "<name>" collection: <desc> ---` (team collection), `--- From the "<title>" Marcora Collection: <desc> ---` (Marcora Collection passages from the general search sit in their own blocks after the Reference Library), `--- Calls ---`, and `--- Project Context ---`. When a collection has no description, `: <desc>` is dropped; when a collection isn't readable, the header falls back to `--- Collection Context ---`.
+> - Passages are grouped under headers: `--- From the "<name>" collection: <desc> ---` (team collection), `--- From the "<title>" Marcora Collection: <desc> ---` (Marcora Collection passages sit in their own blocks after the Reference Library, via `collection_ids` or discovery), `--- Calls ---`, and `--- Project Context ---`. When a collection has no description, `: <desc>` is dropped; when a collection isn't readable, the header falls back to `--- Collection Context ---`.
 
 **`project_brief` object** (same shape as `get_project`'s `project_brief`):
 
@@ -1781,14 +1786,14 @@ The response always includes `status`, `generation_id`, and `flow_type` (plus `e
 
 Lists the team's content that the current user can see, as a single unified array with consistent field names, newest first. Use it to browse and filter the team's content and to find content IDs. The same `content_id` can be passed to `get_content`, `update_content`, and `create_external_share`.
 
-**Optional `search`:** pass a natural-language query to sort the list by similarity instead of recency; each row then carries a `relevance_score` (cosine `0`–`1`, higher = more similar). Search only re-orders: every visible row is still returned, with no cutoff. To find passages in the reference library that are relevant to a question, use `get_relevant_context`.
+**Optional `search`:** pass a query to re-order all visible content without dropping any (no cutoff). Title matches rank first (`title_exact` exact title, `title_prefix` starts-with, `title_words` all query words in title, `title_fuzzy` close spelling), then semantic `meaning` (`relevance_score >= 0.4`), then unmatched content (`none`) in its default order. Each row carries `match` (indicating how it matched) and `relevance_score` (cosine `0`–`1`, higher = more similar; `null` if not embedded yet, or omitted if query embedding fails). To find passages in the reference library that are relevant to a question, use `get_relevant_context`.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `search` | string | No | Optional natural-language query. When provided, every visible row is scored by similarity to it and the list is sorted by that score instead of recency; each row gains a `relevance_score`. Nothing is dropped. Omit or leave empty for the normal recency-ordered list |
+| `search` | string | No | Optional query. Re-orders all visible content with no cutoff: title matches first (`title_exact`, `title_prefix`, `title_words`, `title_fuzzy`), then `meaning` (cosine `relevance_score >= 0.4`), then unmatched content (`none`) in default order; adds `match` and `relevance_score` (omitted if query embedding fails) to each row. Omit or leave empty for newest-first order |
 
 **Output:** An object with a single `content` key holding an array of items.
 
@@ -1803,7 +1808,8 @@ Lists the team's content that the current user can see, as a single unified arra
 | `projects` | string[] | Project names this content belongs to |
 | `blueprint` | object \| null | `{ blueprint_uuid, name }` of the blueprint the content was generated from, or `null` for freeform content or if the blueprint was deleted |
 | `web_url` | string | Direct URL to view this content in Marcora |
-| `relevance_score` | number | Present only when a `search` query is supplied. Cosine similarity (`0`–`1`, higher = more similar) of the row to the query |
+| `match` | string | Present only when a non-empty `search` query is supplied: `title_exact` (exact title), `title_prefix` (title starts with query words), `title_words` (all query words in title), `title_fuzzy` (close title spelling), `meaning` (cosine similarity `>= 0.4`), or `none` (unmatched) |
+| `relevance_score` | number \| null | Present only when a `search` query is supplied and query embedding succeeds. Cosine similarity (`0`–`1`, higher = more similar) of the row to the query; `null` when not embedded yet |
 
 **Example prompts:**
 - "Show me all my content"
