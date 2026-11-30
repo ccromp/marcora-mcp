@@ -31,7 +31,16 @@ If intent is ambiguous, ask: *"Do you want to run this once, or set it up as a r
 - **`list_workflows`** — List the user's workflows (`status`, `search`, pagination). Call with `search:` before creating to spot duplicate names. The list does not show schedules — `status: "active"` in it does not mean a workflow is running.
 - **`update_workflow`** — Partial update; send only keys you want to change. Who can update it: for a workflow set up from a template, the owner or a team admin if it is shared with the team, only the owner if it is private, and it changes through its setup (a direct edit returns `setup_required`); for any other workflow, only its creator (`created_by_user_id`). Anyone else gets an access-denied error. Sending `steps` containing built-in-only blocks reserved for Marcora templates at any nesting depth is rejected (template-backed workflows continue returning `setup_required` on raw `steps` edits; edits that omit `steps`, such as renaming or changing `status`, still work). `status` accepts `"active"`, `"inactive"` or `"archived"` (soft-delete); anything else is refused and nothing is saved. It cannot edit a schedule or switch one On. When the call changes the status to Active or Inactive, the response carries a `next_step`.
 - **`run_workflow`** — Manually run a workflow: creates a run record and starts an automated agent session that carries out the steps, using Marcora tools and the user's connected apps, instructed to use only the tools in `allowed_tools`. Who can run it: for a workflow set up from a template and shared with the team, any team member; if it is private, only its owner; for any other workflow, only its creator (`created_by_user_id`). Anyone else gets an access-denied error. Only an **Active** workflow runs; the schedule plays no part in a manual run. When a template-backed workflow requires in-app review and quote acceptance before running, `run_workflow` refuses with `409` and a `link_url` (`https://app.marcora.ai/workflows/<id>`) — share `link_url` with the user so they can review and confirm in the Marcora app before retrying. Inspect `.status`: `"running"` = success, `"failed"` = check `.error_reason`.
-- **`get_workflow_runs`** — Run history. Pass `run_id` for single-run detail (step logs + tool-call logs); omit for a paginated list.
+- **`get_workflow_runs`** — Run history. Pass `run_id` for single-run detail (step logs + tool-call logs); omit for a paginated list. For an AI message testing result, see below.
+
+### Reading an AI message testing result
+
+An **AI message testing** run (set up in the Marcora app) saves its report as a Marcora document. The finished run's result (`get_workflow_runs` with `run_id`) includes a `content_receipt` for that document: call `get_content` with its `content_id` for the report, and hand over its `link_url` as returned. If you see more than one receipt, each opens a report document; one adds executive commentary.
+
+- The result is only written when the run ends; while it is still going there is no receipt yet.
+- A partial test (for example, not every trial completed) can end `failed` and still have a report. Check for the receipt first, and say the test did not complete.
+- A cancelled run, or one that stopped before testing finished, has no receipt.
+- A private workflow saves its report as a private document.
 
 ### Setting up Competitor watch from a template (6 external setup tools)
 

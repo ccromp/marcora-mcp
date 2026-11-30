@@ -3260,6 +3260,13 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 - **List mode** (`run_id` omitted): `items` — an array of runs, each `{ id, workflow_template_id, status, link_url }` — plus `itemsTotal` (integer).
 - **Single-run mode** (`run_id` supplied): `id`, `workflow_template_id`, `status`, `_step_logs` (array), `_tool_call_logs` (array), and `link_url`.
 
+**Reading an AI message testing result:** a run of an **AI message testing** workflow (set up in the Marcora app) saves its report as a Marcora document. The finished run's result, returned when you pass `run_id`, includes a `content_receipt` for that document. Call [`get_content`](#get_content) with the receipt's `content_id` to read the report, and present its `link_url` exactly as returned. If you see more than one receipt, each opens a report document; one adds executive commentary.
+
+- The result is only written when the run ends. While the run is still going there is no receipt yet; check again later.
+- A partial test, for example one where not every trial completed, can end with `status: "failed"` and still have a report. Look for the receipt before telling the user there is no result, and say the test did not complete.
+- A cancelled run, or one that stopped before testing finished, has no receipt.
+- A private workflow saves its report as a private document.
+
 **Example prompts:**
 - "Did my workflow run?"
 - "Show me the latest runs of this workflow"
