@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-11-30 (Context Intelligence questions and undo, Google Docs suggest edits & workflow guard)
+
+### Skill → v0.8.12 · plugin → v1.3.12
 
 ### Added
 
