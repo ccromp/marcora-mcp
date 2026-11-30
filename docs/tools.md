@@ -1923,6 +1923,8 @@ Check publish status, publish a content document to a connected app destination,
 
 > **First-run approval & `publish_unrecorded`:** when a publish is `awaiting_approval`, it waits for a person to approve in Marcora (`link_url`). Do **not** retry or publish again. When a publish reports `publish_unrecorded` (sent to the app but not recorded), do **not** publish again; link the existing copy (`mode: "link"` or in Marcora).
 
+> **Suggest edits (Google Docs):** when a destination's `suggest_edits` is `true`, a publish that updates an existing Google Doc creates suggestions for the Doc owner to accept instead of changing the text (the first create is still direct). Report it as "suggestions created, waiting for the Doc owner to accept", not "updated". `last_run.result_summary` says what the last run did (for example "Suggested edits to …"). The setting is changed in the Marcora app, not over MCP. If `last_run.error_reason` is `publish_unconfirmed`, the app did not confirm the publish: do **not** retry; check the Google Doc.
+
 > **Polling:** after `status: "started"`, poll `publish_content` with `mode: "status"` and read each destination's `last_run` (`status`, `error_reason`, `error_summary`, `can_cancel`) and `link`.
 
 **Parameters:**
@@ -1957,9 +1959,9 @@ Check publish status, publish a content document to a connected app destination,
 | `offer` | string | `blocked`: suggested follow-up (`new_copy` or `link_existing`) |
 | `message` | string | `blocked`: plain-language explanation |
 | `is_private`, `is_owner` | boolean | `status` mode: privacy and ownership of the document |
-| `published_to` | array | `status` mode: the document's current published copies. Each has `workflow_id`, `name`, `app`, `account` (`name`, `is_you`), `can_publish`, `is_confirmer`, `first_run`, `last_run`, `can_detect_outside_edits`, `can_detect_sent` and a `link` (`publication_id`, `state`, `external_url`, `label`, `last_published_at`, `edited_since_published`, `outside_edit`) |
-| `destinations` | array | `status` mode: available destinations. Each has `workflow_id`, `name`, `app`, `account` (`name`, `is_you`), `can_publish`, `is_confirmer`, `first_run`, `last_run`, `can_detect_outside_edits`, `can_detect_sent` and `has_link` |
-| `last_run` | object \| null | Inside `published_to` and `destinations` entries: the latest run for that destination (`id`, `status`, `error_reason`, `error_summary`, `requested_by` (`name`), `requested_at`, `can_cancel`, `link_url`), or `null` |
+| `published_to` | array | `status` mode: the document's current published copies. Each has `workflow_id`, `name`, `app`, `account` (`name`, `is_you`), `can_publish`, `suggest_edits`, `is_confirmer`, `first_run`, `last_run`, `can_detect_outside_edits`, `can_detect_sent` and a `link` (`publication_id`, `state`, `external_url`, `label`, `last_published_at`, `edited_since_published`, `outside_edit`) |
+| `destinations` | array | `status` mode: available destinations. Each has `workflow_id`, `name`, `app`, `account` (`name`, `is_you`), `can_publish`, `suggest_edits`, `is_confirmer`, `first_run`, `last_run`, `can_detect_outside_edits`, `can_detect_sent` and `has_link` |
+| `last_run` | object \| null | Inside `published_to` and `destinations` entries: the latest run for that destination (`id`, `status`, `error_reason`, `error_summary`, `result_summary`, `requested_by` (`name`), `requested_at`, `can_cancel`, `link_url`), or `null` |
 | `setup_url`, `setup_note` | string | `status` mode: where destinations are set up (Marcora app only) |
 | `results` | array | `update_everywhere` mode: one outcome per destination (same shape as `publish` outcomes) |
 | `failed` | array | `update_everywhere` mode: per-destination failures (`workflow_id`, `error`, optional `reason`) |

@@ -9,10 +9,17 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **Competitor watch sources (`preview_competitor_watch_setup`, `setup_competitor_watch`, `suggest_competitor_watch_pages`):** LinkedIn posts, job postings, public ad libraries, YouTube captions and Reddit; per-competitor `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`; `suggest_competitor_watch_pages` takes `name` and returns `profiles` and `own_website`. The team's own website is refused as a competitor.
 - **Document updates (`list_document_updates`, `get_document_update`):** workflow evidence documents `findings`, `counts` and the new `linkedin_post`, `ad`, `job` and `reddit` source types.
 
+## 2026-11-30 (Context Intelligence questions and undo, Google Docs suggest edits & workflow guard)
+
+### Skill → v0.8.12 · plugin → v1.3.12
+
+### Added
+
 - **`answer_finding_question` & `undo_finding_fix`:** answer open Context Intelligence question findings (`apply`, `edit` with `text`, `leave_out`, `library_right`, `this_right`, `both_right`) and revert applied Marcora fixes by `finding_id` when `can_undo` is true (surfacing `changed_since_apply` and `never_applied` errors explicitly).
 
 ### Changed
 
+- **`publish_content` Google Docs "Suggest edits":** `mode: "status"` adds a boolean `suggest_edits` to each `published_to[]` and `destinations[]` entry and `last_run.result_summary` (additive). When `suggest_edits` is true, updates to an existing Google Doc create suggestions the Doc owner accepts; documents the non-retryable `publish_unconfirmed` reason.
 - **Context Intelligence decide → queue → apply / decline → undo (`list_ci_findings`, `get_ci_finding`, `update_ci_finding_status`, `apply_finding_fix`):** `list_ci_findings` adds `bucket` (`questions` | `queued` | `applied` | `cleared`, filtering library findings only), keeps omitted `bucket` returning all non-draft decided library and `content_grounding` findings across statuses while hiding undecided library rows, withholds evidence and target details the caller cannot access, and includes `can_undo`, `declined`, and `target`. `update_ci_finding_status` adds `decline` and `undecline` (requiring full evidence readability). `apply_finding_fix` applies queued library `auto_fix` findings synchronously via optional `applied[]` (`[{ finding_id, can_undo, target? }]`), returns `finding_needs_answer` / `finding_declined` in `errors[]`, and keeps the async `jobs[]` path for `content_grounding` and legacy `health_audit`.
 - **`create_workflow`, `update_workflow` & `run_workflow` template-guard docs refinement:** clarified nested built-in-only block refusal on `create_workflow`/`update_workflow` (`steps`-less `update_workflow` edits unaffected) and documented the `409` `link_url` (`https://app.marcora.ai/workflows/<id>`) returned when `run_workflow` requires in-app review and quote acceptance.
 
