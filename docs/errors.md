@@ -131,6 +131,7 @@ Neither error returns any context or the project's brief.
 **Solutions:**
 - On token errors, call `preview_competitor_watch_setup` again with the current inputs, show the user the setup summary and approximate `credit_estimate`, and wait for confirmation before calling `setup_competitor_watch`.
 - On Slack errors, surface the returned `connect_action.href` or `details.action.href` link verbatim so the user can connect or grant permissions.
+- On `invalid_fields` from `setup_competitor_watch` (or `field_errors` from the preview), fix the named entries: for example, the team's own website cannot be a competitor.
 - On `create_workflow` / `update_workflow`, built-in-only workflow blocks are refused because they can only be created from Marcora templates.
 
 ## Account Setup

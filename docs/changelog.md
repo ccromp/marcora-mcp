@@ -6,6 +6,9 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Added
 
+- **Competitor watch sources (`preview_competitor_watch_setup`, `setup_competitor_watch`, `suggest_competitor_watch_pages`):** LinkedIn posts, job postings, public ad libraries, YouTube captions and Reddit; per-competitor `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`; `suggest_competitor_watch_pages` takes `name` and returns `profiles` and `own_website`. The team's own website is refused as a competitor.
+- **Document updates (`list_document_updates`, `get_document_update`):** workflow evidence documents `findings`, `counts` and the new `linkedin_post`, `ad`, `job` and `reddit` source types.
+
 - **`answer_finding_question` & `undo_finding_fix`:** answer open Context Intelligence question findings (`apply`, `edit` with `text`, `leave_out`, `library_right`, `this_right`, `both_right`) and revert applied Marcora fixes by `finding_id` when `can_undo` is true (surfacing `changed_since_apply` and `never_applied` errors explicitly).
 
 ### Changed

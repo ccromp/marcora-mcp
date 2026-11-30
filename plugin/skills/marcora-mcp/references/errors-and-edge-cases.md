@@ -98,13 +98,14 @@ Don't show the user a UUID like `7b2c4f...` as an identifier. Surface the human-
 
 ## E23 — Competitor watch setup token, Slack, or app-only refusals
 
-**Symptom.** `setup_competitor_watch` returns `confirmation_token_required`, `confirmation_token_expired`, `confirmation_token_invalid`, or `confirmation_token_mismatch`; `list_workflow_slack_channels` or `setup_competitor_watch` returns `slack_not_connected` / `slack_connection_expired` / `needs_history_permission`; `get_setup_workflow_template` / `preview_competitor_watch_setup` / `setup_competitor_watch` returns `app_only_template`; or `suggest_competitor_watch_pages` returns `unsafe_url`.
+**Symptom.** `setup_competitor_watch` returns `confirmation_token_required`, `confirmation_token_expired`, `confirmation_token_invalid`, or `confirmation_token_mismatch`; `list_workflow_slack_channels` or `setup_competitor_watch` returns `slack_not_connected` / `slack_connection_expired` / `needs_history_permission`; `get_setup_workflow_template` / `preview_competitor_watch_setup` / `setup_competitor_watch` returns `app_only_template`; `suggest_competitor_watch_pages` returns `unsafe_url` or `own_website: true`; or setup returns `invalid_fields`.
 
 **Cause.** Activating (`activation: "active"`) or running (`run_now: true`) Competitor watch requires a fresh (~1h) `confirmation_token` bound to the exact previewed team, template, inputs, and approximate `credit_estimate`; Slack steps require an active Slack connection (and read-history permission on a public `chat_channel`); templates such as `icp-buyer-research` and `publish-to-app` are app-only; and page discovery accepts public `https://` URLs only.
 
 **What to do.**
 - On token errors: call `preview_competitor_watch_setup` again with the current inputs, present the setup summary and approximate `credit_estimate` to the user, and wait for explicit confirmation before calling `setup_competitor_watch` with the new token.
 - On Slack errors: surface the returned `connect_action.href` or `details.action.href` link verbatim so the user can connect or grant permissions, then re-run.
+- On `invalid_fields` (or preview `field_errors`): fix the named entries. For example, the team's own website cannot be a competitor.
 - On `app_only_template`: direct the user to the Marcora agent or the Marcora web app (`references/choosing-tools.md`).
 
 ---

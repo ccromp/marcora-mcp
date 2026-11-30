@@ -3002,6 +3002,7 @@ Lists pending or historical document update proposals (across content plans, pla
 
 **Output:** `items` (each: `update_id`, `source_kind`, `plan_uuid`, `step_title`, `run_id`, `run_name`, `kind`, `mode`, `state`, `summary`, `base_hash`, `target_content_id`, `target_title`, `target_link_url`, `applied_content_id`, `applied_link_url`, `stale`, `sibling_pending_count`, `created_at`, `decision_at`, `error_code`, `can_approve`) and `next_cursor`. Present `target_link_url` / `applied_link_url` as returned.
 - Workflow updates also include `workflow_id`, `workflow_name`, `item_key`, `item_name`, `document_key`, and `root_run_id`.
+- When the list is scoped by `workflow_id`, workflow updates with typed findings also include `counts` per source type.
 
 **Example prompts:** "What document updates are waiting for review?" · "List pending updates for this playbook step"
 
@@ -3020,6 +3021,7 @@ Reads one document update proposal (content plan, playbook step, or workflow) by
 
 **Output:** `update_id`, `source_kind`, `plan_uuid`, `step_title`, `run_id`, `run_name`, `kind`, `mode`, `state`, `summary`, `base_hash`, `current_hash`, `target_content_id`, `target_title`, `target_link_url`, `applied_content_id`, `applied_link_url`, `stale`, `stale_edited_at`, `stale_edited_by_name`, `sibling_pending_count`, `created_at`, `decision_at`, `decision_user_id`, `decision_user_name`, `error_code`, `can_approve`, `proposed_body`, `current_body`, `diff`, `evidence`.
 - Workflow updates also include `workflow_id`, `item_key`, `item_name`, `document_key`, `root_run_id`, and `base_body`.
+- A workflow update's `evidence` may include `findings` and `counts`. Each finding cites `sources` of type `page`, `call`, `chat`, `news`, `video` (with `transcript` and `at_ms` when captions were read), `linkedin_post`, `ad`, `job`, `reddit` or `note`. Not shown in ChatGPT.
 
 **Example prompts:** "Show me the diff for that pricing page update"
 
@@ -3323,8 +3325,9 @@ Read-only and free (`discovery_cost: null`). Suggests public competitor pages (p
 | `website` | string | Yes | Public `https://` URL of the competitor's website (up to 2048 characters) |
 | `template_key` | string | No | Optional template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
 | `field_key` | string | No | Target `website_list` setup field key (defaults to `"competitors"`) |
+| `name` | string | No | The competitor's name, used to find its company pages (up to 200 characters) |
 
-**Output:** `{ suggestions, warnings, discovery_cost, names, youtube }`. Each suggestion carries `label`, `url`, `confidence` (`high` \| `medium` \| `low`), and `reason`; `discovery_cost` is `null`; `names` carries `suggested_name` and `aliases[]`; `youtube` carries `channel` (`channel_id`, `url`, `title`, `confidence`, `reason` or `null`).
+**Output:** `{ suggestions, warnings, discovery_cost, names, youtube, profiles, own_website }`. `profiles` carries `linkedin`, `facebook` and `youtube`, each with `state` (`found` \| `not_found` \| `failed`) and `url`. `own_website: true` means the address is the team's own website. Each suggestion carries `label`, `url`, `confidence` (`high` \| `medium` \| `low`), and `reason`; `discovery_cost` is `null`; `names` carries `suggested_name` and `aliases[]`; `youtube` carries `channel` (`channel_id`, `url`, `title`, `confidence`, `reason` or `null`).
 
 **Example prompts:**
 - "Find the best pages to watch on acme.com"
@@ -3359,7 +3362,7 @@ Read-only. Lists the caller's Slack connections and channels for digest posting 
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only (writes nothing). Validates Competitor watch setup `field_values`, resolves source readiness (Website, News, Calls, Slack chat, YouTube) with absolute connect links for any app needing connection, computes an approximate Studio Credit estimate (`credit_estimate` alongside `available_credits`), and issues a ~1-hour server-signed `confirmation_token` bound to user, team, template, normalized inputs, and `credit_estimate` (`null` when `field_errors` is non-empty).
+Read-only (writes nothing). Validates Competitor watch setup `field_values`, resolves source readiness (Website, News, Calls, Slack chat, YouTube, LinkedIn posts, Ads, Job postings, Reddit) with absolute connect links for any app needing connection, computes an approximate Studio Credit estimate (`credit_estimate` alongside `available_credits`), and issues a ~1-hour server-signed `confirmation_token` bound to user, team, template, normalized inputs, and `credit_estimate` (`null` when `field_errors` is non-empty).
 
 > **Required confirmation flow:** present the setup summary and `credit_estimate` (explicitly labelled **approximate**) to the user and wait for explicit confirmation of **this** preview before calling `setup_competitor_watch` with `activation: "active"` or `run_now: true`. Never pass a `confirmation_token` from a preview the user has not yet seen (do not preview and activate in the same turn).
 
@@ -3371,7 +3374,7 @@ Read-only (writes nothing). Validates Competitor watch setup `field_values`, res
 | `template_key` | string | No | Template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
 | `version_id` | string (uuid) | No | Optional template version UUID (defaults to latest published version) |
 | `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
-| `field_values` | object | No | Competitor watch setup values (`competitors[]`, `schedule`, `digest_enabled`, `slack_enabled`, `slack_channel`, `calls_enabled`, `calls_toolkit`, `chat_enabled`, `chat_channel`, `news_enabled`, `youtube_enabled`, `battlecard_enabled`, `meaningful_change_bar`, among others; `get_setup_workflow_template` lists every field) |
+| `field_values` | object | No | Competitor watch setup values (`competitors[]`, `schedule`, `digest_enabled`, `slack_enabled`, `slack_channel`, `calls_enabled`, `calls_toolkit`, `chat_enabled`, `chat_channel`, `news_enabled`, `youtube_enabled`, `youtube_transcripts_enabled`, `linkedin_posts_enabled`, `ads_enabled`, `ads_platforms`, `job_postings_enabled`, `reddit_enabled` (off by default), `battlecard_enabled`, `meaningful_change_bar`, among others; `get_setup_workflow_template` lists every field). Each competitor can also carry `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`. The team's own website is a field error |
 
 **Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note }`.
 
@@ -3395,7 +3398,7 @@ Creates and optionally activates (`activation: "active"`, workflow status Active
 | `version_id` | string (uuid) | No | Optional template version UUID (defaults to latest published version) |
 | `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
 | `name` | string | No | Optional workflow name, defaulting to the template name |
-| `field_values` | object | No | Validated Competitor watch setup values matching the template fields schema |
+| `field_values` | object | No | Competitor watch setup values, the same shape as `preview_competitor_watch_setup`; send what was previewed. Invalid values are refused (`invalid_fields` with `details.field_errors`) |
 | `activation` | string | No | `"active"` (workflow Active + schedule On) or `"inactive"` (default) |
 | `run_now` | boolean | No | Queue an immediate first-look run when `activation: "active"` (default `false`) |
 | `confirmation_token` | string | No | Short-lived (~1h) token from `preview_competitor_watch_setup`; required for `activation: "active"` or `run_now: true` |
