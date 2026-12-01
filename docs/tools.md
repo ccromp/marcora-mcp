@@ -1849,6 +1849,7 @@ Retrieves the full markdown body of a specific document by its `content_id` (UUI
 | `visibility` | string | Visibility setting (e.g. `private`, `team`) |
 | `link_url` | string | Direct URL to view in Marcora |
 | `published_copies` | array | Connected app copies this document is published or linked to (`workflow_id`, `destination_name`, `app`, `external_url`, `label`, `state`, `edited_since_published`, `last_published_at`; empty array if none) |
+| `running_playbook` | object/null | The running playbook this document belongs to: `name` and `link_url` (opens the cycle on the document's step). The newest cycle if there are several; `null` when there is none or you can't open it |
 
 **Example prompts:**
 - "Summarize what my latest case study says about pricing"

@@ -4,6 +4,10 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+- **`get_content` `running_playbook`:** reading a document now also returns the running playbook it belongs to (`name`, plus `link_url` to the document's step on the cycle page), or `null` when there is none or you can't open it.
+
 ### Changed
 
 - **Early search (`get_relevant_context`, `list_context_items`, `get_context_item`):** these tools now run once the first website page is indexed, instead of waiting for all pages. While pages are still being imported, `get_relevant_context` and `list_context_items` results start with a text note saying so; see [errors](errors.md).
