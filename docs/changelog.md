@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-12-01 (Competitor watch sources, checklist step links & early search)
+
+### Skill → v0.8.13 · plugin → v1.3.13
 
 ### Added
 
@@ -11,6 +13,8 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **Document updates (`list_document_updates`, `get_document_update`):** workflow evidence documents `findings`, `counts` and the new `linkedin_post`, `ad`, `job` and `reddit` source types.
 - **Playbook checklist step links and notes (`update_playbook_step_status`, `get_playbook_cycle`, `list_my_playbook_steps`):** new `action: "save_details"` saves a checklist step's link and note without ticking it; `reopen` now keeps the saved link and note. Step results and a new `step_link_url` (opens the cycle on that step) appear on cycle and plan steps.
 - **`answer_finding_question`:** new 409 reason `finding_redeciding` when a question is being decided again (for example because its cited text changed); nothing is written.
+- **Early search (`get_relevant_context`, `list_context_items`, `get_context_item`):** a new team can search once its website pages are indexed, while AI setup is still finishing; see [errors](errors.md).
+
 ## 2026-11-30 (Context Intelligence questions and undo, Google Docs suggest edits & workflow guard)
 
 ### Skill → v0.8.12 · plugin → v1.3.12
