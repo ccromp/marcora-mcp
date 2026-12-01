@@ -3384,9 +3384,9 @@ Read-only (writes nothing). Validates Competitor watch setup `field_values`, res
 | `template_key` | string | No | Template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
 | `version_id` | string (uuid) | No | Optional template version UUID (defaults to latest published version) |
 | `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
-| `field_values` | object | No | Competitor watch setup values (`competitors[]`, `schedule`, `digest_enabled`, `slack_enabled`, `slack_channel`, `calls_enabled`, `calls_toolkit`, `chat_enabled`, `chat_channel`, `news_enabled`, `youtube_enabled`, `youtube_transcripts_enabled`, `linkedin_posts_enabled`, `ads_enabled`, `ads_platforms`, `job_postings_enabled`, `reddit_enabled` (off by default), `battlecard_enabled`, `meaningful_change_bar`, among others; `get_setup_workflow_template` lists every field). Each competitor can also carry `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`. The team's own website is a field error |
+| `field_values` | object | No | Competitor watch setup values (`competitors[]`, `schedule`, `digest_enabled`, `slack_enabled`, `slack_channel`, `calls_enabled`, `calls_toolkit`, `chat_enabled`, `chat_channel`, `news_enabled`, `youtube_enabled`, `youtube_transcripts_enabled`, `linkedin_posts_enabled`, `ads_enabled`, `ads_platforms`, `job_postings_enabled`, `reddit_enabled` (off by default), `battlecard_enabled`, `meaningful_change_bar`, among others; `get_setup_workflow_template` lists every field). Each competitor can also carry `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`. The team's own website is a field error. With Reddit on, a competitor with no `reddit_terms` (or `[]`) gets its quoted name and aliases |
 
-**Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note }`.
+**Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note }`. Each `sources[].message` names the competitors a run will skip for a missing LinkedIn page or YouTube channel; Meta ads without a `facebook_url` are looked up by company name. `normalized_values.calls_enabled` is `false` when no call app is ready.
 
 **Example prompts:**
 - "Preview a weekly Competitor watch for Acme and Globex and estimate credits"
@@ -3407,7 +3407,7 @@ Creates and optionally activates (`activation: "active"`, workflow status Active
 | `template_key` | string | No | Template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
 | `version_id` | string (uuid) | No | Optional template version UUID (defaults to latest published version) |
 | `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
-| `name` | string | No | Optional workflow name, defaulting to the template name |
+| `name` | string | No | Optional workflow name, defaulting to the template name. Leading and trailing spaces are trimmed; 120 characters at most |
 | `field_values` | object | No | Competitor watch setup values, the same shape as `preview_competitor_watch_setup`; send what was previewed. Invalid values are refused (`invalid_fields` with `details.field_errors`) |
 | `activation` | string | No | `"active"` (workflow Active + schedule On) or `"inactive"` (default) |
 | `run_now` | boolean | No | Queue an immediate first-look run when `activation: "active"` (default `false`) |

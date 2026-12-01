@@ -7,6 +7,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 ### Changed
 
 - **Early search (`get_relevant_context`, `list_context_items`, `get_context_item`):** these tools now run once the first website page is indexed, instead of waiting for all pages. While pages are still being imported, `get_relevant_context` and `list_context_items` results start with a text note saying so; see [errors](errors.md).
+- **Competitor watch setup (`preview_competitor_watch_setup`, `setup_competitor_watch`):** the preview says which competitors a run will skip for a missing profile and shows calls off when no call app is ready; with Reddit on, empty `reddit_terms` default to the quoted name and aliases; a workflow `name` is trimmed and limited to 120 characters; field errors say what to send.
 
 ## 2026-12-01 (Competitor watch sources, checklist step links & early search)
 
