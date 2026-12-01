@@ -58,6 +58,8 @@ An **AI message testing** run (set up in the Marcora app) saves its report as a 
 2. Put the chosen pages and profiles on each `competitors[]` entry: `item_key` (new UUID), `name`, `website`, `pages[]` (`target_key` UUID, `label`, `url`, `enabled`), and optionally `aliases`, `youtube_channel`, `linkedin_url`, `facebook_url`, `reddit_terms` (up to 10) and `sources_off` (sources to skip for that competitor). LinkedIn posts and job postings are read only for competitors with a `linkedin_url`; never guess one.
 3. Sources are on by default (news, calls, YouTube and captions, LinkedIn posts, ads, job postings); Reddit and Slack chat are off.
 4. Your own website as a competitor is refused with a field error.
+5. Read each preview `sources[].message` and tell the user which competitors a run will skip for a missing `linkedin_url` or YouTube channel. Meta ads still run without a `facebook_url`: the page is looked up by company name and may need confirming.
+6. With Reddit on, a competitor sent with no `reddit_terms` (or `[]`) gets its quoted name and aliases. `normalized_values.calls_enabled` is `false` when no call app is ready. A workflow `name` is trimmed and can be up to 120 characters.
 
 The preview and the saved setup return one `sources` row per source, including `linkedin_posts`, `ads`, `job_postings` and `reddit`. A source Marcora cannot read at the moment shows as Unavailable or Paused; runs skip a paused source and say so.
 
