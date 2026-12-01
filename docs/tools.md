@@ -995,7 +995,7 @@ The updated presented finding object (`id`, `status`, `decision`, `clear_reason`
 
 **Errors:**
 - **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, or finding unreadable.
-- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable`, `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, or `linked_document_run_active`.
+- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable`, `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or `finding_redeciding` (the question is being decided again, for example because its cited text changed; nothing was written, so list open questions again later, where it may return reworded or not at all).
 
 **Example prompts:**
 - "Apply Marcora's suggested fix for that question"
