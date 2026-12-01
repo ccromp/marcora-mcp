@@ -9,6 +9,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **Reading AI message testing results (`get_workflow_runs`, `get_content`):** a finished run's result includes a `content_receipt` for the report document; the docs now say how to open it with `get_content`.
 - **Competitor watch sources (`preview_competitor_watch_setup`, `setup_competitor_watch`, `suggest_competitor_watch_pages`):** LinkedIn posts, job postings, public ad libraries, YouTube captions and Reddit; per-competitor `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`; `suggest_competitor_watch_pages` takes `name` and returns `profiles` and `own_website`. The team's own website is refused as a competitor.
 - **Document updates (`list_document_updates`, `get_document_update`):** workflow evidence documents `findings`, `counts` and the new `linkedin_post`, `ad`, `job` and `reddit` source types.
+- **Playbook checklist step links and notes (`update_playbook_step_status`, `get_playbook_cycle`, `list_my_playbook_steps`):** new `action: "save_details"` saves a checklist step's link and note without ticking it; `reopen` now keeps the saved link and note. Step results and a new `step_link_url` (opens the cycle on that step) appear on cycle and plan steps.
 - **`answer_finding_question`:** new 409 reason `finding_redeciding` when a question is being decided again (for example because its cited text changed); nothing is written.
 ## 2026-11-30 (Context Intelligence questions and undo, Google Docs suggest edits & workflow guard)
 

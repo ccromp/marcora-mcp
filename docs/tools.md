@@ -2743,7 +2743,7 @@ List the playbook cycles in the specified team (`team_id`): active by default, o
 
 ### `get_playbook_cycle`
 
-Read one cycle with its steps in order (including any steps added mid-cycle via `add_playbook_step`). Each step's `plan_uuid` is how you change it: to change a step's title, prompt, due date, assignee, typed owner, time of day, targeting/collections, attach an existing document, or dismiss it, use `update_plan` with the step's `plan_uuid`; to complete or reopen it, `update_playbook_step_status`; to rename the cycle or change its topic, `update_playbook_cycle`. **Workflow steps** (`step.kind: "workflow"`, with a `step.workflow` object) are read, run and swapped with `get_playbook_step_workflow`, `run_playbook_step_workflow` and `update_playbook_step_workflow`; a lost or unpickable workflow waits with `step.schedule.outcome: "waiting"` and the reason in `error`, and a busy one waits with `waiting_content`. Read-only.
+Read one cycle with its steps in order (including any steps added mid-cycle via `add_playbook_step`). Each step's `plan_uuid` is how you change it: to change a step's title, prompt, due date, assignee, typed owner, time of day, targeting/collections, attach an existing document, or dismiss it, use `update_plan` with the step's `plan_uuid`; to complete or reopen it, or save a checklist step's link and note, `update_playbook_step_status`; to rename the cycle or change its topic, `update_playbook_cycle`. **Workflow steps** (`step.kind: "workflow"`, with a `step.workflow` object) are read, run and swapped with `get_playbook_step_workflow`, `run_playbook_step_workflow` and `update_playbook_step_workflow`; a lost or unpickable workflow waits with `step.schedule.outcome: "waiting"` and the reason in `error`, and a busy one waits with `waiting_content`. Read-only.
 
 **Parameters:**
 
@@ -2752,7 +2752,7 @@ Read one cycle with its steps in order (including any steps added mid-cycle via 
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `run_id` | integer | Yes | Cycle id — the integer `run_id` from `list_playbook_cycles` / `instantiate_playbook`, not a UUID |
 
-**Output:** `cycle` (same shape as a `list_playbook_cycles` row, including `project_id` / `project_name` and `playbook_name: "Deleted template"` when deleted) and `steps`. Each step carries `position`, `plan_uuid`, `title`, `description`, `prompt` (the instructions), `stage`, `done`, `due_date`, `assigned_to` / `assigned_to_name`, `use_cycle_source`, `builds_on` (earlier steps it builds on), `document` (the produced document with link, or null), `step` (`kind`, `optional`, `do_on_date`, `draft_lead_days`, `schedule_time_zone`, `schedule` [`outcome`: `null` \| `waiting_content` \| `waiting` \| `overdue` \| `invalidated` \| `cancelled` \| `skipped` \| `claimed` \| `dispatching` \| `started` \| `failed` \| `unknown`], `goes_out_date`, `document_update` when configured [`mode`, `target_content_id`, `review_mode`, `instructions`, `target_title`, `target_link_url`, `target_can_open`, `pending_update_id`, `pending_state`, `pending_summary`, `stale`, `latest_update_id`, `latest_state`, `can_approve`, `last_outcome`, `last_error`], plus `owner_name`, `due_time`, and `goes_out_time` when set), `result` (recorded link / note once completed, or null) and `link_url`. Use a step's `plan_uuid` with `get_plan` for full detail or `update_playbook_step_status` to finish or reopen it.
+**Output:** `cycle` (same shape as a `list_playbook_cycles` row, including `project_id` / `project_name` and `playbook_name: "Deleted template"` when deleted) and `steps`. Each step carries `position`, `plan_uuid`, `title`, `description`, `prompt` (the instructions), `stage`, `done`, `due_date`, `assigned_to` / `assigned_to_name`, `use_cycle_source`, `builds_on` (earlier steps it builds on), `document` (the produced document with link, or null), `step` (`kind`, `optional`, `do_on_date`, `draft_lead_days`, `schedule_time_zone`, `schedule` [`outcome`: `null` \| `waiting_content` \| `waiting` \| `overdue` \| `invalidated` \| `cancelled` \| `skipped` \| `claimed` \| `dispatching` \| `started` \| `failed` \| `unknown`], `goes_out_date`, `document_update` when configured [`mode`, `target_content_id`, `review_mode`, `instructions`, `target_title`, `target_link_url`, `target_can_open`, `pending_update_id`, `pending_state`, `pending_summary`, `stale`, `latest_update_id`, `latest_state`, `can_approve`, `last_outcome`, `last_error`], plus `owner_name`, `due_time`, and `goes_out_time` when set), `result` (the step's recorded link and note, or null: a checklist step can have one before it is ticked or after it is unticked, with `completed_by: null`; `stage` and `done` say whether it is complete), `link_url` and `step_link_url` (opens the cycle on that step). Use a step's `plan_uuid` with `get_plan` for full detail or `update_playbook_step_status` to finish, reopen or save a link and note on it.
 
 **Example prompts:** "What's due next in the launch cycle?" · "What did step 2 produce?"
 
@@ -2771,7 +2771,7 @@ List the open playbook steps (not Complete or Dismissed) assigned to you, across
 | `run_id` | integer | No | Only steps of this running playbook |
 | `owner_name` | string | No | Return the open steps owned by this typed owner name (an agent, or anyone who is not a team member), matched case-insensitively, instead of steps assigned to you. Get the exact spelling from `list_playbook_owner_names` |
 
-**Output:** `items` (each: `plan_uuid`, `title`, `description`, `prompt`, `stage`, `due_date`, `run_id`, `cycle_name`, `cycle_link_url`, `link_url`; plus `due_time`, `owner_name`, and `kind` in `owner_name` mode) and `itemsTotal`.
+**Output:** `items` (each: `plan_uuid`, `title`, `description`, `prompt`, `stage`, `due_date`, `run_id`, `cycle_name`, `cycle_link_url`, `link_url`, `step_link_url`; plus `due_time`, `owner_name`, and `kind` in `owner_name` mode) and `itemsTotal`.
 
 **Example prompts:** "What do I need to do today?" · "Anything overdue in my playbook steps?" · "What open playbook steps are assigned to Claude Code?"
 
@@ -2834,10 +2834,11 @@ Position: right after `after_plan_uuid`, or at the end when omitted. `builds_on`
 
 ### `update_playbook_step_status`
 
-Update a playbook cycle step's completion status (`complete` or `reopen`) and record or clear evidence, shown on the step in `get_playbook_cycle`. Works for steps that produce no document, which `update_plan` cannot complete. You must be able to edit the step (its assignee or creator). Plans that are not cycle steps are refused (use `update_plan`). **Workflow steps (`kind: "workflow"`) cannot be completed or reopened by hand: the call returns 409.** They complete on their own when `run_playbook_step_workflow` succeeds.
+Complete or reopen a playbook cycle step, or save a checklist step's link and note without ticking it (`complete`, `reopen`, `save_details`). The link and note show on the step in `get_playbook_cycle`. Works for steps that produce no document, which `update_plan` cannot complete. You must be able to edit the step (its assignee or creator). Plans that are not cycle steps are refused (use `update_plan`). **Workflow steps (`kind: "workflow"`) cannot be completed or reopened by hand: the call returns 409.** They complete on their own when `run_playbook_step_workflow` succeeds.
 
 - **`action: "complete"`:** marks `content` or `checklist` step Complete with optional `result_url` and `note`. **Open `action` steps cannot be completed over external MCP** (always refused with `"Complete this action from its current Marcora conversation"`); action steps complete only inside a Marcora conversation (with both `result_url` and `note`). **Update-mode (`document_update`) steps require an approved/applied (or `no_changes`-confirmed) update and no `pending`/`applying` update** — otherwise `complete` refuses `409` (`"Apply or mark done a document update before marking this step Complete."` or `"Review or discard the pending document update before marking this step Complete."`). Calling it again on a step that is already Complete keeps its original `completed_at` / `completed_by`, while newly supplied `result_url` or `note` overwrite previous values (omit them to keep what is recorded). Refuses Dismissed steps (409).
-- **`action: "reopen"`:** unticks a completed **checklist** step back to `Accepted` and clears completion evidence (`completed_at: 0`, `result_url: null`, `note: null`). Non-checklist steps are refused (409); `result_url` and `note` are rejected if sent. Reopening a step that is not Complete changes nothing.
+- **`action: "save_details"`:** **checklist steps only** (any other kind, or a Dismissed step, is refused 409). Saves `result_url` and/or `note` without ticking the step: its `stage` does not change. Send at least one; an omitted field keeps its value, and `null` or `""` clears it.
+- **`action: "reopen"`:** unticks a completed **checklist** step back to `Accepted`. The saved link and note are kept; only the completion time and who completed it are cleared. Non-checklist steps are refused (409); `result_url` and `note` are rejected if sent. Reopening a step that is not Complete changes nothing.
 
 **Parameters:**
 
@@ -2845,11 +2846,11 @@ Update a playbook cycle step's completion status (`complete` or `reopen`) and re
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `plan_uuid` | string (uuid) | Yes | The step's `plan_uuid`, from `get_playbook_cycle` or `list_my_playbook_steps` |
-| `action` | string | Yes | `complete` or `reopen` |
-| `result_url` | string | No | `http(s)` link to the result (`complete` only; **required** for `action` steps). Rejected on `reopen` |
-| `note` | string | No | Short note on what was done (`complete` only; **required** for `action` steps). Rejected on `reopen` |
+| `action` | string | Yes | `complete`, `save_details` or `reopen` |
+| `result_url` | string | No | `http(s)` link to the result (`complete` or `save_details`; **required** for `action` steps). Rejected on `reopen` |
+| `note` | string | No | Short note on what was done (`complete` or `save_details`; **required** for `action` steps). Rejected on `reopen` |
 
-**Output:** `plan_uuid`, `title`, `stage`, `completed_at`, `completed_by`, `result_url`, `note`, `run_id`, `link_url`, `cycle_link_url`.
+**Output:** `plan_uuid`, `title`, `stage`, `completed_at`, `completed_by`, `result_url`, `note`, `run_id`, `link_url`, `step_link_url` (opens the cycle on that step), `cycle_link_url`.
 
 **Example prompts:** "Mark the press-release step done, here's the confirmation page" · "I ticked that checklist step off by mistake, reopen it"
 
