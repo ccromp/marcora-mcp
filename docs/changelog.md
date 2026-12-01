@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-12-01 (Competitor watch preview notes & earlier search)
+
+### Skill → v0.8.14 · plugin → v1.3.14
 
 ### Changed
 
