@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- **Early search (`get_relevant_context`, `list_context_items`, `get_context_item`):** these tools now run once the first website page is indexed, instead of waiting for all pages. While pages are still being imported, `get_relevant_context` and `list_context_items` results start with a text note saying so; see [errors](errors.md).
+
 ## 2026-12-01 (Competitor watch sources, checklist step links & early search)
 
 ### Skill → v0.8.13 · plugin → v1.3.13

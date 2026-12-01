@@ -142,7 +142,7 @@ Neither error returns any context or the project's brief.
 
 This is expected, not a fault, even though the result is flagged as an error. The connection is fine: the server still lists all its tools and authentication has succeeded. Only the *calls* are held.
 
-**Early search:** a new team can search as soon as its website pages are indexed, while AI setup is still finishing: `get_relevant_context`, `list_context_items` and `get_context_item` then run (with `include_brand_foundation: true`, only after the up-to-30-second hold), and brand voice and company overview follow about a minute later.
+**Early search:** a new team can search as soon as the first of its website pages is indexed, while the rest of the import and AI setup are still running: `get_relevant_context`, `list_context_items` and `get_context_item` then run (with `include_brand_foundation: true`, only after the up-to-30-second hold), and brand voice and company overview follow about a minute later. While pages are still being imported, `get_relevant_context` and `list_context_items` results start with a short text note saying so: they cover only the pages imported so far, so if something is missing, ask again in about a minute.
 
 An account with no setup running is not held. A team added from inside an existing account, a setup that failed, and a setup that stalled all get normal tool answers. `get_current_user_info` is also exempt from the hold so you can list your teams and call another already-ready `team_id` while one team is setting up.
 
