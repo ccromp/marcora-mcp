@@ -57,6 +57,53 @@ Then carry on from step 3 above. Note that Free Claude accounts are limited to o
 3. Enter the Marcora MCP Server URL: `https://mcp.marcora.ai`
 4. In a conversation, open the Developer mode tool picker and select the **Marcora** app
 
+### Gemini Enterprise
+
+Gemini Enterprise connects to Marcora through its **Custom MCP Server** data store. A Gemini Enterprise administrator sets it up once; after that, each person signs in to Marcora as themselves, so everyone sees only what their own Marcora account can see.
+
+**Before you start (Google Cloud)**
+
+- Set the organization policy **Disable custom MCP server connector for Gemini Enterprise** (`constraints/discoveryengine.managed.disableCustomMcpServerConnector`) to *Not enforced* on the project.
+- If your organization restricts data sources or egress domains, allow `custom_mcp` and `mcp.marcora.ai`.
+- The administrator creating the data store needs the Discovery Engine Editor role.
+
+**Create the data store**
+
+1. In Gemini Enterprise, go to **Apps**, open your app, then **Connected Data Stores → New data store → Custom MCP Server**.
+2. Choose **OAuth 2.0** and enter these values:
+
+| Field | Value |
+|---|---|
+| MCP Server URL | `https://mcp.marcora.ai` |
+| Authorization URL | `https://mcp.marcora.ai/oauth/authorize` |
+| Authorization URL Parameters | leave empty |
+| Token URL | `https://mcp.marcora.ai/oauth/token` |
+| Client ID | `d0856bde-fc37-4826-af2f-5f3e99d296a5` |
+| Client Secret | `marcora-public-client` |
+| Scopes | `mcp offline_access` |
+| Enable PKCE Support | **ticked (required)** |
+| Use HTTP Basic Authentication | leave ticked |
+
+Gemini Enterprise's form asks for a client secret, so Marcora publishes a placeholder. It is not a credential and protects nothing; sign-in is protected by PKCE and an exact redirect address (`https://vertexaisearch.cloud.google.com/oauth-redirect`).
+
+**Tick Enable PKCE Support.** Google marks it optional, but Marcora requires it. Without it, sign-in stops with `code_challenge is required (PKCE S256)`.
+
+3. Click **Verify Auth**, finish creating the data store, and wait for it to show **Active**.
+
+**Sign in once, then load the actions**
+
+1. **Sign in to Marcora once before loading actions.** With PKCE ticked, **Reload custom actions** fails ("Failed to reload custom actions") until one person has signed in. Open the Gemini Enterprise assistant, find Marcora in the sources list, choose **Authorize**, sign in to Marcora and approve access.
+2. Back in the console, open the data store's **Actions** tab and choose **Reload custom actions**. All 95 of Marcora's tools import, which fits within Gemini Enterprise's limit of 100 enabled actions.
+3. Actions are off by default. Enable the ones you want. Start with the read-only ones, such as `get_current_user_info`, `get_brand_foundation` and `get_relevant_context`.
+
+**Each person connects themselves**
+
+Each user opens the assistant, chooses **Authorize** next to Marcora, signs in with their own Marcora account and approves access. The approval screen names Gemini Enterprise. To check it worked, ask the assistant "Who am I in Marcora?": it should answer with that person's own Marcora account and team.
+
+To disconnect someone, revoke their connection under [Integration Settings](https://app.marcora.ai/integration-settings) in Marcora.
+
+**Removing the connection.** Deleting the data store takes two steps. In the app's **Connected data stores** list, choose **Unlink** first. Then open **Data Stores**, and choose **Delete** on the row. Delete stays greyed out while the store is still linked to an app.
+
 ### Claude Desktop
 
 Add to your `claude_desktop_config.json`:
