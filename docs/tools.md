@@ -1642,7 +1642,7 @@ You must provide either `content` or `instructions` (not both).
 
 > **Document title — there is no title parameter.** The title is taken from the document's first heading. With `content`, start the markdown with `# <Title>` on the first line; with `instructions`, state the wanted title in the instructions text. Never send both `content` and `instructions` to carry a title — that call is rejected.
 
-> **Images (`content`).** Put a Markdown link to a public `https` URL on its own line: `![alt](https://…)`. Don't use base64 or `data:` images (the editor drops them). Marcora links to the image; it does not copy or host it.
+> **Images (`content`).** Put a Markdown link to a public `https` URL on its own line, not inside a table: `![alt](https://…)`. Don't use base64 or `data:` images (the editor drops them). Marcora links to the image; it does not copy or host it.
 
 - **With `content`** (synchronous): Saves your supplied text directly as a document — no AI generation. Returns immediately.
 - **With `instructions`** (Quick, synchronous): Marcora writes the document with one model. Takes about 45 seconds to 3½ minutes (allow a long timeout). Returns the content object.
@@ -1867,7 +1867,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 
 > **Ground the body before you write it:** the `content` you send REPLACES the entire body verbatim (there is no patch / diff mode), and this tool consults **no** Brand Foundation or Reference Library of its own. So whenever you author or rewrite the body yourself, fetch context first: call `get_content` to read the current body, AND call `get_relevant_context` with `include_brand_foundation: true` to pull the team's brand voice and reference material; then compose the FULL new body from both and send it back. Body content written without fetching context first will be off-brand. (No fetch needed when you're only changing non-body fields — `stage`, `visibility`, `category_id`, `project_id`, or `name_override`.)
 
-> **Images:** put a Markdown link to a public `https` URL on its own line: `![alt](https://…)`. Don't use base64 or `data:` images (the editor drops them). Marcora links to the image; it does not copy or host it. The new body replaces the old one, so keep the existing image links.
+> **Images:** put a Markdown link to a public `https` URL on its own line, not inside a table: `![alt](https://…)`. Don't use base64 or `data:` images (the editor drops them). Marcora links to the image; it does not copy or host it. The new body replaces the old one, so keep the existing image links.
 
 > **Name behavior:** by default a document's name auto-syncs from the first markdown header in its body. Set `name_override` to lock a custom name; once locked, the title stays even when the body is edited. There is no un-lock path in this tool.
 
