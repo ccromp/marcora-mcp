@@ -93,7 +93,7 @@ Gemini Enterprise's form asks for a client secret, so Marcora publishes a placeh
 **Sign in once, then load the actions**
 
 1. **Sign in to Marcora once before loading actions.** With PKCE ticked, **Reload custom actions** fails ("Failed to reload custom actions") until one person has signed in. Open the Gemini Enterprise assistant, find Marcora in the sources list, choose **Authorize**, sign in to Marcora and approve access.
-2. Back in the console, open the data store's **Actions** tab and choose **Reload custom actions**. All 95 of Marcora's tools import, which fits within Gemini Enterprise's limit of 100 enabled actions.
+2. Back in the console, open the data store's **Actions** tab and choose **Reload custom actions**. Up to 95 of Marcora's tools import (94 when Enablement is off for a team), which fits within Gemini Enterprise's limit of 100 enabled actions.
 3. Actions are off by default. Enable the ones you want. Start with the read-only ones, such as `get_current_user_info`, `get_brand_foundation` and `get_relevant_context`.
 
 **Each person connects themselves**
