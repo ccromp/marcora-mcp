@@ -6,7 +6,13 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Added
 
+- **Playbook cycle owner:** `get_playbook_cycle` returns the cycle `owner` (`user_id`, `name`). `instantiate_playbook` takes `owner_user_id` to start a cycle owned by a teammate, and `update_playbook_cycle` takes `owner_user_id` to hand a running cycle over (the response reports `owner_handover`: steps moved and steps that stayed).
+- **`list_my_playbook_steps` `handled_by_others`:** open steps with a typed owner name, and teammates' open steps in cycles you own, are listed in `handled_by_others` instead of `items` (nothing appears in both).
 - **`get_content` `running_playbook`:** reading a document now also returns the running playbook it belongs to (`name`, plus `link_url` to the document's step on the cycle page), or `null` when there is none or you can't open it.
+
+### Fixed
+
+- **`list_my_playbook_steps` privacy:** teammates' private steps are no longer listed.
 
 ## 2026-12-01 (Competitor watch preview notes & earlier search)
 

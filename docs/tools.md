@@ -2645,6 +2645,7 @@ Run a playbook: create one content plan per playbook item, in order, as a batch.
 | `anchor_date` | string \| null | No | ISO date `YYYY-MM-DD`. Omit to inherit the playbook's saved `anchor_date`; pass `null`/empty string for no anchor; pass `YYYY-MM-DD` to override |
 | `project_id` | string (uuid) | No | Scope the created plans to this existing project (mutually exclusive with `new_project`) |
 | `new_project` | object | No | Create a fresh project for this cycle (`{ name?, description? }`, mutually exclusive with `project_id`). Templates with `new_project_each_use: true` create a fresh project automatically when both are omitted |
+| `owner_user_id` | integer | No | Cycle owner: the `user_id` of an active Admin, Editor or Creator on the team. Omit to own the cycle yourself. Steps with no assignee of their own start with the owner |
 | `assigned_to` | integer | No | Assign the created plans to this team member |
 | `category_id` | integer | No | Apply this content category to the created plans |
 | `topic` | string | No | What this cycle is about (max 4000 chars), e.g. the product, launch or campaign. Stored on the cycle, shown as its topic, and used when the cycle's content is generated |
@@ -2744,7 +2745,7 @@ List the playbook cycles in the specified team (`team_id`): active by default, o
 
 ### `get_playbook_cycle`
 
-Read one cycle with its steps in order (including any steps added mid-cycle via `add_playbook_step`). Each step's `plan_uuid` is how you change it: to change a step's title, prompt, due date, assignee, typed owner, time of day, targeting/collections, attach an existing document, or dismiss it, use `update_plan` with the step's `plan_uuid`; to complete or reopen it, or save a checklist step's link and note, `update_playbook_step_status`; to rename the cycle or change its topic, `update_playbook_cycle`. **Workflow steps** (`step.kind: "workflow"`, with a `step.workflow` object) are read, run and swapped with `get_playbook_step_workflow`, `run_playbook_step_workflow` and `update_playbook_step_workflow`; a lost or unpickable workflow waits with `step.schedule.outcome: "waiting"` and the reason in `error`, and a busy one waits with `waiting_content`. Read-only.
+Read one cycle with its steps in order (including any steps added mid-cycle via `add_playbook_step`). Each step's `plan_uuid` is how you change it: to change a step's title, prompt, due date, assignee, typed owner, time of day, targeting/collections, attach an existing document, or dismiss it, use `update_plan` with the step's `plan_uuid`; to complete or reopen it, or save a checklist step's link and note, `update_playbook_step_status`; to rename the cycle, change its topic or hand it to a new owner, `update_playbook_cycle`. **Workflow steps** (`step.kind: "workflow"`, with a `step.workflow` object) are read, run and swapped with `get_playbook_step_workflow`, `run_playbook_step_workflow` and `update_playbook_step_workflow`; a lost or unpickable workflow waits with `step.schedule.outcome: "waiting"` and the reason in `error`, and a busy one waits with `waiting_content`. Read-only.
 
 **Parameters:**
 
@@ -2753,7 +2754,7 @@ Read one cycle with its steps in order (including any steps added mid-cycle via 
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `run_id` | integer | Yes | Cycle id — the integer `run_id` from `list_playbook_cycles` / `instantiate_playbook`, not a UUID |
 
-**Output:** `cycle` (same shape as a `list_playbook_cycles` row, including `project_id` / `project_name` and `playbook_name: "Deleted template"` when deleted) and `steps`. Each step carries `position`, `plan_uuid`, `title`, `description`, `prompt` (the instructions), `stage`, `done`, `due_date`, `assigned_to` / `assigned_to_name`, `use_cycle_source`, `builds_on` (earlier steps it builds on), `document` (the produced document with link, or null), `step` (`kind`, `optional`, `do_on_date`, `draft_lead_days`, `schedule_time_zone`, `schedule` [`outcome`: `null` \| `waiting_content` \| `waiting` \| `overdue` \| `invalidated` \| `cancelled` \| `skipped` \| `claimed` \| `dispatching` \| `started` \| `failed` \| `unknown`], `goes_out_date`, `document_update` when configured [`mode`, `target_content_id`, `review_mode`, `instructions`, `target_title`, `target_link_url`, `target_can_open`, `pending_update_id`, `pending_state`, `pending_summary`, `stale`, `latest_update_id`, `latest_state`, `can_approve`, `last_outcome`, `last_error`], plus `owner_name`, `due_time`, and `goes_out_time` when set), `result` (the step's recorded link and note, or null: a checklist step can have one before it is ticked or after it is unticked, with `completed_by: null`; `stage` and `done` say whether it is complete), `link_url` and `step_link_url` (opens the cycle on that step). Use a step's `plan_uuid` with `get_plan` for full detail or `update_playbook_step_status` to finish, reopen or save a link and note on it.
+**Output:** `cycle` (same shape as a `list_playbook_cycles` row, including `project_id` / `project_name`, and `owner` — `{ user_id, name }`, the creator when no owner was set — and `playbook_name: "Deleted template"` when deleted) and `steps`. Each step carries `position`, `plan_uuid`, `title`, `description`, `prompt` (the instructions), `stage`, `done`, `due_date`, `assigned_to` / `assigned_to_name`, `use_cycle_source`, `builds_on` (earlier steps it builds on), `document` (the produced document with link, or null), `step` (`kind`, `optional`, `do_on_date`, `draft_lead_days`, `schedule_time_zone`, `schedule` [`outcome`: `null` \| `waiting_content` \| `waiting` \| `overdue` \| `invalidated` \| `cancelled` \| `skipped` \| `claimed` \| `dispatching` \| `started` \| `failed` \| `unknown`], `goes_out_date`, `document_update` when configured [`mode`, `target_content_id`, `review_mode`, `instructions`, `target_title`, `target_link_url`, `target_can_open`, `pending_update_id`, `pending_state`, `pending_summary`, `stale`, `latest_update_id`, `latest_state`, `can_approve`, `last_outcome`, `last_error`], plus `owner_name`, `due_time`, and `goes_out_time` when set), `result` (the step's recorded link and note, or null: a checklist step can have one before it is ticked or after it is unticked, with `completed_by: null`; `stage` and `done` say whether it is complete), `link_url` and `step_link_url` (opens the cycle on that step). Use a step's `plan_uuid` with `get_plan` for full detail or `update_playbook_step_status` to finish, reopen or save a link and note on it.
 
 **Example prompts:** "What's due next in the launch cycle?" · "What did step 2 produce?"
 
@@ -2761,7 +2762,7 @@ Read one cycle with its steps in order (including any steps added mid-cycle via 
 
 ### `list_my_playbook_steps`
 
-List the open playbook steps (not Complete or Dismissed) assigned to you, across all running playbooks, soonest due first (undated last). Pass `owner_name` to list the open steps owned by a typed owner name instead (matched case-insensitively across the team's running playbooks). Read-only. This is the daily "what do I need to do" check. Workflow steps appear like any other step: run them with `run_playbook_step_workflow` rather than completing them by hand.
+List the open playbook steps (not Complete or Dismissed) assigned to you, across all running playbooks, soonest due first (undated last), in `items`. Steps with a typed owner name (an agent, say) and teammates' open steps in cycles you own are listed in `handled_by_others` instead; nothing appears in both. Teammates' private steps are never listed. Pass `owner_name` to list the open steps owned by a typed owner name instead (matched case-insensitively across the team's running playbooks; `handled_by_others` is not returned in that mode). Read-only. This is the daily "what do I need to do" check. Workflow steps appear like any other step: run them with `run_playbook_step_workflow` rather than completing them by hand.
 
 **Parameters:**
 
@@ -2772,7 +2773,7 @@ List the open playbook steps (not Complete or Dismissed) assigned to you, across
 | `run_id` | integer | No | Only steps of this running playbook |
 | `owner_name` | string | No | Return the open steps owned by this typed owner name (an agent, or anyone who is not a team member), matched case-insensitively, instead of steps assigned to you. Get the exact spelling from `list_playbook_owner_names` |
 
-**Output:** `items` (each: `plan_uuid`, `title`, `description`, `prompt`, `stage`, `due_date`, `run_id`, `cycle_name`, `cycle_link_url`, `link_url`, `step_link_url`; plus `due_time`, `owner_name`, and `kind` in `owner_name` mode) and `itemsTotal`.
+**Output:** `items` (each: `plan_uuid`, `title`, `description`, `prompt`, `stage`, `due_date`, `run_id`, `cycle_name`, `cycle_link_url`, `link_url`, `step_link_url`; plus `due_time`, `owner_name`, and `kind` in `owner_name` mode) and `itemsTotal`. Without `owner_name`, also `handled_by_others`: open steps with a typed owner name and teammates' open steps in cycles you own (`plan_uuid`, `title`, `description`, `prompt`, `stage`, `due_date`, `assigned_to`, `assigned_to_name`, `owner_name` when set, `run_id`, `cycle_name`, `cycle_link_url`, `link_url`, `step_link_url`).
 
 **Example prompts:** "What do I need to do today?" · "Anything overdue in my playbook steps?" · "What open playbook steps are assigned to Claude Code?"
 
@@ -2929,7 +2930,7 @@ Replace the workflow and input mappings on an open playbook workflow step (`plan
 
 ### `update_playbook_cycle`
 
-Rename a cycle and/or change its topic. Pass only what changes: `name` replaces the cycle name (it cannot be blank); `topic` replaces the topic (up to 4,000 characters; `null` or blank clears it). The topic is folded into the prompt of content steps generated afterwards, so steps already generated are not changed by it.
+Rename a cycle, change its topic and/or hand it to a new owner. Pass only what changes: `name` replaces the cycle name (it cannot be blank); `topic` replaces the topic (up to 4,000 characters; `null` or blank clears it); `owner_user_id` hands the cycle to another team member (valid on its own). Only the cycle owner, its creator or a team admin may change the owner, and the new owner must be an active Admin, Editor or Creator. The owner change is checked first, so a refused handover leaves the name and topic unchanged. The owner's open unstarted steps move with the cycle. The topic is folded into the prompt of content steps generated afterwards, so steps already generated are not changed by it.
 
 Targeting dimensions and context collections belong on individual content steps via `update_plan` and are **refused** here. To change a step's title, prompt, due date, targeting, assignee, or to dismiss it, use `update_plan` with the step's `plan_uuid` (from `get_playbook_cycle`); to complete or reopen it, `update_playbook_step_status`.
 
@@ -2940,11 +2941,12 @@ Targeting dimensions and context collections belong on individual content steps 
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `run_id` | integer | Yes | Cycle id, from `list_playbook_cycles` / `instantiate_playbook` |
 | `name` | string | No | New cycle name. Omit to keep it |
+| `owner_user_id` | integer | No | New cycle owner (`user_id` of an active Admin, Editor or Creator). Omit to keep the owner. Moves the owner's open unstarted steps with it |
 | `topic` | string or null | No | New topic. Omit to keep it; `null` or blank clears it |
 
-**Output:** `run_id`, `name`, `playbook_id`, `playbook_name`, `topic`, `anchor_date`, `project_id`, `project_name`, `updated_at`, `link_url`.
+**Output:** `run_id`, `name`, `playbook_id`, `playbook_name`, `topic`, `anchor_date`, `project_id`, `project_name`, `updated_at`, `link_url`; plus `owner_handover` (`open_steps_moved`, `named_steps_moved`, `steps_stayed`) when `owner_user_id` was passed.
 
-**Example prompts:** "Rename this cycle to Aurora launch" · "Change the cycle's topic to the December release"
+**Example prompts:** "Rename this cycle to Aurora launch" · "Hand this cycle to Dana" · "Change the cycle's topic to the December release"
 ---
 
 ### `generate_cycle_content`
