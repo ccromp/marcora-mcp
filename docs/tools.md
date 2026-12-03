@@ -283,9 +283,9 @@ You can supply the body in exactly one of four ways:
 - **`import_url`** — pass a public URL to import **once**. The backend fetches it and converts it to clean markdown server-side using AI main-content extraction (it isolates the primary page or article body and drops navigation and boilerplate), then stores that markdown as a **static snapshot**. The item is **not** refreshable. Use for one-off imports — a presigned-link export (e.g. a Google Doc, or a connected-app sandbox), a competitor's blog post, or anything you'd otherwise have to pull into your own conversation just to forward. The call waits for the import, up to about 25 seconds. If the page loads in that time, it returns the new item's `id` with `import_status: "ready"` (the body is not in this response; `get_context_item` returns it). If the page can't be read, it returns an error and nothing is added; the error says why (undecoded/binary bodies are rejected before saving as `<domain>: This page has too little readable text to save as a context item. Nothing was added.`, and DNS or unreachable-domain failures return `<domain>: This site could not be reached. Check the URL and try again. Nothing was added.`). If the import is still running after 25 seconds, it returns `import_status: "processing"` and the content lands a moment later: poll `get_context_item` until `import_status` is `"ready"`. A failure after that point shows up as an in-app notification, and no item is saved.
 - **`connected_webpage_url`** — pass a URL to track as a live **web page**. The backend fetches the page, stores it as a `webpage` context item, and **remembers the URL** so it can be re-pulled later (via `update_context` `refresh_webpage`, or the refresh button in the Marcora web app). Use this for the customer's own pages and any page you want to keep current. If the same URL is already tracked, the existing item is **updated in place** (no duplicate) and its stored content is **overwritten** with the fresh fetch. The call waits up to about 25 seconds for the page, the same way `import_url` does: `import_status: "ready"` on success, an error on failure (nothing is added for a new URL, and a tracked URL keeps its saved copy), or `"processing"` if it is still running. Because of that overwrite, `add_context` is marked as a destructive tool.
 
-- **`import_from`** — bring in calls from a call-recording app the user has connected: `{ toolkit, call_ids }`, where `toolkit` is `fathom`, `gong`, `fireflies`, `googlemeet` or `wispr_flow_mcp` and `call_ids` is 1 to 10 of that app's own call ids (found with the app's own list or search tool, then passed in this one call). Marcora fetches and cleans each transcript itself through the user's own connection, so no transcript text is passed or returned. It takes the place of `content`, `import_url` and `connected_webpage_url`, and is used without `as_call`, `call_date`, `call_kind` or `call_company`. `audience`, `project_id` and `collection_id` work as for calls (Only me and filed in Calls unless you say otherwise; a Collaborator must pass `project_id`; choose one of `project_id` or `collection_id`); `name` is ignored because each call keeps its own title.
+- **`import_from`** — bring in calls from a call-recording app the user has connected: `{ toolkit, call_ids }`, where `toolkit` is `fathom`, `gong`, `fireflies`, `googlemeet` or `wispr_flow_mcp` and `call_ids` is 1 to 10 of that app's own call ids (found with the app's own list or search tool, then passed in this one call). Marcora fetches and cleans each transcript itself through the user's own connection, so no transcript text is passed or returned. It takes the place of `content`, `import_url` and `connected_webpage_url`, and is used without `as_call`, `call_date`, `call_kind` or `call_company`. `audience`, `project_id` and `collection_id` work as for calls (Private and filed in Calls unless you say otherwise; a Collaborator must pass `project_id`; choose one of `project_id` or `collection_id`); `name` is ignored because each call keeps its own title.
 
-Google Meet imports use saved transcript Docs in Google Drive only (there is no native conference-record listing and no Google Meet connection is needed): pass doc:{document_id} (bare IDs reject the batch with "Google Meet imports use saved transcript Docs: pass doc:{document_id}"). Importing by ID requires your own active Google Docs connection in the same team; listing calls and creating, enabling, or running automatic-import rules also require Google Drive and discover transcript Docs and shortcuts to them by document creation window (Gemini notes excluded; dates in document names accept 1–2 digit months and days). A Doc must be dated, timestamped (or carry Meet's "Meeting ended after hh:mm:ss" line), and speaker-labelled. Meet supplies no participant emails and does not support attendance filters; automatic Meet imports stay Only me. For Wispr Flow, use a meeting ID from search: recorded meetings only, not dictation or scratchpad. Wispr attendee search uses calendar invitees; narrow a search that reaches 1,000 matches.
+Google Meet imports use saved transcript Docs in Google Drive only (there is no native conference-record listing and no Google Meet connection is needed): pass doc:{document_id} (bare IDs reject the batch with "Google Meet imports use saved transcript Docs: pass doc:{document_id}"). Importing by ID requires your own active Google Docs connection in the same team; listing calls and creating, enabling, or running automatic-import rules also require Google Drive and discover transcript Docs and shortcuts to them by document creation window (Gemini notes excluded; dates in document names accept 1–2 digit months and days). A Doc must be dated, timestamped (or carry Meet's "Meeting ended after hh:mm:ss" line), and speaker-labelled. Meet supplies no participant emails and does not support attendance filters; automatic Meet imports stay Private. For Wispr Flow, use a meeting ID from search: recorded meetings only, not dictation or scratchpad. Wispr attendee search uses calendar invitees; narrow a search that reaches 1,000 matches.
 
 Providing zero, or more than one, of `content` / `import_url` / `connected_webpage_url` / `import_from` returns a 400.
 
@@ -652,7 +652,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | URL to view this context item in the Marcora web app |
-| `audience` | string | Present (`"only_me"`) only on an Only me item, visible to its owner alone; Team items omit it |
+| `audience` | string | Present (`"only_me"`) only on a Private item, visible to its owner alone; Team items omit it |
 | `call` | object | Call details (`date`, `kind`, `company`, `people`, `visibility`); present only on call items |
 | `match` | string | Present only when a non-empty `search` query is supplied: `title_exact` (exact title), `title_prefix` (title starts with query words), `title_words` (all query words in title), `title_fuzzy` (close title spelling), `meaning` (cosine similarity `>= 0.4`), or `none` (unmatched) |
 | `relevance_score` | number \| null | Present only when a `search` query is supplied and query embedding succeeds. Cosine similarity (`0`–`1`, higher = more similar) of the item's best-matching passage to the query; `null` when the item has no indexed passage yet |
@@ -755,8 +755,8 @@ Set `include_brand_foundation: true` to also receive the team's Brand Foundation
 | `dimension_option_ids` | array | No | Targeting dimension option IDs that bias relevancy toward an audience / persona / industry |
 | `context_rag_ids` | array | No | Previously returned chunk IDs to exclude (for pagination) |
 | `include_brand_foundation` | boolean | No | When `true`, also returns the team's Brand Foundation in the response. Default `false`. Recommended `true` on the **first** call of a conversation (and when paginating, the first page), then `false`/omit on follow-ups so it isn't re-sent each time |
-| `include_only_me` | boolean | No | Default `false`: only Team items are searched. `true` also searches your own Only me items, including Only me calls, never another member's |
-| `calls` | object | No | Also search the team's calls: `{ date_from, date_to, kinds, companies }`, every field optional (dates `YYYY-MM-DD` or ISO 8601; `kinds` from `customer`, `external`, `team_meeting`, `one_on_one`, `recorded`; `companies` match the whole company name ignoring case and spaces, and empty or non-text values are refused; `{}` is every call you may use). Each call carries its date, kind and company in its heading. Only Team calls come back, never a teammate's Only me call; `include_only_me: true` adds your own Only me calls. Cannot be combined with `only_these_collections: true` |
+| `include_only_me` | boolean | No | Default `false`: only Team items are searched. `true` also searches your own Private items, including Private calls, never another member's |
+| `calls` | object | No | Also search the team's calls: `{ date_from, date_to, kinds, companies }`, every field optional (dates `YYYY-MM-DD` or ISO 8601; `kinds` from `customer`, `external`, `team_meeting`, `one_on_one`, `recorded`; `companies` match the whole company name ignoring case and spaces, and empty or non-text values are refused; `{}` is every call you may use). Each call carries its date, kind and company in its heading. Only Team calls come back, never a teammate's Private call; `include_only_me: true` adds your own Private calls. Cannot be combined with `only_these_collections: true` |
 | `include_project_brief` | boolean | No | Default `true`. When `project_id` is given, also returns that project's brief as a top-level `project_brief` block. Leave it `true` (or omit it) on the **first** call for a project in a conversation; set `false` on later calls for the same project so the brief isn't re-sent. Ignored when `project_id` is omitted |
 
 **Output:**
@@ -777,7 +777,7 @@ Set `include_brand_foundation: true` to also receive the team's Brand Foundation
 >
 > **Brand Foundation being built:** while Marcora is building the team's blank Brand Foundation sections from a website, `get_brand_foundation` and `get_relevant_context` carry an optional `brand_foundation_build` object `{status, message}` (`status` is `queued` or `building`), placed first. The blank sections are in progress, not empty: relay `message`, don't call them empty or offer to draft them meanwhile, and suggest the user look again in about a minute. Absent when no build is running.
 
-> **Calls and audience:** a Team call filed in a private project or private collection reads as Only me: its source carries `audience: "only_me"`. If you write material read from an Only me source into a team-visible document, the write is refused until the user agrees.
+> **Calls and audience:** a Team call filed in a private project or private collection reads as Private: its source carries `audience: "only_me"`. If you write material read from a Private source into a team-visible document, the write is refused until the user agrees.
 
 > **Passage source labels and block headers (inside `relevant_context`):**
 > - Every passage starts with `<!-- source: company|third_party|unclassified -->` on the line right after its `<!-- ## BEGIN [...] -->` marker: `company` is your team's authoritative material (`company_authoritative`), `third_party` is external reference material (`reference_material`), another team's item (shared Marcora Collection), or a call / call-derived item, and `unclassified` is unclassified team material (never `third_party`). Treat `third_party` passages as claims about others or external material, never as your team's own facts or voice.
@@ -1132,7 +1132,7 @@ Passing neither is an error.
 - **Provide either 'content_id' or 'content'** (400) — neither was supplied.
 - **Not a valid UUID** (400) — malformed `content_id`.
 - **Content not found. Check the content_id — it must be a document you can open in this team.** (tool error)
-- **This check cannot use the document’s private sources** (an `isError` result) — the document was built from Only me sources, which are never sent to an AI app. When they are the caller's own, the message adds a link to check the document privately in Marcora; relay it to the user. (Private-evidence grounding runs stay isolated in the Marcora app.)
+- **This check cannot use the document’s private sources** (an `isError` result) — the document was built from Private sources, which are never sent to an AI app. When they are the caller's own, the message adds a link to check the document privately in Marcora; relay it to the user. (Private-evidence grounding runs stay isolated in the Marcora app.)
 - **You are not authorized to perform this action** (403) — the token's user lacks a Creator or Admin role on the team.
 - **ci_not_eligible** (403) — Studio Credits or Context Intelligence availability check failed. On the current plans (Free, Solo, Team, Enterprise) this typically means the team's Studio Credit balance can't cover the estimate. Teams still on a legacy plan keep that plan's existing requirements (for a legacy plan, the message names the Command plan, an active subscription and available Studio Credits).
 
@@ -1671,11 +1671,11 @@ You must provide either `content` or `instructions` (not both).
 | `collection_ids` | array | No | Context collection IDs to include |
 | `dimension_option_ids` | array | No | Targeting dimension option IDs |
 | `use_extended_thinking` | boolean | No | Quick only: whether the model reasons at length before writing. Default `true`; slower and can use more Studio Credits. Pass `false` for a faster run. Ignored with `multi_model` |
-| `confirm_private_sources` | string | No | Pass only after the user agrees. A write that would put **Only me** material this session read into a team-visible document — or any write after the user lost access to a private source read in this session (or that source changed after the read) — is refused with a confirmation token; repeat the same call with that token here only once the user has said yes. The token covers only the items it names, for that document and that one write, and expires in 5 minutes |
+| `confirm_private_sources` | string | No | Pass only after the user agrees. A write that would put **Private** material this session read into a team-visible document — or any write after the user lost access to a private source read in this session (or that source changed after the read) — is refused with a confirmation token; repeat the same call with that token here only once the user has said yes. The token covers only the items it names, for that document and that one write, and expires in 5 minutes |
 
 \* You must provide either `content` or `instructions`, but not both.
 
-> **Only me material.** An item marked `audience: "only_me"` is private to its owner. If this session read one (and the user still has access to all read private sources), `create_content` saves the document as private (and keeps it restricted to its owner) rather than the team's; if this session read private material to which the user has since lost access (or that changed after the read), `create_content` returns a confirmation token (`confirm_private_sources`) even when the document stays private (consent-only; nothing is shared and the document stays private). Never copy Only me text into a team-visible document without asking the user.
+> **Private material.** An item marked `audience: "only_me"` is private to its owner. If this session read one (and the user still has access to all read private sources), `create_content` saves the document as private (and keeps it restricted to its owner) rather than the team's; if this session read private material to which the user has since lost access (or that changed after the read), `create_content` returns a confirmation token (`confirm_private_sources`) even when the document stays private (consent-only; nothing is shared and the document stays private). Never copy Private text into a team-visible document without asking the user.
 
 **Output (saving your own `content` — synchronous):**
 
@@ -1828,7 +1828,7 @@ Retrieves the full markdown body of a specific document by its `content_id` (UUI
 
 **Otherwise, use it only when you need to read the body to answer a question about it** — for example "summarize what my latest case study says about pricing" or "does this messaging doc mention HIPAA?". The user can already open the document in Marcora from its link, so don't call this after `create_content` (or after `get_generation_status` returns `completed`) just to show them what was generated.
 
-> **Only me provenance:** if the document was built from pending (unreleased) private sources, calling `get_content` records those sources as read in this session so a subsequent `create_content` or `update_content` write cannot move that material into a wider document without confirmation.
+> **Private provenance:** if the document was built from pending (unreleased) private sources, calling `get_content` records those sources as read in this session so a subsequent `create_content` or `update_content` write cannot move that material into a wider document without confirmation.
 
 **Links:** present `link_url` to the user exactly as returned — copy it character for character.
 
@@ -1889,10 +1889,10 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `visibility` | string | No | `private` or `team` |
 | `category_id` | integer | No | Category ID from `list_content_categories` |
 | `project_id` | string (uuid) | No | Project UUID to associate with this content. Replaces any existing project association |
-| `confirm_private_sources` | string | No | Pass only after the user agrees. See *Only me material* below |
+| `confirm_private_sources` | string | No | Pass only after the user agrees. See *Private material* below |
 | `change_summary` | string | No | What changed and why, shown in the document's AI-assistant history. Format as skimmable markdown — a bulleted list (bold lead + detail) for multi-part edits. Recommended on every call; blank/omitted falls back to a generic label. Only recorded when `content` also changes |
 
-> **Only me material.** If this session read an item marked `audience: "only_me"`, writing `content` or `name_override` into a team-visible document (or into a private one you also make `team`) returns a confirmation token instead of saving. In addition, if this session read private material to which the user has since lost access (or that changed after the read), `update_content` returns that confirmation token even when the document stays private (consent-only; nothing is shared and the document stays private). Ask the user; only if they agree, repeat the same call with `confirm_private_sources` set to that token.
+> **Private material.** If this session read an item marked `audience: "only_me"`, writing `content` or `name_override` into a team-visible document (or into a private one you also make `team`) returns a confirmation token instead of saving. In addition, if this session read private material to which the user has since lost access (or that changed after the read), `update_content` returns that confirmation token even when the document stays private (consent-only; nothing is shared and the document stays private). Ask the user; only if they agree, repeat the same call with `confirm_private_sources` set to that token.
 
 **Output:**
 
@@ -2052,7 +2052,7 @@ Creates a public share link for content, with optional expiration and optional r
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `content_id` | string | Yes | The ID of the content to share |
 | `expires_at` | integer | No | Unix timestamp in milliseconds for link expiration |
-| `confirm_private_sources` | string | No | Pass only after the user agrees. Sharing a document built from Only me material outside the workspace is refused with a confirmation token; repeat the same call with that token here only once the user has said yes. |
+| `confirm_private_sources` | string | No | Pass only after the user agrees. Sharing a document built from Private material outside the workspace is refused with a confirmation token; repeat the same call with that token here only once the user has said yes. |
 | `recipient_name` | string \| null | No | Optional recipient name (trimmed, max 200 characters; `null` or `""` omits) |
 | `recipient_email` | string \| null | No | Optional recipient email (trimmed, lowercased, validated, max 320 characters; `null` or `""` omits) |
 
@@ -3080,9 +3080,9 @@ Discards (rejects) a pending, conflict, or `no_changes` document update proposal
 
 > **Not available in ChatGPT.** In ChatGPT the ten workflow tools — the six standalone workflow tools (`list_workflows`, `get_workflow`, `get_workflow_runs`, `create_workflow`, `update_workflow`, `run_workflow`) plus the four playbook workflow-step tools (`list_playbook_workflow_options`, `get_playbook_step_workflow`, `run_playbook_step_workflow`, `update_playbook_step_workflow`) — are not offered; set workflows up in the Marcora app. Every other client sees them.
 
-Workflows are reusable, multi-step automations that Marcora runs on demand or on a schedule. Build them with `create_workflow`, set them Active or Inactive and edit them with `update_workflow`, trigger them with `run_workflow`, and inspect run history with `get_workflow_runs`.
+Workflows are reusable, multi-step automations that Marcora runs on demand or on a schedule. Build them with `create_workflow`, set them Active or Turned off and edit them with `update_workflow`, trigger them with `run_workflow`, and inspect run history with `get_workflow_runs`.
 
-> **Two switches, two vocabularies.** A workflow is **Active** or **Inactive** (or Archived). Its schedule, if it has one, is **On** or **Paused**. A scheduled run needs both: the workflow Active **and** the schedule On. A manual run needs only Active. New workflows are saved Inactive by default and every schedule is saved Paused; no MCP tool can turn a schedule On — the user does that in the Marcora app with **Resume schedule**. When describing a workflow as Active, always say whether its schedule is On, Paused, or absent. The companion **`marcora-mcp`** skill documents authoring patterns (step design, scheduling, deduplication, runner-summary conventions) in its Workflows chapter.
+> **Two switches, two vocabularies.** A workflow is **Active** or **Turned off** (or Archived); the `status` value for Turned off stays `inactive`. Its schedule, if it has one, is **On** or **Paused**. A scheduled run needs both: the workflow Active **and** the schedule On. A manual run needs only Active. New workflows are saved Turned off by default and every schedule is saved Paused; no MCP tool can turn a schedule On — the user does that in the Marcora app with **Resume schedule**. When describing a workflow as Active, always say whether its schedule is On, Paused, or absent. The companion **`marcora-mcp`** skill documents authoring patterns (step design, scheduling, deduplication, runner-summary conventions) in its Workflows chapter.
 
 ### `list_workflows`
 
@@ -3121,7 +3121,7 @@ List workflows for the specified team (`team_id`). Supports an optional status f
 
 ### `get_workflow`
 
-Read-only. Returns one workflow template by `workflow_id`: its name, description, status (Active / Inactive), ordered steps, declared inputs, `allowed_tools` and tags, plus its triggers (including the schedule, if any), its latest run, and a `run_state` sentence saying what will and won't run. Call it before `update_workflow` to see the current values: steps, inputs and `allowed_tools` are replaced outright when updated.
+Read-only. Returns one workflow template by `workflow_id`: its name, description, status (Active / Turned off), ordered steps, declared inputs, `allowed_tools` and tags, plus its triggers (including the schedule, if any), its latest run, and a `run_state` sentence saying what will and won't run. Call it before `update_workflow` to see the current values: steps, inputs and `allowed_tools` are replaced outright when updated.
 
 **Parameters:**
 
@@ -3155,7 +3155,7 @@ Read-only. Returns one workflow template by `workflow_id`: its name, description
 
 ### `create_workflow`
 
-Create a new workflow template for the specified team (`team_id`). New workflows are saved **Inactive** by default (an allowed `status` of `active`, `inactive`, or `archived` passed by a caller is kept), and any schedule is saved **Paused** — set the workflow Active with `update_workflow` once the user asks for it. Check `list_workflows` with a `search` filter for duplicate names first.
+Create a new workflow template for the specified team (`team_id`). New workflows are saved **Turned off** by default (an allowed `status` of `active`, `inactive`, or `archived` passed by a caller is kept), and any schedule is saved **Paused** — set the workflow Active with `update_workflow` once the user asks for it. Check `list_workflows` with a `search` filter for duplicate names first.
 
 > **Scheduling:** include `schedule_config` ONLY if the user explicitly wants the workflow scheduled. Otherwise omit it and the workflow runs on demand via `run_workflow`.
 
@@ -3186,7 +3186,7 @@ Create a new workflow template for the specified team (`team_id`). New workflows
 
 Partial update of a workflow — only the keys you send mutate; unspecified keys are preserved. Call `get_workflow` first to read the current values, then send the minimal diff. Who can update it: for a workflow set up from a template, the owner or a team admin if it is shared with the team, only the owner if it is private, and it changes through its setup (a direct edit returns `setup_required`); for any other workflow, only its creator (`created_by_user_id`).
 
-> **Status:** `{ workflow_id, status: "active" }` sets it Active; `{ workflow_id, status: "inactive" }` sets it Inactive (its schedule is kept exactly as it was); `{ workflow_id, status: "archived" }` soft-deletes. Any other value is refused and nothing is saved — there is no `paused` workflow status. Setting a workflow Active does not turn its schedule On.
+> **Status:** `{ workflow_id, status: "active" }` sets it Active; `{ workflow_id, status: "inactive" }` sets it Turned off (its schedule is kept exactly as it was); `{ workflow_id, status: "archived" }` soft-deletes. Any other value is refused and nothing is saved — there is no `paused` workflow status. Setting a workflow Active does not turn its schedule On.
 
 > **Do NOT send `schedule_config`** — it is silently ignored and the call still returns success. Editing a schedule and turning it On or Paused happen in the Marcora app.
 
@@ -3206,7 +3206,7 @@ Partial update of a workflow — only the keys you send mutate; unspecified keys
 | `allowed_tools` | array | No | Replacement list of the tools the runner agent is instructed to use. Overwrites the existing list |
 | `tags` | string[] | No | Replacement tags |
 
-**Output:** The updated workflow object — `id`, `name`, `status`, `steps`, `inputs`, `allowed_tools`, `tags`, `updated_at`, `link_url` — plus `schedule` whenever the workflow has one, and `next_step` when this call set the status to Active or Inactive (what will and won't run afterwards; follow it).
+**Output:** The updated workflow object — `id`, `name`, `status`, `steps`, `inputs`, `allowed_tools`, `tags`, `updated_at`, `link_url` — plus `schedule` whenever the workflow has one, and `next_step` when this call set the status to Active or Turned off (what will and won't run afterwards; follow it).
 
 **Example prompts:**
 - "Activate that workflow"
@@ -3217,7 +3217,7 @@ Partial update of a workflow — only the keys you send mutate; unspecified keys
 
 ### `run_workflow`
 
-Manually run a workflow now. Creates a run record and starts an automated agent session that carries out the workflow's steps, using Marcora tools and your connected apps; the session is instructed to use only the tools in the workflow's `allowed_tools`. Inspect the returned `status` to know what happened. Who can run it: for a workflow set up from a template and shared with the team, any team member, except that a message test needs its owner or a team admin; if it is private, only its owner; for any other workflow, only its creator (`created_by_user_id`). Only an **Active** workflow can run; an Inactive or archived one is refused. The schedule plays no part in a manual run.
+Manually run a workflow now. Creates a run record and starts an automated agent session that carries out the workflow's steps, using Marcora tools and your connected apps; the session is instructed to use only the tools in the workflow's `allowed_tools`. Inspect the returned `status` to know what happened. Who can run it: for a workflow set up from a template and shared with the team, any team member, except that a message test needs its owner or a team admin; if it is private, only its owner; for any other workflow, only its creator (`created_by_user_id`). Only an **Active** workflow can run; a Turned off or archived one is refused. The schedule plays no part in a manual run.
 
 > **Check `status`:** `running` → dispatch succeeded, the agent session is live; `failed` → dispatch failed, read `error_reason` for the cause; `skipped` → the runner decided no work was needed (rare for manual runs).
 
@@ -3406,7 +3406,7 @@ Read-only (writes nothing). Validates Competitor watch setup `field_values`, res
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Creates and optionally activates (`activation: "active"`, workflow status Active and schedule On) and/or queues an initial first-look run (`run_now: true`, requires `activation: "active"`) for a Competitor watch workflow in the target team. Always call `preview_competitor_watch_setup` first, show the normalized summary and approximate `credit_estimate`, and pass `confirmation_token` from that user-confirmed preview when setting `activation: "active"` or `run_now: true`. If any inputs changed after confirmation, re-preview and ask again. Inactive drafts (`activation: "inactive"` or omitted, with `run_now: false`) need no `confirmation_token`. Refuses with `slack_not_connected` or `slack_connection_expired` (with `details.action.href`) when `slack_enabled` or `chat_enabled` is true without an active Slack connection; only a public channel can be read (`chat_channel`), while `slack_channel` can be private.
+Creates and optionally activates (`activation: "active"`, workflow status Active and schedule On) and/or queues an initial first-look run (`run_now: true`, requires `activation: "active"`) for a Competitor watch workflow in the target team. Always call `preview_competitor_watch_setup` first, show the normalized summary and approximate `credit_estimate`, and pass `confirmation_token` from that user-confirmed preview when setting `activation: "active"` or `run_now: true`. If any inputs changed after confirmation, re-preview and ask again. Turned off drafts (`activation: "inactive"` or omitted, with `run_now: false`) need no `confirmation_token`. Refuses with `slack_not_connected` or `slack_connection_expired` (with `details.action.href`) when `slack_enabled` or `chat_enabled` is true without an active Slack connection; only a public channel can be read (`chat_channel`), while `slack_channel` can be private.
 
 **Parameters:**
 
