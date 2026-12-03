@@ -100,7 +100,7 @@ Gemini Enterprise's form asks for a client secret, so Marcora publishes a placeh
 
 Each user opens the assistant, chooses **Authorize** next to Marcora, signs in with their own Marcora account and approves access. The approval screen names Gemini Enterprise. To check it worked, ask the assistant "Who am I in Marcora?": it should answer with that person's own Marcora account and team.
 
-To disconnect someone, revoke their connection under [Integration Settings](https://app.marcora.ai/integration-settings) in Marcora.
+To disconnect, open [Integration Settings](https://app.marcora.ai/integration-settings) → MCP Server in Marcora and turn off or delete the connection Gemini uses.
 
 **Removing the connection.** Deleting the data store takes two steps. In the app's **Connected data stores** list, choose **Unlink** first. Then open **Data Stores**, and choose **Delete** on the row. Delete stays greyed out while the store is still linked to an app.
 
