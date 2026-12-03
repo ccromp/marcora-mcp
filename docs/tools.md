@@ -2174,6 +2174,8 @@ Returns details for a specific project: its members, documents, context items, a
 
 `project_brief.content_id` is also the id to pass to `update_content` to **edit** the brief.
 
+`runs` lists the playbook cycles running in the project that you can see, newest first: `id`, `playbook_run_uuid`, `name`, `link_url`, `steps_done`, `steps_in_progress`, `steps_total`, `drafts_waiting_on_you`, and `shares_project_brief` (true when the cycle's topic and the project's brief are one document). Open one with `get_playbook_cycle`.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -2638,7 +2640,7 @@ Edit a content playbook. Any playbook is fully editable. Pass only the fields to
 
 ### `instantiate_playbook`
 
-Run a playbook: create one content plan per playbook item, in order, as a batch. Plans land in the `Accepted` stage with source `playbook` and inherit the playbook's visibility. Optionally anchor due dates to a date (each item's `offset_days` is applied to `anchor_date`) and/or scope the batch to an existing project (`project_id`) or a new project (`new_project`). This is a distinct bulk action — it does not create or edit the playbook itself.
+Run a playbook: create one content plan per playbook item, in order, as a batch. Plans land in the `Accepted` stage with source `playbook` and inherit the playbook's visibility. Optionally anchor due dates to a date (each item's `offset_days` is applied to `anchor_date`) and/or scope the batch to an existing project (`project_id`) or a new project (`new_project`). This is a distinct bulk action — it does not create or edit the playbook itself. When the start creates a new project (`new_project`, or a template set to make a new project each use) and the topic is not blank, the topic becomes that project's brief: a document named "Project brief" (visibility follows the project) that the cycle stays linked to. `new_project.description` stays the project description and does not become the brief.
 
 **Parameters:**
 
@@ -2934,7 +2936,7 @@ Replace the workflow and input mappings on an open playbook workflow step (`plan
 
 ### `update_playbook_cycle`
 
-Rename a cycle, change its topic and/or hand it to a new owner. Pass only what changes: `name` replaces the cycle name (it cannot be blank); `topic` replaces the topic (up to 4,000 characters; `null` or blank clears it); `owner_user_id` hands the cycle to another team member (valid on its own). Only the cycle owner, its creator or a team admin may change the owner, and the new owner must be an active Admin, Editor or Creator. The owner change is checked first, so a refused handover leaves the name and topic unchanged. The owner's open unstarted steps move with the cycle. The topic is folded into the prompt of content steps generated afterwards, so steps already generated are not changed by it.
+Rename a cycle, change its topic and/or hand it to a new owner. Pass only what changes: `name` replaces the cycle name (it cannot be blank); `topic` replaces the topic (up to 4,000 characters; `null` or blank clears it); `owner_user_id` hands the cycle to another team member (valid on its own). Only the cycle owner, its creator or a team admin may change the owner, and the new owner must be an active Admin, Editor or Creator. The owner change is checked first, so a refused handover leaves the name and topic unchanged. While the cycle is linked to its project's brief, `topic` reads and rewrites that brief document (you need edit rights on it): read the brief first with `get_project` or `get_content`. The 4,000-character limit applies to this input; for a longer brief, edit the document with `update_content`. Clearing the topic empties the brief. If the brief has formatting a plain-text save would lose, or it is open in a document editor, the call fails with 409 `project_brief_editor_required`: edit the brief document with `get_content` / `update_content` instead. Changing or removing the project's brief, moving or deleting it, or deleting the project ends the link permanently; the cycle then keeps its own copy of the topic. Reading `topic` returns the brief's plain text, or null if you cannot read the brief. The owner's open unstarted steps move with the cycle. The topic is folded into the prompt of content steps generated afterwards, so steps already generated are not changed by it.
 
 Targeting dimensions and context collections belong on individual content steps via `update_plan` and are **refused** here. To change a step's title, prompt, due date, targeting, assignee, or to dismiss it, use `update_plan` with the step's `plan_uuid` (from `get_playbook_cycle`); to complete or reopen it, `update_playbook_step_status`.
 

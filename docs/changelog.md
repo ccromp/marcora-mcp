@@ -6,6 +6,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Added
 
+- **Playbook topic and project brief are one document:** when `instantiate_playbook` creates a new project and the topic is not blank, the topic becomes the project's "Project brief" document and the cycle stays linked to it. `update_playbook_cycle` `topic` then rewrites that document (4,000-character input limit; 409 `project_brief_editor_required` when it needs the document editor). `get_playbook_cycle` / `list_playbook_cycles` `topic` return the brief's plain text. `get_project` returns `runs` with each running playbook's progress and `shares_project_brief`.
 - **Playbook cycle owner:** `get_playbook_cycle` returns the cycle `owner` (`user_id`, `name`). `instantiate_playbook` takes `owner_user_id` to start a cycle owned by a teammate, and `update_playbook_cycle` takes `owner_user_id` to hand a running cycle over (the response reports `owner_handover`: steps moved and steps that stayed).
 - **`list_my_playbook_steps` `handled_by_others`:** open steps with a typed owner name, and teammates' open steps in cycles you own, are listed in `handled_by_others` instead of `items` (nothing appears in both).
 - **`get_content` `running_playbook`:** reading a document now also returns the running playbook it belongs to (`name`, plus `link_url` to the document's step on the cycle page), or `null` when there is none or you can't open it.
