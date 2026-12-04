@@ -11,6 +11,15 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **`list_my_playbook_steps` `handled_by_others`:** open steps with a typed owner name, and teammates' open steps in cycles you own, are listed in `handled_by_others` instead of `items` (nothing appears in both).
 - **`get_content` `running_playbook`:** reading a document now also returns the running playbook it belongs to (`name`, plus `link_url` to the document's step on the cycle page), or `null` when there is none or you can't open it.
 
+### Changed
+
+- **`update_content` respects the document edit lock:** if another user is editing the document in Marcora, the save is refused with `403` ("Another user is currently editing this document.") and nothing changes. `stage: "in_progress"` on a plan-linked document moves the plan back to `In_Process`.
+- **A written playbook step is done when its document is Ready:** `update_playbook_step_status` `complete` and `update_plan` `target_stage: "Complete"` set the step's document Ready (refused if you cannot edit it); `attach_content_id` gives the step the document's status. `list_plans` `due_before` now includes unfinished `In_Process` drafts. Dismissed steps have no `position` and are not counted in cycle progress.
+- **Any playbook step can be left out of a run:** `instantiate_playbook` `skip_item_ids` accepts any step, not only ones marked `optional` (`optional` now marks a step to ask about).
+- **`update_playbook_cycle` launch day:** new `anchor_date` (`null` clears) and `move_steps` (shifts unfinished steps' dates by the same number of days); the result adds `owner` and `moved_steps`.
+- **`get_playbook_cycle` action-step recovery:** action steps return `recovery_state`, `recovery_reason`, `recovery_changes` and `completed_via` when recovery is available. Recovery actions happen in Marcora, not over MCP.
+- **Setup templates that are app-only:** `list_setup_workflow_templates` lists `icp-buyer-research` and `message-testing` (when the team has it) with `setup_mode: "in_app"`, `setup_url`, `setup_summary` and `setup_guidance`; `get_setup_workflow_template` returns the same instead of refusing. Share the link; they are not set up in chat.
+
 ### Fixed
 
 - **`list_my_playbook_steps` privacy:** teammates' private steps are no longer listed.
