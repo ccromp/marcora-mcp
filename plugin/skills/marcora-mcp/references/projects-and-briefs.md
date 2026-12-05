@@ -52,6 +52,8 @@ Read this before creating a project, setting or editing a project brief, renamin
 The brief is the project's authoritative statement of premise, scope and the structural decisions already taken. The project's other documents and context items may be older than it or contradict it — **the brief wins**. Work produced without reading it is likely to contradict decisions the user has already made.
 
 **Two tools hand you the brief — you only need it once per project per conversation:**
+> A project created by a playbook cycle that had a topic gets that topic as its brief (a "Project brief" document the cycle stays linked to), so editing the brief and changing the cycle's topic are the same edit. `get_project` lists such cycles in `runs` with `shares_project_brief: true`.
+
 1. **`marcora:get_project(team_id, project_id)`** → a `project_brief` block (`null` when there is no brief). Its entry in `documents` is flagged `is_project_brief: true` and sorted first.
 2. **`marcora:get_relevant_context(team_id, prompt, project_id=…)`** → the same `project_brief` block, as the **first** key of the response, when the project has a brief. `include_project_brief` defaults to `true`.
 
