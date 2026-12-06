@@ -652,7 +652,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | URL to view this context item in the Marcora web app |
-| `audience` | string | Present (`"only_me"`) only on a Private item, visible to its owner alone; Team items omit it |
+| `audience` | string | Present (`"only_me"`) only on a private source: a Private item, or an item filed in a private project (its other members may read it); other Team items omit it |
 | `call` | object | Call details (`date`, `kind`, `company`, `people`, `visibility`); present only on call items |
 | `match` | string | Present only when a non-empty `search` query is supplied: `title_exact` (exact title), `title_prefix` (title starts with query words), `title_words` (all query words in title), `title_fuzzy` (close title spelling), `meaning` (cosine similarity `>= 0.4`), or `none` (unmatched) |
 | `relevance_score` | number \| null | Present only when a `search` query is supplied and query embedding succeeds. Cosine similarity (`0`–`1`, higher = more similar) of the item's best-matching passage to the query; `null` when the item has no indexed passage yet |
@@ -755,8 +755,8 @@ Set `include_brand_foundation: true` to also receive the team's Brand Foundation
 | `dimension_option_ids` | array | No | Targeting dimension option IDs that bias relevancy toward an audience / persona / industry |
 | `context_rag_ids` | array | No | Previously returned chunk IDs to exclude (for pagination) |
 | `include_brand_foundation` | boolean | No | When `true`, also returns the team's Brand Foundation in the response. Default `false`. Recommended `true` on the **first** call of a conversation (and when paginating, the first page), then `false`/omit on follow-ups so it isn't re-sent each time |
-| `include_only_me` | boolean | No | Default `false`: only Team items are searched. `true` also searches your own Private items, including Private calls, never another member's |
-| `calls` | object | No | Also search the team's calls: `{ date_from, date_to, kinds, companies }`, every field optional (dates `YYYY-MM-DD` or ISO 8601; `kinds` from `customer`, `external`, `team_meeting`, `one_on_one`, `recorded`; `companies` match the whole company name ignoring case and spaces, and empty or non-text values are refused; `{}` is every call you may use). Each call carries its date, kind and company in its heading. Only Team calls come back, never a teammate's Private call; `include_only_me: true` adds your own Private calls. Cannot be combined with `only_these_collections: true` |
+| `include_only_me` | boolean | No | Default `false`: only Team items are searched. `true` also searches your own Private items, including Private calls, and items and calls filed in private projects you can read, including those created by other project members; never another member's Private items. Default `false` leaves private-project items and calls out |
+| `calls` | object | No | Also search the team's calls: `{ date_from, date_to, kinds, companies }`, every field optional (dates `YYYY-MM-DD` or ISO 8601; `kinds` from `customer`, `external`, `team_meeting`, `one_on_one`, `recorded`; `companies` match the whole company name ignoring case and spaces, and empty or non-text values are refused; `{}` is every call you may use). Each call carries its date, kind and company in its heading. Only Team calls outside private projects come back, never a teammate's Private call; `include_only_me: true` adds your own Private calls and calls filed in private projects you can read. Cannot be combined with `only_these_collections: true` |
 | `include_project_brief` | boolean | No | Default `true`. When `project_id` is given, also returns that project's brief as a top-level `project_brief` block. Leave it `true` (or omit it) on the **first** call for a project in a conversation; set `false` on later calls for the same project so the brief isn't re-sent. Ignored when `project_id` is omitted |
 
 **Output:**
@@ -777,7 +777,7 @@ Set `include_brand_foundation: true` to also receive the team's Brand Foundation
 >
 > **Brand Foundation being built:** while Marcora is building the team's blank Brand Foundation sections from a website, `get_brand_foundation` and `get_relevant_context` carry an optional `brand_foundation_build` object `{status, message}` (`status` is `queued` or `building`), placed first. The blank sections are in progress, not empty: relay `message`, don't call them empty or offer to draft them meanwhile, and suggest the user look again in about a minute. Absent when no build is running.
 
-> **Calls and audience:** a Team call filed in a private project or private collection reads as Private: its source carries `audience: "only_me"`. If you write material read from a Private source into a team-visible document, the write is refused until the user agrees.
+> **Calls and audience:** a Team item or call filed in a private project (or a call filed in a private collection) reads as Private: its source carries `audience: "only_me"`. If you write material read from a Private source into a team-visible document, the write is refused until the user agrees.
 
 > **Passage source labels and block headers (inside `relevant_context`):**
 > - Every passage starts with `<!-- source: company|third_party|unclassified -->` on the line right after its `<!-- ## BEGIN [...] -->` marker: `company` is your team's authoritative material (`company_authoritative`), `third_party` is external reference material (`reference_material`), another team's item (shared Marcora Collection), or a call / call-derived item, and `unclassified` is unclassified team material (never `third_party`). Treat `third_party` passages as claims about others or external material, never as your team's own facts or voice.
@@ -808,7 +808,7 @@ Set `include_brand_foundation: true` to also receive the team's Brand Foundation
 |---|---|---|
 | `context_item_id` | string (uuid) | The parent context item's ID |
 | `context_item_name` | string \| null | The item's name |
-| `audience` | string | Who can see the item: `team`, or `only_me` (yours alone; returned only when `include_only_me` is `true`) |
+| `audience` | string | Who can see the item: `team`, or `only_me` (a Private item, or an item filed in a private project; returned only when `include_only_me` is `true`) |
 | `content_type` | string \| null | One of `file`, `manual`, `webpage`, `canvas`, `deliverable`, `integration_data`, `call_transcript` |
 | `content_category` | string \| null | How the item is classified for grounding: `company_authoritative` (the team's own source of truth), `reference_material`, or `unclassified`. Authoritative sources outrank reference material when they disagree |
 | `is_stale` | boolean \| null | `true` when the item is flagged as out of date — treat its claims with caution and prefer a fresher source |
