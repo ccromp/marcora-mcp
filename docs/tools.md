@@ -1845,6 +1845,7 @@ Retrieves the full markdown body of a specific document by its `content_id` (UUI
 |---|---|---|
 | `name` | string | Content name |
 | `content` | string | Full document content in markdown format |
+| `content_revision` | string | Version marker of the exact `content` returned. Pass it as `base_revision` to `update_content` when other people are editing the document |
 | `content_id` | string | Content identifier |
 | `stage` | string | `in_progress` or `ready` |
 | `category` | object/null | Content category, or null if not categorized |
@@ -1865,7 +1866,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 
 > **Use this to revise an existing document — edit it in place; don't create a new one.** Edits are safe: Marcora keeps a full version history and the user can revert any change from the app.
 
-> **Ground the body before you write it:** the `content` you send REPLACES the entire body verbatim (there is no patch / diff mode), and this tool consults **no** Brand Foundation or Reference Library of its own. So whenever you author or rewrite the body yourself, fetch context first: call `get_content` to read the current body, AND call `get_relevant_context` with `include_brand_foundation: true` to pull the team's brand voice and reference material; then compose the FULL new body from both and send it back. Body content written without fetching context first will be off-brand. (No fetch needed when you're only changing non-body fields — `stage`, `visibility`, `category_id`, `project_id`, or `name_override`.)
+> **Ground the body before you write it:** the `content` you send REPLACES the entire body verbatim (there is no patch / diff mode, except when other people are editing the document right now: see *Live documents* below), and this tool consults **no** Brand Foundation or Reference Library of its own. So whenever you author or rewrite the body yourself, fetch context first: call `get_content` to read the current body, AND call `get_relevant_context` with `include_brand_foundation: true` to pull the team's brand voice and reference material; then compose the FULL new body from both and send it back. Body content written without fetching context first will be off-brand. (No fetch needed when you're only changing non-body fields — `stage`, `visibility`, `category_id`, `project_id`, or `name_override`.)
 
 > **Edit lock:** if another user is editing the document in Marcora, the save is refused with `403` and the message "Another user is currently editing this document." Nothing is changed; tell the user and retry later. Setting `stage: "in_progress"` on a document that belongs to a plan moves that plan back to `In_Process` (document update steps are not affected).
 
@@ -1892,7 +1893,10 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `category_id` | integer | No | Category ID from `list_content_categories` |
 | `project_id` | string (uuid) | No | Project UUID to associate with this content. Replaces any existing project association |
 | `confirm_private_sources` | string | No | Pass only after the user agrees. See *Private material* below |
+| `base_revision` | string | No | The `content_revision` from `get_content`. Needed only for a `content` write while other people are editing the document right now; ignored otherwise. See *Live documents* below |
 | `change_summary` | string | No | What changed and why, shown in the document's AI-assistant history. Format as skimmable markdown — a bulleted list (bold lead + detail) for multi-part edits. Recommended on every call; blank/omitted falls back to a generic label. Only recorded when `content` also changes |
+
+> **Live documents.** When other people are editing the document right now, a `content` write without `base_revision` is refused (`live_document_base_required`), so it cannot erase what they are typing. Call `get_content`, then repeat the call with `base_revision` set to its `content_revision`: only your changes are applied to the live text, and any passage someone changed meanwhile is skipped and listed in `skipped`. If the revision is unknown or too old the call is refused with `live_document_stale_base`: call `get_content` again. When nobody else is editing, the whole body is written as before and `base_revision` is ignored.
 
 > **Private material.** If this session read an item marked `audience: "only_me"`, writing `content` or `name_override` into a team-visible document (or into a private one you also make `team`) returns a confirmation token instead of saving. In addition, if this session read private material to which the user has since lost access (or that changed after the read), `update_content` returns that confirmation token even when the document stays private (consent-only; nothing is shared and the document stays private). Ask the user; only if they agree, repeat the same call with `confirm_private_sources` set to that token.
 
@@ -1907,8 +1911,13 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `stage` | string | `in_progress` or `ready` |
 | `category` | object \| null | `{id, name}` or null if uncategorized |
 | `link_url` | string | Direct URL to view this content in Marcora |
+| `applied` | integer | Only when other people were editing: how many of your text changes were applied |
+| `skipped` | array | Only when other people were editing: text changes not applied because that passage changed meanwhile (`label`, `reason`) |
+| `content_revision` | string | Only when other people were editing: the new version marker of the saved `content`; use it as `base_revision` on your next write |
+| `metadata_applied`, `message` | boolean, string | Only when every requested text change was skipped and other fields were passed: `metadata_applied: false`, and those fields were not applied either |
 
 **Errors:**
+- `live_document_base_required` / `live_document_stale_base` (409) — other people are editing; call `get_content`, then retry with `base_revision`. Also `private_sources_shared_room` and `collab_room_unavailable` (409, try again shortly)
 - `notfound` — `content_id` doesn't match any content document
 - `inputerror` — no mutable field supplied; invalid `category_id`; invalid `project_id`; or the document is a non-editable document type (e.g. a context-item editor document, which is managed by a separate sync flow)
 - `accessdenied` — you don't have write access to the document
@@ -2001,7 +2010,7 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 
 **Asynchronous.** Returns a `generation_id` (UUID) immediately and does the model work in the background. When the user has the document open in Marcora, the assistant's reply and any edits stream live into the document's AI Assistant sidebar via a realtime channel — they don't need to poll. Headless callers (or anyone wanting the result text) poll `get_generation_status` with the returned `generation_id`.
 
-**One run per document at a time.** While a run is in progress, a second `ask_content_assistant` call on the same document fails. A run that may edit the document also holds it: nobody (including the caller) can edit it in the app until the run finishes or fails, when it is handed back. A `chat_only_mode: true` run doesn't hold the document, so people can keep editing while it replies. To send several requests to one document, wait for each run to finish (`get_generation_status` reaches a terminal status) before sending the next, or combine them into one `prompt`.
+**One run per document at a time.** While a run is in progress, a second `ask_content_assistant` call on the same document fails. In a live shared editing session the assistant edits alongside the people in it and does not hold the document: a passage someone changes meanwhile is skipped and the user is told. Otherwise a run that may edit the document also holds it: nobody (including the caller) can edit it in the app until the run finishes or fails, when it is handed back. If the team's setup cannot run alongside a live shared editing session, the call is refused with `collab_room_live` (409): try again after the session ends. A `chat_only_mode: true` run doesn't hold the document, so people can keep editing while it replies. To send several requests to one document, wait for each run to finish (`get_generation_status` reaches a terminal status) before sending the next, or combine them into one `prompt`.
 
 **Behavior:**
 - The assistant only rewrites the document body when it decides the request warrants a change; otherwise it just replies in the sidebar thread.
