@@ -2,6 +2,19 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- **Live shared editing of documents:** `get_content` returns `content_revision`, the version marker of the exact `content` returned. `update_content` takes `base_revision` (that value): when other people are editing the document right now, a `content` write without it is refused (`409 live_document_base_required`; `live_document_stale_base` if the revision is too old), and with it only your changes are applied to the live text. The result adds `applied`, `skipped`, `content_revision` and, when every text change was skipped, `metadata_applied: false` with a `message`. Other 409s on this path: `private_sources_shared_room`, `collab_room_unavailable`. When nobody else is editing, behavior is unchanged and `base_revision` is ignored.
+
+### Changed
+
+- **`ask_content_assistant` in a live shared editing session:** the assistant edits alongside the people in it and does not hold the document; a passage someone changes meanwhile is skipped and the user is told. If the team's setup cannot run alongside a live session the call is refused with `409 collab_room_live`. Outside a live session an edit run still holds the document until it finishes. `update_content`'s edit-lock refusal (`403`) now applies only when the document is not in a live shared editing session.
+- **Private projects read as private sources:** items and calls filed in a private project carry `audience: "only_me"`, are left out of `get_relevant_context` and `list_context_items` unless `include_only_me` is `true` (and then only for projects the user can read), and need the user's OK before they go into a team document. Wire values are unchanged.
+
+> **After release:** these change tool descriptions and schemas, so users on a connector should refresh it (Rescan / reconnect) to see them.
+
 ## 2026-12-04 (Playbook cycle owner, project brief, Ready-document steps & edit lock)
 
 ### Skill → v0.8.15 · plugin → v1.3.15
