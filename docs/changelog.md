@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-12-04 (Playbook cycle owner, project brief, Ready-document steps & edit lock)
+
+### Skill → v0.8.15 · plugin → v1.3.15
 
 ### Added
 
