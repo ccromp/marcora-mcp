@@ -125,7 +125,7 @@ Neither error returns any context or the project's brief.
 **Cause:**
 - `confirmation_token_required`, `confirmation_token_expired`, `confirmation_token_invalid`, or `confirmation_token_mismatch` on `setup_competitor_watch`: activating (`activation: "active"`) or running (`run_now: true`) Competitor watch requires a ~1h `confirmation_token` from `preview_competitor_watch_setup` bound to the exact previewed team, template, inputs, and approximate `credit_estimate`.
 - `slack_not_connected` / `slack_connection_expired` / `needs_history_permission`: Slack is disconnected, expired, or lacks read-history permission for a public `chat_channel`.
-- `app_only_template`: templates such as `icp-buyer-research` and `publish-to-app` must be set up in the Marcora app or via the Marcora agent.
+- `app_only_template`: templates such as `icp-buyer-research` and `publish-to-app` must be set up in the Marcora app or via the Marcora agent. For a template with an in-app setup page the error also carries `details` with `setup_mode: "in_app"`, `setup_url`, `setup_summary` and `setup_guidance`: share `setup_url` with the person instead of collecting setup answers in chat (ChatGPT connections do not expose Marcora's workflow setup tools by default, so they never receive this link).
 - `unsafe_url` on `suggest_competitor_watch_pages`: private, loopback, and metadata URLs are blocked; only public `https://` URLs are allowed.
 
 **Solutions:**
