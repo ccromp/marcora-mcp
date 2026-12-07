@@ -107,7 +107,7 @@ Don't show the user a UUID like `7b2c4f...` as an identifier. Surface the human-
 - On token errors: call `preview_competitor_watch_setup` again with the current inputs, present the setup summary and approximate `credit_estimate` to the user, and wait for explicit confirmation before calling `setup_competitor_watch` with the new token.
 - On Slack errors: surface the returned `connect_action.href` or `details.action.href` link verbatim so the user can connect or grant permissions, then re-run.
 - On `invalid_fields` (or preview `field_errors`): fix the named entries. For example, the team's own website cannot be a competitor.
-- On `app_only_template`: direct the user to the Marcora agent or the Marcora web app (`references/choosing-tools.md`).
+- On `app_only_template`: direct the user to the Marcora agent or the Marcora web app (`references/choosing-tools.md`). When the error's `details` carries a `setup_url`, share that link with the person and do not collect setup answers in chat.
 
 ---
 
