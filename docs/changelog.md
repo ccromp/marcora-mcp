@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-12-09 (Open Context Intelligence questions & AI search visibility)
+
+### Skill → v0.8.17 · plugin → v1.3.17
 
 ### Added
 
