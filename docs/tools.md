@@ -396,16 +396,16 @@ Looks up the apps Marcora offers to connect (for example Gong or Fathom), by nam
 
 ### `find_enablement_documents`
 
-Finds and browses documents curated in this team's Enablement Hub. Read-only. Only listed and usable when Enablement is enabled for at least one of your active non-collaborator teams.
+Finds existing curated sales and marketing documents for someone to read, such as messaging briefs, battlecards, pricing guides and sales kits. The user need not mention the Enablement Hub. Read-only. Always listed; returns documents only when the team has the Sales Enablement Hub turned on. When it is off, the call still succeeds with `enabled: false`, a `message`, `learn_more_url` and `contact_url` (Marcora turns the Hub on for a team).
 
-**When to use it:** when a user asks to browse or find sales enablement materials (battlecards, objection handling, case studies, pricing guides, product docs) in the Enablement Hub and wants links to open them. Do not use `get_relevant_context` or `list_content` to browse the Enablement Hub.
+**When to use it:** when a user wants existing curated sales or marketing material to read (a messaging brief, a battlecard, a pricing guide, a sales kit), whether or not they mention the Enablement Hub. Do not use `list_content` to browse it. `list_context_items`, `get_context_item` and `get_relevant_context` also return an `enablement` object (`categories`, `internal_only`, `hub_url`) on items that are published Hub documents: give a person `enablement.hub_url` to read it (a sign-in workspace link, not a prospect link).
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `query` | string | No | Search text matched against document title, assigned category name or description, and document body (case-insensitive). Omit or leave blank to browse categories and their documents. |
+| `query` | string | No | Search text, matched against document title, category name, meaning, category description and document body. Omit or leave blank to browse categories and their documents. |
 | `category_ids` | string[] | No | Enablement category UUIDs to filter by. Omit or pass `[]` to include all hub categories (and uncategorized hub documents when browsing). |
 | `limit` | integer | No | Maximum document entries to return, 1 to 50. Default 25. Bounds ranked documents in search mode, and total category placements plus uncategorized documents in browse mode (since a document appears under each of its categories). |
 
@@ -413,6 +413,8 @@ Finds and browses documents curated in this team's Enablement Hub. Read-only. On
 
 | Field | Type | Description |
 |---|---|---|
+| `enabled` | boolean | `true` when the team has the Sales Enablement Hub on. `false` means it is off: no documents are returned, and `message`, `learn_more_url` and `contact_url` explain how to get it |
+| `message` / `learn_more_url` / `contact_url` | string | Present only when `enabled` is `false` |
 | `mode` | string | `"browse"` (no query) or `"search"` (ranked query match) |
 | `total_documents` | integer | Total matching published unique hub documents (before `limit`) |
 | `has_more` | boolean | `true` when more matching documents or category placements exist beyond `limit` (there is no offset; narrow with `category_ids` or `query`) |
