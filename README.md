@@ -214,7 +214,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Workflows | `update_workflow` | Update, activate, or archive a workflow |
 | Workflows | `run_workflow` | Run a workflow now |
 | Workflows | `get_workflow_runs` | Inspect workflow run history |
-| Workflows | `list_setup_workflow_templates` | List published workflow templates eligible for external MCP setup (excludes app-only templates) |
+| Workflows | `list_setup_workflow_templates` | List published workflow templates eligible for external MCP setup (app-only templates such as AI search visibility are listed with an in-app setup link) |
 | Workflows | `get_setup_workflow_template` | Get setup fields, schedule/channel options, capabilities, and prerequisites for Competitor watch or an eligible template |
 | Workflows | `suggest_competitor_watch_pages` | Suggest public competitor pages, company name aliases, and a YouTube channel for a competitor website URL |
 | Workflows | `list_workflow_slack_channels` | List Slack connections and channels, or probe read-history permission for a `channel_id` |

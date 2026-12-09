@@ -768,6 +768,8 @@ Set `include_brand_foundation: true` to also receive the team's Brand Foundation
 | `context_rag_ids` | array (uuid) | All chunk IDs returned. Pass back in `context_rag_ids` to exclude from future searches (pagination) |
 | `brand_foundation` | object | Always present — see below. `elements` is `null` unless `include_brand_foundation` is `true` |
 | `sources` | array | One entry per parent context item the returned chunks came from — see below |
+| `open_questions` | array | Present only when Context Intelligence has an open question on the context returned (and on Brand Foundation, when `include_brand_foundation` is `true`), deduplicated by `finding_id`. Each: An open-question object: `finding_id` (uuid), `kind` (`question` or `queued_fix`), `summary`, `conflicts_with` (the other cited items: `{source: "context_item", context_item_id, name}` or `{source: "brand_foundation", core_context_item_id, name}`), `apply_after` (`queued_fix` only, ms epoch) and `link_url` (the Context Intelligence tab). Only findings whose every cited item you can read are shown. Tell the user the passages involved may conflict, and offer to resolve it with `get_ci_finding` then `answer_finding_question` (`question`) or `apply_finding_fix` / `update_ci_finding_status` (`queued_fix`); do not answer for them |
+| `open_questions_instruction` | string | Present with `open_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 
 > The previous top-level `context_item_ids` field has been **removed** — each entry in `sources` carries its own `context_item_id`, and the union of every source's `context_rag_ids` equals the top-level `context_rag_ids`.
 
@@ -820,6 +822,8 @@ Set `include_brand_foundation: true` to also receive the team's Brand Foundation
 | `project_id` | string (uuid) \| null | Project the item belongs to, if any |
 | `last_updated` | string (date) \| null | Date of the item's last update, `YYYY-MM-DD` (`null` if never updated) |
 | `context_rag_ids` | array (uuid) | The chunk IDs in this response that came from this item |
+| `open_question` | object | Present only when this item has an open Context Intelligence question: the most severe one, shaped as in `open_questions` (without this item in `conflicts_with`) |
+| `open_question_count` | integer | Present only when this item has more than one open question |
 
 **Errors when you pass `project_id`:**
 
@@ -1694,6 +1698,8 @@ You must provide either `content` or `instructions` (not both).
 | `content` | string | Document content in markdown |
 | `content_id` | string | Unique identifier for use with `get_content` and share tools |
 | `link_url` | string | Direct URL to view in Marcora |
+| `open_context_questions` | array | Present only when Context Intelligence has an open question on the context the document drew on, computed when the response is built. Shaped like `open_questions` on `get_relevant_context`. Tell the user and offer to resolve it with the Context Intelligence tools |
+| `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 
 **Output (Multi-model or with a blueprint — asynchronous):**
 
@@ -1749,6 +1755,8 @@ The response always includes `status`, `generation_id`, and `flow_type` (plus `e
 | `target_content_id` | string (uuid) \| null | Present on `document_update` flows: UUID of the target document |
 | `update` | object \| null | Present on `document_update` flows once completed: document update proposal detail (`null` while running; review or approve with `get_document_update` / `approve_document_update`, or discard with `discard_document_update`) |
 | `content` | object \| null | `null` until the run completes (stays `null` for `document_update` flows). Shape depends on `flow_type` (below) |
+| `open_context_questions` | array | Present only on a completed `blueprint` or `document` flow when Context Intelligence has an open question on the context the document drew on. Computed on each read, so a question resolved later drops out. Shaped like `open_questions` on `get_relevant_context` |
+| `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 
 **`content` — document generation** (`flow_type` `blueprint` or `document`; `blueprint_id` appears only with a blueprint):
 
@@ -3234,6 +3242,8 @@ Manually run a workflow now. Creates a run record and starts an automated agent 
 
 > **Check `status`:** `running` → dispatch succeeded, the agent session is live; `failed` → dispatch failed, read `error_reason` for the cause; `skipped` → the runner decided no work was needed (rare for manual runs).
 
+> **AI search visibility runs in the app:** `run_workflow` does not start an AI search visibility workflow (set up in the Marcora app from the `ai-search-visibility` template). It returns an error result (`isError: true`) with plain text saying to run it from its workflow page in Marcora, where the person sees the credit cost and presses Run, and containing that page's link (`https://app.marcora.ai/workflows/<id>`). There is no separate `link_url` field: share the link in the text as returned. Nothing runs and no credits are spent. The usual access checks come first, so a caller who cannot run the workflow gets the normal not-found or forbidden error, never the link.
+
 > **In-app confirmation guard:** When a template-backed workflow requires in-app review and quote acceptance before running, `run_workflow` returns a `409` conflict (`isError: true`) with a `link_url` (`https://app.marcora.ai/workflows/<id>`) directing the user to review and confirm in the Marcora app before running.
 
 **Parameters:**
@@ -3290,8 +3300,11 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 - A cancelled run, or one that stopped before testing finished, has no receipt.
 - A private workflow saves its report as a private document.
 
+**Reading an AI search visibility result:** for a finished (`succeeded`) run of an **AI search visibility** workflow (set up in the Marcora app), `result_summary` carries the results as compact markdown: mention rate (over questions that do not name the company) and recommended-first rate, each with the change in points since the previous run; how often your site is cited; the most-named company; wrong claims found (new and fixed); answers covered, with a by-assistant breakdown; up to five wrong claims, five pages cited instead of you and five suggested fixes; and a link to the full report document, which you read in full with [`get_content`](#get_content) using the content id shown. Present links exactly as returned. Pass `run_id` for a single run; in list mode only the newest finished run on the page carries this summary. A run that is still going, failed or cancelled keeps its normal `result_summary`. The summary shows no credit or cost figures.
+
 **Example prompts:**
 - "Did my workflow run?"
+- "How visible are we in AI search answers?" (find the AI search visibility workflow, then `get_workflow_runs` with its latest `run_id`)
 - "Show me the latest runs of this workflow"
 - "What did that run do?"
 - "Show me the failed runs"
@@ -3302,7 +3315,7 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). App-only templates (`icp-buyer-research`, and `message-testing` when your team has it) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
+Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). App-only templates (`icp-buyer-research`, `message-testing` when your team has it, and `ai-search-visibility`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
 
 **Parameters:**
 
@@ -3319,6 +3332,7 @@ Read-only. Lists published workflow templates eligible for external MCP setup (e
 
 **Example prompts:**
 - "What workflow templates can we set up from here?"
+- "Can I track how often AI assistants name us?" (lists `ai-search-visibility` with its `setup_url` to share)
 
 ---
 
@@ -3326,7 +3340,7 @@ Read-only. Lists published workflow templates eligible for external MCP setup (e
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only. Returns setup `fields` schema, schedule and channel options, `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates (`icp-buyer-research`, `message-testing`) return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
+Read-only. Returns setup `fields` schema, schedule and channel options, `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates (`icp-buyer-research`, `message-testing`, `ai-search-visibility`) return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
 
 **Parameters:**
 
@@ -3340,6 +3354,7 @@ Read-only. Returns setup `fields` schema, schedule and channel options, `capabil
 
 **Example prompts:**
 - "What fields and connections do I need to set up Competitor watch?"
+- "Set up AI search visibility for us" (returns `setup_mode: "in_app"` and the `setup_url` to share)
 
 ---
 

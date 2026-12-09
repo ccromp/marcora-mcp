@@ -2,6 +2,14 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- **AI search visibility (docs):** `list_setup_workflow_templates` and `get_setup_workflow_template` now list `ai-search-visibility` as an app-only template (`setup_mode: "in_app"`, `setup_url`); `run_workflow` refuses it with an error result whose text carries its workflow page link; `get_workflow_runs` returns a finished run's results as markdown in `result_summary` (single run, or the newest finished run in list mode), ending with a link to the full report document. Docs only: no tool definition changed.
+- **Open Context Intelligence questions are flagged where context is used:** `get_relevant_context` returns top-level `open_questions` (and `open_question` / `open_question_count` on a source) when the returned context has an open question, with a text note. `create_content` (Marcora-written, no blueprint) and `get_generation_status` (completed documents) return `open_context_questions` for the context the document drew on. Resolve them with `get_ci_finding`, `answer_finding_question`, `apply_finding_fix` and `update_ci_finding_status`. A finding appears only if you can read every item it cites. Additive; reconnect or rescan the connector to pick up the new schema.
+- **The open-question instruction travels with the data:** `get_relevant_context` adds `open_questions_instruction`, and `create_content` / `get_generation_status` add `open_context_questions_instruction`, so clients that read only structured content still offer to resolve the questions. The server instructions say the same.
+
 ## 2026-12-07 (Live shared editing, setup links & private-project wording)
 
 ### Skill → v0.8.16 · plugin → v1.3.16
