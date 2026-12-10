@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- **`get_relevant_context` includes the Brand Foundation by default.** `include_brand_foundation` now defaults to `true`, so the first call of a conversation returns the team's Brand Foundation with the matched context. Pass `include_brand_foundation: false` on later calls once you already have it (the same pattern as `include_project_brief`). Output shape is unchanged: `brand_foundation` is always present, and its `elements` are `null` only when you pass `false`. The Brand Foundation's open questions (`open_questions`) come back whenever it is included.
+
 ## 2026-12-10 (Sales Enablement Hub in the tools)
 
 ### Skill → v0.8.18 · plugin → v1.3.18
