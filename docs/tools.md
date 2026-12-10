@@ -654,6 +654,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | URL to view this context item in the Marcora web app |
+| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `audience` | string | Present (`"only_me"`) only on a private source: a Private item, or an item filed in a private project (its other members may read it); other Team items omit it |
 | `call` | object | Call details (`date`, `kind`, `company`, `people`, `visibility`); present only on call items |
 | `match` | string | Present only when a non-empty `search` query is supplied: `title_exact` (exact title), `title_prefix` (title starts with query words), `title_words` (all query words in title), `title_fuzzy` (close title spelling), `meaning` (cosine similarity `>= 0.4`), or `none` (unmatched) |
@@ -703,6 +704,7 @@ The IDs you pass here can come from `list_context_items`, `get_project({ team_id
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
+| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 
 **Authorization:** the item must belong to your team. Items in private collections (where you are not the creator) and items in private projects (where you are not a member) return a 404 — same as items that do not exist.
 
@@ -822,6 +824,7 @@ Set `include_brand_foundation: true` to also receive the team's Brand Foundation
 | `collection_ids` | array (integer) | All accessible collection IDs the item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `collections` | array (`{id, name}`) | All accessible collections the item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project the item belongs to, if any |
+| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `last_updated` | string (date) \| null | Date of the item's last update, `YYYY-MM-DD` (`null` if never updated) |
 | `context_rag_ids` | array (uuid) | The chunk IDs in this response that came from this item |
 | `open_question` | object | Present only when this item has an open Context Intelligence question: the most severe one, shaped as in `open_questions` (without this item in `conflicts_with`) |
