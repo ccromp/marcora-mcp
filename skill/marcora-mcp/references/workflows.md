@@ -44,7 +44,7 @@ An **AI message testing** run (set up in the Marcora app) saves its report as a 
 
 ### Reading an AI search visibility result
 
-A finished (`succeeded`) run of an **AI search visibility** workflow (set up in the Marcora app) returns its results in `result_summary` from `get_workflow_runs`, as compact markdown: mention rate and recommended-first rate (each with the change in points since the previous run), how often the company's site is cited, the most-named company, wrong claims (new and fixed), a by-assistant breakdown, and up to five wrong claims, pages cited instead of the company, and suggested fixes. It ends with a link to the full report document: read it with `get_content` using the content id shown, and hand over the link as returned.
+A finished (`succeeded`) run of an **AI search visibility** workflow (set up in the Marcora app) returns its results in `result_summary` from `get_workflow_runs`, as compact markdown: mention rate and recommended-first rate (each with the change in points since the previous run), how often the company's site is cited, the most-named company, wrong or off-message claims (new and fixed), a by-assistant breakdown, and up to five wrong or off-message claims, pages cited instead of the company, and suggested fixes. It ends with a link to the full report document: read it with `get_content` using the content id shown, and hand over the link as returned.
 
 - Pass `run_id` for one run. In list mode only the newest finished run on the page carries this summary.
 - A run that is still going, failed or was cancelled keeps its normal `result_summary`; say the run is not finished rather than reporting rates.
