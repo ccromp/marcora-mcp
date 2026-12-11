@@ -8,6 +8,10 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **`get_relevant_context` includes the Brand Foundation by default.** `include_brand_foundation` now defaults to `true`, so the first call of a conversation returns the team's Brand Foundation with the matched context. Pass `include_brand_foundation: false` on later calls once you already have it (the same pattern as `include_project_brief`). Output shape is unchanged: `brand_foundation` is always present, and its `elements` are `null` only when you pass `false`. The Brand Foundation's open questions (`open_questions`) come back whenever it is included.
 
+### Added
+
+- **Documents from connected apps: six new tools.** `list_document_apps`, `browse_app_documents` and `import_app_documents` bring documents from a connected Google Drive, OneDrive or SharePoint, Notion or Confluence in as context items that remember their source (up to 10 per call; a file already brought in comes back as `duplicate`; files not started before the time limit come back as `not_attempted` to send again; may use Studio Credits for files that need text extraction). `update_context_item_source` turns change-watching on or off, `get_context_item_source_changes` shows a line-by-line diff against the app's file now, and `refresh_context_item_from_source` replaces the item's text with the app's (refused with `source_edited_in_marcora` until `confirm_replace_edits: true` when the item was edited in Marcora). The last three work for the person who brought the item in only. `list_context_items` and `get_context_item` return a new `source` object (`null` for items not brought in from an app). All additive; reconnect or rescan the connector to pick up the new tools.
+
 ## 2026-12-10 (Sales Enablement Hub in the tools)
 
 ### Skill → v0.8.18 · plugin → v1.3.18
