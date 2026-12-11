@@ -560,6 +560,8 @@ Like `add_context`, you can supply a new body either as inline `content` (Markdo
 
 To **re-pull a tracked web-page item** from its stored URL — the same action as the refresh button in the Marcora web app — pass **`refresh_webpage: true`**. No content is needed; the content comes from re-fetching the page, and `name` / `content` / `import_url` are ignored when it's set. `refresh_webpage` only works on items added via `add_context` `connected_webpage_url` (content type `webpage`); on any other item it returns a clear error. Requires Admin or Creator role.
 
+> **Items that bring in app edits:** if the item was brought in from a connected app with `bring_in_edits` on (`source.bring_in_edits` is `true`) and has not been edited in Marcora yet, a `content` or `import_url` write is refused (409 `bring_in_edits_confirm_required`) because editing it here stops app edits coming in until someone refreshes it from the app. Ask the user first, then repeat the call with `confirm_stop_bring_in_edits: true`. Renaming or moving the item never needs it.
+
 > **`import_url` vs `refresh_webpage`:** `import_url` replaces the body with a fresh **one-off snapshot** and does not establish a tracked URL. To keep a web-page item in sync with its source over time, use `refresh_webpage` on an item that was created with `connected_webpage_url`.
 
 **Parameters:**
@@ -577,6 +579,7 @@ To **re-pull a tracked web-page item** from its stored URL — the same action a
 | `add_collection_id` | integer | No | Collection ID to add this context item to without restating its existing collections. If the item is currently in the Reference Library, this collection becomes its primary collection; otherwise it is added as a secondary collection (idempotent if already in the collection). Mutually exclusive with `collection_ids`, `remove_collection_id`, and `collection_id` |
 | `remove_collection_id` | integer | No | Collection ID to remove this context item from without restating its remaining collections. If the removed collection was the primary collection and secondary collections remain, the earliest secondary collection is promoted to primary; if no collections remain, the item returns to the Reference Library (`collection_ids: []`, `collection_id: null`). Idempotent if not in that collection. Mutually exclusive with `collection_ids`, `add_collection_id`, and `collection_id` |
 | `project_id` | string (uuid) \| null | No | Omit it to leave the item's project exactly as it is. Project and collection placement are independent: an item can sit in a project and in one or more collections at once, and changing collection memberships does not touch `project_id`. Pass a project ID to move the item to that project (same team only). Pass `null` only when the user asked to take the item out of its project. Not read at all when `refresh_webpage` is true |
+| `confirm_stop_bring_in_edits` | boolean | No | Ask the user first. `true` confirms stopping bring-in-edits on this item so its text can be edited here. Needed only for a `content` or `import_url` write to an item that brings in app edits |
 
 > **Placement rule:** a context item is either in the **Reference Library** (`collection_ids: []`, `collection_id: null`) or in **one or more collections** (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both. Private collections and call transcripts stay single-collection and cannot be combined with other collections, and Library source collections are attached as secondary collections only via Library authoring.
 >
@@ -657,7 +660,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | URL to view this context item in the Marcora web app |
 | `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
-| `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check, up to about 15 minutes old), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import` and `source_modified_at`. See `import_app_documents` |
+| `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check, up to about 15 minutes old), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in). See `import_app_documents` |
 | `audience` | string | Present (`"only_me"`) only on a private source: a Private item, or an item filed in a private project (its other members may read it); other Team items omit it |
 | `call` | object | Call details (`date`, `kind`, `company`, `people`, `visibility`); present only on call items |
 | `match` | string | Present only when a non-empty `search` query is supplied: `title_exact` (exact title), `title_prefix` (title starts with query words), `title_words` (all query words in title), `title_fuzzy` (close title spelling), `meaning` (cosine similarity `>= 0.4`), or `none` (unmatched) |
@@ -708,7 +711,7 @@ The IDs you pass here can come from `list_context_items`, `get_project({ team_id
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
 | `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
-| `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check, up to about 15 minutes old), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import` and `source_modified_at`. See `import_app_documents` |
+| `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check, up to about 15 minutes old), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in). See `import_app_documents` |
 
 **Authorization:** the item must belong to your team. Items in private collections (where you are not the creator) and items in private projects (where you are not a member) return a 404 — same as items that do not exist.
 
@@ -803,6 +806,7 @@ Brings up to 10 documents from a connected app in as context items. The text is 
 | `project_id` | string (uuid) | No | Project to attach the items to (from `list_projects`). Not with `collection_id` |
 | `audience` | string | No | `team` (default) or `only_me` |
 | `watch` | boolean | No | Let Marcora check the app for changes to each file. Default `true` |
+| `bring_in_edits` | boolean | No | Bring in edits made in the app by themselves: one-way, and only while nobody has edited the item in Marcora; edits made in Marcora never go to the app. Needs `watch`. Default `false` |
 | `import_again` | boolean | No | Bring in a file again even if it was already brought in. Default `false` |
 | `confirm_share` | boolean | No | Confirm sharing an Only me document with the team. If the placement would share an Only me document with the team, the call is refused until `confirm_share: true` (ask the user first) |
 
@@ -827,7 +831,7 @@ Each file has its own `outcome`; one failing file does not undo the others. A fi
 
 ### `update_context_item_source`
 
-Turns change-watching on or off for a context item that was brought in from a connected app (`source` on `get_context_item` / `list_context_items` is non-null). Changes only Marcora's own setting; no call to the app. Turning watching off also clears the item's `changed` flag.
+Turns change-watching and/or "bring in edits" on or off for a context item that was brought in from a connected app (`source` on `get_context_item` / `list_context_items` is non-null). Pass `watch`, `bring_in_edits`, or both. With `bring_in_edits` on, edits made in the app come into the item by themselves unless someone has edited it in Marcora; edits made in Marcora never go to the app. It needs watching on, and turning watching off turns it off too. Changes only Marcora's own setting; no call to the app. Turning watching off also clears the item's `changed` flag.
 
 **Who can use it:** only the person who brought the item in; anyone else is refused.
 
@@ -837,7 +841,8 @@ Turns change-watching on or off for a context item that was brought in from a co
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to |
 | `context_item_id` | string (uuid) | Yes | The context item (from `list_context_items`, `get_context_item` or `import_app_documents`) |
-| `watch` | boolean | Yes | `true` to watch the file for changes, `false` to stop |
+| `watch` | boolean | No | `true` to watch the file for changes, `false` to stop. Omit to leave it as it is |
+| `bring_in_edits` | boolean | No | `true` to bring in edits made in the app by themselves, `false` to stop. Needs watching on (refused with `bring_in_edits_needs_watch` otherwise). Omit to leave it as it is. Pass at least one of `watch` and `bring_in_edits` |
 
 **Output:**
 
@@ -886,7 +891,7 @@ Errors name the app (reconnect, no access any more, busy).
 
 ### `refresh_context_item_from_source`
 
-Replaces a context item's text with the file's current text from the app it was brought in from, and re-indexes it. Never automatic.
+Replaces a context item's text with the file's current text from the app it was brought in from, and re-indexes it. A refresh is never automatic by itself; turning on `bring_in_edits` is what lets app edits come in by themselves.
 
 **When to use it:** only when the user asks; run `get_context_item_source_changes` first to show what changed.
 
@@ -899,6 +904,7 @@ Replaces a context item's text with the file's current text from the app it was 
 | `team_id` | integer | Yes | Team id to scope this call to |
 | `context_item_id` | string (uuid) | Yes | The context item that was brought in from an app by the caller |
 | `confirm_replace_edits` | boolean | No | Replace edits made in Marcora with the app's text. Ask the user first |
+| `bring_in_edits` | boolean | No | Also turn "bring in edits" on or off in the same step (needs watching on). Omit to leave it as it is |
 
 **Output:**
 
@@ -2083,6 +2089,8 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 
 > **Edit lock:** if another user is editing the document in Marcora and the document is not in a live shared editing session, the save is refused with `403` and the message "Another user is currently editing this document." Nothing is changed; tell the user and retry later. In a live shared editing session the rule is different: see *Live documents* below. Setting `stage: "in_progress"` on a document that belongs to a plan moves that plan back to `In_Process` (document update steps are not affected).
 
+> **Items that bring in app edits:** a context item brought in from a connected app can have `bring_in_edits` on, and its linked document then refuses `content` writes (409 `bring_in_edits_confirm_required`) until the item has been edited in Marcora, because editing it here stops app edits coming in until someone refreshes it from the app. Ask the user first, then repeat the call with `confirm_stop_bring_in_edits: true`. Metadata-only updates are not affected.
+
 > **Images:** put a Markdown link to a public `https` URL on its own line, not inside a table: `![alt](https://…)`. Don't use base64 or `data:` images (the editor drops them). Marcora links to the image; it does not copy or host it. The new body replaces the old one, so keep the existing image links.
 
 > **Name behavior:** by default a document's name auto-syncs from the first markdown header in its body. Set `name_override` to lock a custom name; once locked, the title stays even when the body is edited. There is no un-lock path in this tool.
@@ -2107,6 +2115,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `project_id` | string (uuid) | No | Project UUID to associate with this content. Replaces any existing project association |
 | `confirm_private_sources` | string | No | Pass only after the user agrees. See *Private material* below |
 | `base_revision` | string | No | The `content_revision` from `get_content`. Needed only for a `content` write while other people are editing the document right now; ignored otherwise. See *Live documents* below |
+| `confirm_stop_bring_in_edits` | boolean | No | Ask the user first. `true` confirms stopping bring-in-edits on this item so its text can be edited here. Needed only for a `content` write to a document that belongs to a context item brought in from an app with `bring_in_edits` on |
 | `change_summary` | string | No | What changed and why, shown in the document's AI-assistant history. Format as skimmable markdown — a bulleted list (bold lead + detail) for multi-part edits. Recommended on every call; blank/omitted falls back to a generic label. Only recorded when `content` also changes |
 
 > **Live documents.** When other people are editing the document right now, a `content` write without `base_revision` is refused (`live_document_base_required`), so it cannot erase what they are typing. Call `get_content`, then repeat the call with `base_revision` set to its `content_revision`: only your changes are applied to the live text, and any passage someone changed meanwhile is skipped and listed in `skipped`. If the revision is unknown or too old the call is refused with `live_document_stale_base`: call `get_content` again. When nobody else is editing, the whole body is written as before and `base_revision` is ignored.
@@ -3455,8 +3464,6 @@ Manually run a workflow now. Creates a run record and starts an automated agent 
 
 > **AI search visibility runs in the app:** `run_workflow` does not start an AI search visibility workflow (set up in the Marcora app from the `ai-search-visibility` template). It returns an error result (`isError: true`) with plain text saying to run it from its workflow page in Marcora, where the person sees the credit cost and presses Run, and containing that page's link (`https://app.marcora.ai/workflows/<id>`). There is no separate `link_url` field: share the link in the text as returned. Nothing runs and no credits are spent. The usual access checks come first, so a caller who cannot run the workflow gets the normal not-found or forbidden error, never the link.
 
-> **Call imports:** a `call-import` workflow (automatic call import) is set up only in the Marcora app, but an existing active one can be run here. `run_workflow` starts the importer now and returns a `pending` run; read the outcome with `get_workflow_runs`.
-
 > **In-app confirmation guard:** When a template-backed workflow requires in-app review and quote acceptance before running, `run_workflow` returns a `409` conflict (`isError: true`) with a `link_url` (`https://app.marcora.ai/workflows/<id>`) directing the user to review and confirm in the Marcora app before running.
 
 **Parameters:**
@@ -3528,7 +3535,7 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). App-only templates (`icp-buyer-research`, `message-testing` when your team has it, `ai-search-visibility`, and `call-import`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
+Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). App-only templates (`icp-buyer-research`, `message-testing` when your team has it, and `ai-search-visibility`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
 
 **Parameters:**
 
@@ -3553,7 +3560,7 @@ Read-only. Lists published workflow templates eligible for external MCP setup (e
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only. Returns setup `fields` schema, channel options, the optional `schedule` field (no schedule unless the person asks for one), `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates (`icp-buyer-research`, `message-testing`, `ai-search-visibility`, `call-import`) return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
+Read-only. Returns setup `fields` schema, channel options, the optional `schedule` field (no schedule unless the person asks for one), `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates (`icp-buyer-research`, `message-testing`, `ai-search-visibility`) return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
 
 **Parameters:**
 
