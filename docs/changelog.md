@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-12-10 (Documents from connected apps & Brand Foundation by default)
+
+### Skill → v0.8.19 · plugin → v1.3.19
 
 ### Changed
 
