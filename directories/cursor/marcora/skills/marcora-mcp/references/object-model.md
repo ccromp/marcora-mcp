@@ -57,7 +57,7 @@ When `marcora:create_content` runs **inside a project**, Marcora automatically l
 
 1. **Brand Foundation** — *"Includes your company's core context such as company overview, brand voice, and writing style."* Always on. (Pulled internally — you don't fetch it.)
 2. **Reference Library** — *"Includes your website content, plus any other context and messaging documents you've added."* Always on. Relevancy-scored against the prompt.
-3. **Project Context** — *"Includes project brief and any project-specific context items."* Always on **inside a project**. Both the brief and project context items count.
+3. **Project Context** — *"Includes project brief and any project-specific context items."* Always on **inside a project**. Both the brief and project context items count; project items are searched against the prompt (up to 10 relevant passages), not included whole.
 4. **Context Collections** — User-toggleable per generation via `collection_ids`. A project can have default collections.
 
 Outside a project, only layers 1, 2, and 4 apply.

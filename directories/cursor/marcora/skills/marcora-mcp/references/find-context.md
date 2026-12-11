@@ -60,12 +60,12 @@ Read this before answering "what do we have on X?", browsing or searching the li
 
 ---
 
-## E4 — Project context items are included verbatim — no relevancy filtering
+## E4 — Project context items are searched, not included whole
 
-**Symptom.** A project with many large context items has slow generations or hits limits.
+**Symptom.** A project's context items don't all show up in a generation or in `get_relevant_context`: only some passages from some items appear.
 
-**Cause.** Project context items (Layer 3) are included in full during in-project generations — no relevancy scoring, unlike Reference Library (Layer 2).
+**Cause.** With a `project_id`, Marcora runs a separate search over that project's context items (Layer 3) alongside the Reference Library (Layer 2), ranked against the prompt, and returns up to 10 of the most relevant passages. Project items are not included whole. The per-item targeting-dimension relevancy boost does not apply to them.
 
-**What to do.** Suggest the user prune project context to items still relevant to the initiative. Universally-useful items belong in the Reference Library (top-level) instead.
+**What to do.** Make the prompt specific to what the project item says, so its passages rank in the top 10. If the user needs a document in full, point to it by name in the prompt or read it with `get_context_item`. Suggest pruning project context to items still relevant to the initiative; universally-useful items belong in the Reference Library (top-level) instead.
 
 **Named collection ("Use the 'X' context collection in Marcora…").** Check `list_context_collections` first. If the title is there (`source: "team"` or `"marcora_collection"`), pass its `id` in `collection_ids` on `get_relevant_context` (with `include_brand_foundation: true`, and `only_these_collections: true` when they want ONLY that collection without the Reference Library), or as `collection_id` on `list_context_items`, and answer. If it is **not** there, do not say it does not exist: it is likely a published Marcora Collection not yet in the user's library. Find it with `list_marcora_collections` (`search` set to the title) and, if `in_library` is `false`, call `add_marcora_collection` **without asking** (naming the collection to use is the instruction to add it). Then use the returned `collection_id` the same way. `already_in_library: true` means it was already there (for example attached at signup): do not tell the user you just added it. Present each `link_url` exactly as returned.
