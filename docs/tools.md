@@ -3455,7 +3455,7 @@ Manually run a workflow now. Creates a run record and starts an automated agent 
 
 > **AI search visibility runs in the app:** `run_workflow` does not start an AI search visibility workflow (set up in the Marcora app from the `ai-search-visibility` template). It returns an error result (`isError: true`) with plain text saying to run it from its workflow page in Marcora, where the person sees the credit cost and presses Run, and containing that page's link (`https://app.marcora.ai/workflows/<id>`). There is no separate `link_url` field: share the link in the text as returned. Nothing runs and no credits are spent. The usual access checks come first, so a caller who cannot run the workflow gets the normal not-found or forbidden error, never the link.
 
-> **Call imports:** a `call-import` workflow (automatic call import) is set up only in the Marcora app, but an existing active one can be run here. `run_workflow` starts the importer now and returns a `pending` run; read the outcome with `get_workflow_runs`.
+> **Call imports:** a `call-import` workflow (automatic call import) is set up only in the Marcora app, but an existing active one can be run here. `run_workflow` starts the importer now and returns a `running` run; read the outcome with `get_workflow_runs`.
 
 > **In-app confirmation guard:** When a template-backed workflow requires in-app review and quote acceptance before running, `run_workflow` returns a `409` conflict (`isError: true`) with a `link_url` (`https://app.marcora.ai/workflows/<id>`) directing the user to review and confirm in the Marcora app before running.
 
