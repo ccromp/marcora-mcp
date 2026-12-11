@@ -369,6 +369,8 @@ Looks up the apps Marcora offers to connect (for example Gong or Fathom), by nam
 
 > **Connected Apps imports require a creator or admin seat.** `add_context` `import_from` and Webhooks require a creator or admin seat (*"Integrations are only available with a creator license. Please contact your admin to upgrade your role."*); `find_app` itself works for any active team role.
 
+`used_by_playbooks` says whether playbook steps can be sent to the app as tasks (`instantiate_playbook` `task_sync`), and `running_playbooks` counts the running playbooks you can see that do so. If task sync cannot be read, these fields are left out and `task_sync_unavailable` says so: treat the status as unknown.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -2864,6 +2866,8 @@ Edit a content playbook. Any playbook is fully editable. Pass only the fields to
 
 Run a playbook: create one content plan per playbook item, in order, as a batch. Plans land in the `Accepted` stage with source `playbook` and inherit the playbook's visibility. Optionally anchor due dates to a date (each item's `offset_days` is applied to `anchor_date`) and/or scope the batch to an existing project (`project_id`) or a new project (`new_project`). This is a distinct bulk action — it does not create or edit the playbook itself. When the start creates a new project (`new_project`, or a template set to make a new project each use) and the topic is not blank, the topic becomes that project's brief: a document named "Project brief" (visibility follows the project) that the cycle stays linked to. `new_project.description` stays the project description and does not become the brief.
 
+**Task sync (optional):** pass `task_sync` (`slug`, `connection_id`, `container_ref`, `container_name`, optional `whose_steps`: `everyone` | `mine`, `exclude_item_ids`) to also send the steps as tasks to a connected task app, only when the user asks. Pass `task_sync: {}` to see the choices: nothing is started and the refusal lists them. Tasks are sent in the background; a `null` `task_sync` in the reply means none will be sent. The reply's `task_sync` carries `last_synced_at` and `stale` (`true` when the sync is not active, its last check failed, or it has had no good check for over 2 hours; about 6.5 hours when the app sends Marcora live change events). A playbook with private steps is refused with a confirmation token; repeat the call with `confirm_private_sources` only after the user agrees. Not combinable with `suggestion_id`.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -2975,6 +2979,8 @@ List the playbook cycles in the specified team (`team_id`): active by default, o
 
 Read one cycle with its steps in order (including any steps added mid-cycle via `add_playbook_step`). Each step's `plan_uuid` is how you change it: to change a step's title, prompt, due date, assignee, typed owner, time of day, targeting/collections, attach an existing document, or dismiss it, use `update_plan` with the step's `plan_uuid`; to complete or reopen it, or save a checklist step's link and note, `update_playbook_step_status`; to rename the cycle, change its topic or hand it to a new owner, `update_playbook_cycle`. **Workflow steps** (`step.kind: "workflow"`, with a `step.workflow` object) are read, run and swapped with `get_playbook_step_workflow`, `run_playbook_step_workflow` and `update_playbook_step_workflow`; a lost or unpickable workflow waits with `step.schedule.outcome: "waiting"` and the reason in `error`, and a busy one waits with `waiting_content`. Read-only.
 
+`task_sync` (the cycle) and each step's `task_link` report the tasks in a connected task app, and are `null` when there are none. Reading may first check the app, so a due date or completion changed there can already show on the step. A difference listed in `mismatch` is resolved in Marcora. `task_sync` is the team's sync for the cycle. As part of task sync, a step's `task_link` can also be its task in your own personal task app (Google Tasks or Todoist), which only you see; if a step has both, the team's link is returned. A personal list adds no cycle-level summary, so `task_sync` can be `null` while steps carry a `task_link`. `task_sync` and each `task_link` carry `last_synced_at` and `stale`. `stale` is `true` when the sync is not active, its last check of the app failed, or it has had no good check for over 2 hours (about 6.5 hours when the app sends Marcora live change events). Treat a stale status as possibly out of date; do not report it as current. If task sync cannot be read, these fields are left out and `task_sync_unavailable` says so: treat the status as unknown.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -2991,6 +2997,8 @@ Read one cycle with its steps in order (including any steps added mid-cycle via 
 ### `list_my_playbook_steps`
 
 List the open playbook steps (not Complete or Dismissed) assigned to you, across all running playbooks, soonest due first (undated last), in `items`. Steps with a typed owner name (an agent, say) and teammates' open steps in cycles you own are listed in `handled_by_others` instead; nothing appears in both. Teammates' private steps are never listed. Pass `owner_name` to list the open steps owned by a typed owner name instead (matched case-insensitively across the team's running playbooks; `handled_by_others` is not returned in that mode). Read-only. This is the daily "what do I need to do" check. Workflow steps appear like any other step: run them with `run_playbook_step_workflow` rather than completing them by hand.
+
+Each step's `task_link` is its task in a connected task app as last stored (`null` when none); this tool does not contact the app. As part of task sync it can be the task in your own personal task app (Google Tasks or Todoist), never another person's; if a step has both, the team's link is returned. `last_synced_at` and `stale` on `task_link` show how fresh that stored status is: `stale` is `true` when the sync is not active or its last good check is over 2 hours old (about 6.5 hours when the app sends Marcora live change events).
 
 **Parameters:**
 
@@ -3447,6 +3455,8 @@ Manually run a workflow now. Creates a run record and starts an automated agent 
 
 > **AI search visibility runs in the app:** `run_workflow` does not start an AI search visibility workflow (set up in the Marcora app from the `ai-search-visibility` template). It returns an error result (`isError: true`) with plain text saying to run it from its workflow page in Marcora, where the person sees the credit cost and presses Run, and containing that page's link (`https://app.marcora.ai/workflows/<id>`). There is no separate `link_url` field: share the link in the text as returned. Nothing runs and no credits are spent. The usual access checks come first, so a caller who cannot run the workflow gets the normal not-found or forbidden error, never the link.
 
+> **Call imports:** a `call-import` workflow (automatic call import) is set up only in the Marcora app, but an existing active one can be run here. `run_workflow` starts the importer now and returns a `pending` run; read the outcome with `get_workflow_runs`.
+
 > **In-app confirmation guard:** When a template-backed workflow requires in-app review and quote acceptance before running, `run_workflow` returns a `409` conflict (`isError: true`) with a `link_url` (`https://app.marcora.ai/workflows/<id>`) directing the user to review and confirm in the Marcora app before running.
 
 **Parameters:**
@@ -3518,7 +3528,7 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). App-only templates (`icp-buyer-research`, `message-testing` when your team has it, and `ai-search-visibility`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
+Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). App-only templates (`icp-buyer-research`, `message-testing` when your team has it, `ai-search-visibility`, and `call-import`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
 
 **Parameters:**
 
@@ -3543,7 +3553,7 @@ Read-only. Lists published workflow templates eligible for external MCP setup (e
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only. Returns setup `fields` schema, schedule and channel options, `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates (`icp-buyer-research`, `message-testing`, `ai-search-visibility`) return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
+Read-only. Returns setup `fields` schema, schedule and channel options, `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates (`icp-buyer-research`, `message-testing`, `ai-search-visibility`, `call-import`) return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
 
 **Parameters:**
 
