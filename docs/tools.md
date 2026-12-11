@@ -3451,7 +3451,7 @@ Creates and optionally activates (`activation: "active"`, workflow status Active
 | `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
 | `name` | string | No | Optional workflow name, defaulting to the template name. Leading and trailing spaces are trimmed; 120 characters at most |
 | `field_values` | object | No | Competitor watch setup values, the same shape as `preview_competitor_watch_setup`; send what was previewed. Invalid values are refused (`invalid_fields` with `details.field_errors`) |
-| `activation` | string | No | `"active"` (workflow Active + schedule On) or `"inactive"` (default) |
+| `activation` | string | No | `"active"` (workflow Active; a schedule runs only if `field_values.schedule` was passed) or `"inactive"` (default) |
 | `run_now` | boolean | No | Queue an immediate first-look run when `activation: "active"` (default `false`) |
 | `confirmation_token` | string | No | Short-lived (~1h) token from `preview_competitor_watch_setup`; required for `activation: "active"` or `run_now: true` |
 | `request_key` | string (uuid) | No | Optional UUID idempotency key for safe retries with identical inputs |
