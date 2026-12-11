@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-12-11 (Bring in edits, Competitor watch schedule, project context search, playbook task sync)
+
+### Skill → v0.8.20 · plugin → v1.3.20
 
 ### Added
 
