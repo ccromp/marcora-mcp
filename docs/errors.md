@@ -95,6 +95,20 @@ Neither error returns any context or the project's brief.
 - Relay the refusal to the user — do not retry or duplicate the material. Tell them they can comment on the document in the Marcora Enablement Hub to suggest a change, or ask an Enablement curator to make the edit.
 - For `ask_content_assistant`, passing `chat_only_mode: true` still works for read-only questions without editing the document.
 
+### "Only reference library curators can …" (`library_curator_only`)
+
+**Cause:** The team limits reference library changes to curators (team Admins and members granted curator permission). A non-curator calling `create_context_collection`, `update_context_item_source`, `refresh_context_item_from_source`, `undo_finding_fix`, or a library-scoped `apply_finding_fix` fix gets this `403` (`isError: true`, or an `errors[]` entry for `apply_finding_fix`). The message names up to five curators.
+
+**Solutions:**
+- Relay the message and the curator names to the user; do not retry. They can ask one of those curators to make the change.
+
+### `status: "pending_curator_approval"` (not an error)
+
+**Cause:** The same team setting turns a non-curator's team reference library write by `add_context`, `update_context`, `update_brand_foundation` or `apply_finding_fix` into a suggestion for a curator. The result carries `saved: false`, `suggestion_id` and a `link_url` (for `apply_finding_fix` it is in `suggested[]`). Nothing was saved.
+
+**Solutions:**
+- Do not retry. Tell the user the change is waiting for a curator and show `link_url`. To use the material now, save it with `audience: "only_me"` or to a project.
+
 ### Content generation timeout
 
 **Cause:** Content and blueprint generation can take a few minutes: Quick content up to about 3½ minutes, Multi-model and blueprint content 3–5 minutes, and blueprint creation/drafting 1–3 minutes.

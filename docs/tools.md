@@ -133,6 +133,8 @@ By default returns all four elements. Pass `elements` to scope the response to a
 
 Overwrites one of the team's four Brand Foundation elements with new content. **Always full-replace — no patch semantics.** Other elements are untouched. If the team has no row for the element yet, one is created.
 
+> **Reference library curators.** When the team limits reference library changes to curators, an update by someone who is not a curator is not saved: the element is unchanged and the result is `{ element, saved: false, status: "pending_curator_approval", suggestion_id, link_url, message, suggestion }`. Here `link_url` opens the waiting suggestion, not the Brand Foundation page. Do not retry; tell the user it is waiting for curator approval.
+
 > **Important:** Before calling this tool, you should typically call `get_brand_foundation({ team_id, elements: ["<element>"] })` first to read the current value so the user can confirm what's being replaced. Brand Foundation content shapes every AI-generated piece of content the team produces, so unintended overwrites are costly.
 
 **Elements and limits:**
@@ -207,6 +209,8 @@ Returns all context collections accessible to the current user. Collections orga
 
 Create a new context collection to organize your reference materials. Collections group related context items together for easier management and targeted retrieval.
 
+> **Reference library curators.** When the team limits reference library changes to curators, creating a team collection by someone who is not a curator is refused with `library_curator_only`; the message names up to five curators to ask. It comes back as a normal tool error (`isError: true`).
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -276,6 +280,8 @@ Add a published Marcora Collection to the current user's library so its items ca
 ### `add_context`
 
 Add a new context item to your reference library or to one or more context collections. Context items are reference materials that power AI generation — they help the AI produce more accurate, on-brand, and relevant content.
+
+> **Reference library curators.** When the team limits reference library changes to curators, a team reference library add by someone who is not a curator is not saved: the result is `{ saved: false, status: "pending_curator_approval", suggestion_id, link_url, message, suggestion }`. Do not retry; tell the user the item is waiting for curator approval (`link_url` opens the suggestion), or save it with `audience: "only_me"` or to a project to use it now. Curators, only-me and project adds, and teams without the limit are unchanged. These fields are additive: every other field keeps its meaning.
 
 You can supply the body in exactly one of four ways:
 
@@ -556,6 +562,8 @@ Permanently removes one of the user's standing call instructions from their Sett
 
 Update an existing context item — change its name, content, or move it between collections / projects. If the item has a linked editing document open in the Marcora sidebar, its title and content stay in sync automatically.
 
+> **Reference library curators.** When the team limits reference library changes to curators, a change to a team reference library item by someone who is not a curator is not saved: the item is unchanged and the result is `{ saved: false, status: "pending_curator_approval", suggestion_id, link_url, message, suggestion }`. Do not retry; tell the user it is waiting for curator approval. Curators and teams without the limit are unchanged.
+
 Like `add_context`, you can supply a new body either as inline `content` (Markdown or HTML — pass HTML as-is; the server cleans it to Markdown before saving, keeping headings, bold/italic, links, lists, tables, and code while dropping fonts, colours, classes, and scripts and stripping images, storing clean Markdown unchanged, and refusing empty-after-cleaning or >2,000,000-character input with nothing saved) or as an `import_url` the backend fetches and converts to markdown server-side. Pass at most one — providing both returns a 400. Omit both to leave the body untouched (e.g. when you're only renaming the item or moving it between collections).
 
 To **re-pull a tracked web-page item** from its stored URL — the same action as the refresh button in the Marcora web app — pass **`refresh_webpage: true`**. No content is needed; the content comes from re-fetching the page, and `name` / `content` / `import_url` are ignored when it's set. `refresh_webpage` only works on items added via `add_context` `connected_webpage_url` (content type `webpage`); on any other item it returns a clear error. Requires Admin or Creator role.
@@ -833,6 +841,8 @@ Each file has its own `outcome`; one failing file does not undo the others. A fi
 
 Turns change-watching and/or "bring in edits" on or off for a context item that was brought in from a connected app (`source` on `get_context_item` / `list_context_items` is non-null). Pass `watch`, `bring_in_edits`, or both. With `bring_in_edits` on, edits made in the app come into the item by themselves unless someone has edited it in Marcora; edits made in Marcora never go to the app. It needs watching on, and turning watching off turns it off too. Changes only Marcora's own setting; no call to the app. Turning watching off also clears the item's `changed` flag.
 
+> **Reference library curators.** When the team limits reference library changes to curators, changing the source settings of a team reference library item by someone who is not a curator is refused with `library_curator_only`; the message names up to five curators to ask. It comes back as a normal tool error (`isError: true`).
+
 **Who can use it:** only the person who brought the item in; anyone else is refused.
 
 **Parameters:**
@@ -892,6 +902,8 @@ Errors name the app (reconnect, no access any more, busy).
 ### `refresh_context_item_from_source`
 
 Replaces a context item's text with the file's current text from the app it was brought in from, and re-indexes it. A refresh is never automatic by itself; turning on `bring_in_edits` is what lets app edits come in by themselves.
+
+> **Reference library curators.** When the team limits reference library changes to curators, refreshing a team reference library item from its source by someone who is not a curator is refused with `library_curator_only`; the message names up to five curators to ask. It comes back as a normal tool error (`isError: true`).
 
 **When to use it:** only when the user asks; run `get_context_item_source_changes` first to show what changed.
 
@@ -1223,6 +1235,8 @@ The updated presented finding object (`id`, `status`, `decision`, `clear_reason`
 
 Revert an applied Marcora fix by `finding_id` when `can_undo` is true, restoring the prior context item or Brand Foundation text.
 
+> **Reference library curators.** When the team limits reference library changes to curators, undoing a fix to a team reference library item or Brand Foundation by someone who is not a curator is refused with `library_curator_only`; the message names up to five curators to ask. It comes back as a normal tool error (`isError: true`).
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -1397,6 +1411,8 @@ Read the two-pass grounding result of a scan (`supported`, `conflict`, `gap`, `n
 ### `apply_finding_fix`
 
 Apply Marcora's recommended fix for one or more findings — queued library `auto_fix` findings, content-grounding findings, or legacy Context Intelligence health-audit findings.
+
+> **Reference library curators.** When the team limits reference library changes to curators, a fix by someone who is not a curator to the team reference library or Brand Foundation is not applied: it comes back in a new `suggested[]` array (per finding: `finding_id`, `saved: false`, `status: "pending_curator_approval"`, `suggestion_id`, `link_url`, `message`, `suggestion`), never in `applied[]` or `jobs[]`. Do not retry; tell the user it is waiting for curator approval. A fix only curators may make is reported in `errors[]` with a message naming who to ask.
 
 **When to use:** the user has reviewed findings (from `check_content_grounding`, `get_grounding_result`, or `list_ci_findings`) and wants them acted on. **Read the finding's `fix_ops` or `suggested_fix` and confirm with the user first** — this writes to their library, Brand Foundation, or checked document.
 

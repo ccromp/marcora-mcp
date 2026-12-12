@@ -34,6 +34,7 @@ Read this before calling `check_content_grounding` or `apply_finding_fix`: check
 - Call `list_ci_findings({ team_id })` with `bucket: "questions" | "queued" | "applied" | "cleared"` to inspect a library lifecycle bucket, or omit `bucket` to read all non-draft decided library and `content_grounding` findings.
 - Answer open questions (`decision: "ask"`) with `answer_finding_question({ team_id, finding_id, choice })` (`apply`, `edit` + `text`, `leave_out`, `library_right`, `this_right`, `both_right`).
 - Queued library `auto_fix` findings apply synchronously in `apply_finding_fix` (returned in `applied[]` with `can_undo`), or can be declined/re-queued with `update_ci_finding_status({ status: "decline" | "undecline" })`.
+- If the team limits reference library changes to curators, a non-curator's fix to the team reference library or Brand Foundation is not applied: it returns in `suggested[]` (`saved: false`, `status: "pending_curator_approval"`, `link_url`), never in `applied[]` or `jobs[]`. Do not retry; tell the user it is waiting for a curator. A fix only curators may make appears in `errors[]` naming who to ask.
 - Revert applied fixes when `can_undo` is true with `undo_finding_fix({ team_id, finding_id })` (refuses with `changed_since_apply` if edited afterward or `never_applied` if resolved outside Marcora).
 - Unsupported `web_freshness` / `impact_scan` findings without a queued fix return in `errors[]` pointing to `update_ci_finding_status`. Full recipe: `references/grounding-recipe.md`.
 

@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (Reference library curators)
+
+### Added
+
+- **Reference library curators:** when a team limits reference library changes to curators, a write by someone who is not a curator is not saved. `add_context`, `update_context` and `update_brand_foundation` return `{ saved: false, status: "pending_curator_approval", suggestion_id, link_url, message, suggestion }` (additive fields; tell the user it is waiting, do not retry; `only_me` or a project saves now), and `apply_finding_fix` lists the same shape per finding in a new `suggested[]` array (not in `applied[]` or `jobs[]`). `update_brand_foundation`'s pending `link_url` opens the suggestion. `create_context_collection`, `update_context_item_source`, `refresh_context_item_from_source`, `undo_finding_fix` and library-scoped fixes refuse a non-curator with `library_curator_only` naming up to five curators. Teams without the limit and curators are unchanged. Rescan your connector to pick up the new descriptions.
+
 ## 2026-12-11 (Bring in edits, Competitor watch schedule, project context search, playbook task sync)
 
 ### Skill → v0.8.20 · plugin → v1.3.20

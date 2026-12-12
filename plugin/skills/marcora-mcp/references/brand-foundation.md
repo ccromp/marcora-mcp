@@ -27,6 +27,8 @@ When the user wants to change one of the four Brand Foundation elements:
 3. Write: `marcora:update_brand_foundation({ team_id, element: "<element>", content: "<new markdown>" })`. Always full-replace — no patch semantics.
 4. Hand the user the `link_url` from the response — it opens the Brand Foundation section in Marcora. Use it **exactly as returned**; never build a Brand Foundation URL yourself. There is no `/brand-foundation` route (a hand-built link 404s and bounces them to `/home`, losing the chat).
 
+**Pending curator approval.** If the result has `saved: false` and `status: "pending_curator_approval"`, the team limits reference library changes to curators and nothing was changed yet. Do not retry. Tell the user it is waiting for a curator; in this case `link_url` opens the waiting suggestion, not the Brand Foundation section.
+
 Per-element character limits: `company_overview` 10,000; `brand_voice`, `writing_style`, `writing_examples` 20,000 each. Overflow returns an input error naming the limit, and nothing is saved.
 
 ---
