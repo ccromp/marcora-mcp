@@ -441,7 +441,7 @@ Present each document's `link_url` character for character as returned, and call
 
 ### `list_call_instructions`
 
-Lists the user's standing call instructions: the saved guidance and word fixes Marcora applies to their calls, the same list they edit in Settings. Also returns the user's automatic call imports (`automatic_call_import_id`, `name`, `enabled`) so an instruction can be limited to one. Read-only.
+Lists the user's standing call instructions: the saved guidance and word fixes Marcora applies to their calls, the same list they edit in Settings. Also returns the user's automatic call imports (`automatic_call_import_id`, `name`, `enabled`) so an instruction can be limited to one. An archived automatic call import is not listed, nor are its instructions, and passing its id as `automatic_call_import_id` returns a not-found error. Read-only.
 
 **When to use it:** before adding a call instruction (to avoid a duplicate), when the user asks what they have told Marcora about their calls, or to find an `instruction_id` to change or remove. Instructions apply to calls processed from now on; calls already imported are not changed.
 
@@ -3400,7 +3400,7 @@ Read-only. Returns one workflow template by `workflow_id`: its name, description
 | `workflow._triggers` | array | Raw schedule/trigger configs |
 | `workflow.schedule` | object | Present only when the workflow has a schedule: `trigger_id`, `is_enabled` (`true` = On, `false` = Paused), `summary` (plain language: local time and timezone for v2, UTC for legacy v1), `schedule_config` |
 | `workflow.run_state` | string | One sentence stating what will and won't run, across both switches. Follow it when describing the workflow |
-| `workflow._latest_run` | object/null | Most recent run (carries its own `link_url`), or null if never run |
+| `workflow._latest_run` | object/null | Most recent run (carries its own `link_url`), or null if never run. For a call import the importer paused, `error_summary` holds the reason |
 | `workflow.link_url` | string (uri) | Direct URL to view the workflow in Marcora |
 
 **Example prompts:**
