@@ -3464,6 +3464,8 @@ Manually run a workflow now. Creates a run record and starts an automated agent 
 
 > **AI search visibility runs in the app:** `run_workflow` does not start an AI search visibility workflow (set up in the Marcora app from the `ai-search-visibility` template). It returns an error result (`isError: true`) with plain text saying to run it from its workflow page in Marcora, where the person sees the credit cost and presses Run, and containing that page's link (`https://app.marcora.ai/workflows/<id>`). There is no separate `link_url` field: share the link in the text as returned. Nothing runs and no credits are spent. The usual access checks come first, so a caller who cannot run the workflow gets the normal not-found or forbidden error, never the link.
 
+> **Call imports:** a `call-import` workflow (automatic call import) is set up only in the Marcora app, but an existing active one can be run here. `run_workflow` starts the importer now and returns a `running` run; read the outcome with `get_workflow_runs`.
+
 > **In-app confirmation guard:** When a template-backed workflow requires in-app review and quote acceptance before running, `run_workflow` returns a `409` conflict (`isError: true`) with a `link_url` (`https://app.marcora.ai/workflows/<id>`) directing the user to review and confirm in the Marcora app before running.
 
 **Parameters:**
@@ -3535,7 +3537,7 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). App-only templates (`icp-buyer-research`, `message-testing` when your team has it, and `ai-search-visibility`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
+Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). App-only templates (`icp-buyer-research`, `message-testing` when your team has it, `ai-search-visibility`, and `call-import`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
 
 **Parameters:**
 
@@ -3560,7 +3562,7 @@ Read-only. Lists published workflow templates eligible for external MCP setup (e
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only. Returns setup `fields` schema, channel options, the optional `schedule` field (no schedule unless the person asks for one), `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates (`icp-buyer-research`, `message-testing`, `ai-search-visibility`) return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
+Read-only. Returns setup `fields` schema, channel options, the optional `schedule` field (no schedule unless the person asks for one), `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates (`icp-buyer-research`, `message-testing`, `ai-search-visibility`, `call-import`) return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
 
 **Parameters:**
 
