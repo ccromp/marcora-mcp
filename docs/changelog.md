@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased (Automatic call import)
+## 2026-12-12 (Automatic call import)
+
+### Skill → v0.8.21 · plugin → v1.3.21
 
 ### Added
 
