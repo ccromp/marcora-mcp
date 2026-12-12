@@ -45,7 +45,7 @@ Google Meet imports use saved transcript Docs in Google Drive only (there is no 
 
 When the user states a lasting preference about how Marcora handles their calls — rather than a one-off request — manage their standing call instructions (the same list they edit in Settings):
 
-- **`list_call_instructions`** — List the user's saved call instructions (`scope: "all"` default, `"default"` for workspace-wide defaults, or `automatic_call_import_id` for one automatic call import) plus their `automatic_call_imports` (`{ automatic_call_import_id, name, enabled }`) and per-scope `limits`. Call it before adding one (to avoid duplicates) or to resolve an `instruction_id` to edit or remove.
+- **`list_call_instructions`** — List the user's saved call instructions (`scope: "all"` default, `"default"` for workspace-wide defaults, or `automatic_call_import_id` for one automatic call import) plus their `automatic_call_imports` (`{ automatic_call_import_id, name, enabled }`; an archived import is not listed, and passing its id is a not-found error) and per-scope `limits`. Call it before adding one (to avoid duplicates) or to resolve an `instruction_id` to edit or remove.
 - **`add_call_instruction`** — Save a standing rule of one of two kinds:
   - `kind: "guidance"` (`text`, max 300 chars): steers what Marcora suggests from calls (e.g. *"never suggest content plans about pricing sheets"*, *"only suggest case studies from calls"*, *"use our One-Pager blueprint for one-pagers"*).
   - `kind: "word_fix"` (`find` max 100 chars, `replace` max 200 chars; case-insensitive match): corrects a recurring transcription error (e.g. find `"Market Core"`, replace `"MarketCore"`).
