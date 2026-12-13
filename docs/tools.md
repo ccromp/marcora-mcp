@@ -3412,7 +3412,7 @@ Read-only. Returns one workflow template by `workflow_id`: its name, description
 
 ### `create_workflow`
 
-Create a new workflow template for the specified team (`team_id`). New workflows are saved **Turned off** by default (an allowed `status` of `active`, `inactive`, or `archived` passed by a caller is kept), and any schedule is saved **Paused** — set the workflow Active with `update_workflow` once the user asks for it. Check `list_workflows` with a `search` filter for duplicate names first.
+Create a new workflow template for the specified team (`team_id`). New workflows are saved **Turned off** by default (an allowed `status` of `active` or `inactive` passed by a caller is kept; `archived` is refused with an input error, because a workflow cannot be created archived: create it, then archive it with `update_workflow`), and any schedule is saved **Paused** — set the workflow Active with `update_workflow` once the user asks for it. Check `list_workflows` with a `search` filter for duplicate names first.
 
 > **Scheduling:** include `schedule_config` ONLY if the user explicitly wants the workflow scheduled. Otherwise omit it and the workflow runs on demand via `run_workflow`.
 

@@ -8,6 +8,11 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **Reference library curators:** when a team limits reference library changes to curators, a write by someone who is not a curator is not saved. `add_context`, `update_context` and `update_brand_foundation` return `{ saved: false, status: "pending_curator_approval", suggestion_id, link_url, message, suggestion }` (additive fields; tell the user it is waiting, do not retry; `only_me` or a project saves now), and `apply_finding_fix` lists the same shape per finding in a new `suggested[]` array (not in `applied[]` or `jobs[]`). `update_brand_foundation`'s pending `link_url` opens the suggestion. `create_context_collection`, `update_context_item_source`, `refresh_context_item_from_source`, `undo_finding_fix` and library-scoped fixes refuse a non-curator with `library_curator_only` naming up to five curators. Teams without the limit and curators are unchanged. Rescan your connector to pick up the new descriptions.
 
+### Changed
+
+- **`create_workflow` no longer accepts `status: "archived"`:** a workflow cannot be created archived, so the call now returns an input error and saves nothing. `active`, `inactive` (and the legacy `draft`) still work, and `update_workflow` still archives an existing workflow. This tightens a shipped tool's contract and edits its description, so reconnect or Rescan the connector after this release.
+- **`draft_lead_days` description corrected** on `create_playbook`, `create_playbook_from_plans` and `get_playbook`: it no longer says "0 when disabled or not yet customized". The field is omitted until a lead is set or auto-generate is enabled, defaults to 3 when auto-generate is newly enabled without one, and a legacy enabled schedule with no stored lead reads 0.
+
 ## 2026-12-12 (Automatic call import)
 
 ### Skill → v0.8.21 · plugin → v1.3.21
