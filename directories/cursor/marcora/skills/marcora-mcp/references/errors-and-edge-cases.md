@@ -53,13 +53,13 @@ When things go wrong, surface the raw error to the user — don't silently retry
 
 ---
 
-## E5 — Content `category_id` doesn't change generation behavior
+## E5 — Content `category_id` guides generation only when Marcora writes from `instructions`
 
-**Symptom.** User expects setting a category to affect output style. It doesn't.
+**Symptom.** User expects a category to shape output in every case, or expects none.
 
-**Cause.** `category_id` is purely organizational — helps the user find content later. Generation behavior is shaped by the blueprint (if any), `instructions`, context layers, and targeting dimensions.
+**Cause.** With `instructions` and no `blueprint_uuid`, the category also guides the writing. With `content` (you supply the text) the category is organizational only. With `blueprint_uuid` the blueprint's category is used.
 
-**What to do.** Don't promise category-driven generation differences. If the user wants category-style output, recommend a blueprint instead.
+**What to do.** Only promise category-driven writing when Marcora writes from `instructions` without a blueprint. For saved text or blueprint runs, treat the category as filing. If the user wants a repeatable style, recommend a blueprint.
 
 ---
 

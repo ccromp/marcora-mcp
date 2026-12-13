@@ -73,7 +73,7 @@ Outside a project, only layers 1, 2, and 4 apply.
 - **Content** — A document. The unit of output.
 - **Context item** — A reference document used to inform AI generation.
 - **Context Collection** — Optional folder for organizing context items.
-- **Content category** — Taxonomy slot (organizational only).
+- **Content category** — Taxonomy slot; with `instructions` and no blueprint the category also guides the writing.
 - **Project** — A workstream container.
 - **Project brief** — A Content item pinned as a project's strategic anchor.
 - **Reference Library** — The team-wide top-level set of context items.
