@@ -11,8 +11,8 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Changed
 
-- **`create_workflow` no longer accepts `status: "archived"`:** a workflow cannot be created archived, so the call now returns an input error and saves nothing. `active`, `inactive` (and the legacy `draft`) still work, and `update_workflow` still archives an existing workflow. This tightens a shipped tool's contract and edits its description, so reconnect or Rescan the connector after this release.
-- **`draft_lead_days` description corrected** on `create_playbook`, `create_playbook_from_plans` and `get_playbook`: it no longer says "0 when disabled or not yet customized". The field is always present: 0 until a lead is set (and on steps that are not content steps), defaults to 3 when auto-generate is newly enabled without one, and a legacy enabled schedule with no stored lead reads 0.
+- **`create_workflow` no longer accepts `status: "archived"`:** a workflow cannot be created archived, so the call now returns an input error and saves nothing. `active`, `inactive` (and the legacy `draft`) still work, and `update_workflow` still archives an existing workflow, so create it, then archive it with `update_workflow` (or in the app). This tightens a shipped tool's contract and edits its description, so reconnect or Rescan the connector after this release.
+- **`draft_lead_days` description corrected** on `create_playbook`, `create_playbook_from_plans`, `get_playbook` and `update_playbook`: they no longer say "0 when disabled or not yet customized" or "0 for existing schedules". The field is always present: 0 until a lead is set (and on steps that are not content steps), defaults to 3 when auto-generate is newly enabled without one, and a legacy enabled schedule with no stored lead reads 0.
 
 ## 2026-12-12 (Automatic call import)
 
