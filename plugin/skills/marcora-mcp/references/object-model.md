@@ -28,7 +28,7 @@ These are Marcora's core nouns. Internalize them before calling any tool.
 
 - **Targeting dimension** — A categorical attribute (Buying Stage, Persona, Industry, Product Line). Each has selectable **options** (e.g. Persona: VP Marketing, Director of Sales). Pass *option* IDs (not dimension IDs) as `dimension_option_ids` to shape generation for an audience.
 
-- **Content category** — A taxonomy slot for blueprints and content (GTM Strategy, Product Launch, Sales Enablement). Required when creating a blueprint, optional when creating content. Organizational only — doesn't change generation behavior.
+- **Content category** — A taxonomy slot for blueprints and content (GTM Strategy, Product Launch, Sales Enablement). Required when creating a blueprint, optional when creating content. When Marcora writes from `instructions` without a Blueprint, the category's system prompt introduction also guides the writing; with `content` it only files the document, and a Blueprint run uses the Blueprint's category.
 
 - **Workflow** — A reusable, multi-step process the user can run on demand or on a schedule. Owns the 6 workflow tools (`create_workflow`, `update_workflow`, `run_workflow`, `get_workflow`, `list_workflows`, `get_workflow_runs`). See `references/workflows.md` for the output-destination, scheduling, and dedup patterns.
 
