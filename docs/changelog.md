@@ -2,16 +2,6 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased (Writing naturally)
-
-### Added
-
-- **Writing guidelines:** `get_brand_foundation`, and `get_relevant_context` when it includes the Brand Foundation, return the team's writing-style default as a separate `writing_guidelines` field. The field is absent when the guidelines are turned off or not available to the team, and the four Brand Foundation elements are unchanged. `update_brand_foundation` can edit it (`element: "writing_guidelines"` with `content`) or take `guidelines_action` (`reset_to_default`, `turn_off`, `turn_on`); `content` is no longer listed as required, and calls for the four elements work as before. Rescan your connector to pick up the new schema.
-
-### Changed
-
-- **`create_content` `category_id`:** the description now says what the category does. When Marcora writes from `instructions` without a Blueprint, the category's system prompt introduction guides the writing.
-
 ## Unreleased (Reference library curators)
 
 ### Added
