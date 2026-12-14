@@ -4,7 +4,7 @@
 
 **Learn more:** [marcora.ai](https://marcora.ai) · **Docs:** [marcora.ai/docs/mcp-overview](https://marcora.ai/docs/mcp-overview)
 
-[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=marcora&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.marcora.ai%2F%22%7D)
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=marcora&config=%7B%22url%22%3A%22https%3A%2F%2Fmcp.marcora.ai%2F%22%7D) [![Marcora MCP connector](https://glama.ai/mcp/connectors/ai.marcora.mcp/marcora/badges/score.svg)](https://glama.ai/mcp/connectors/ai.marcora.mcp/marcora)
 
 ## About
 
