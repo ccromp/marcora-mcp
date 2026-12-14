@@ -36,11 +36,11 @@ Read this before creating a project, setting or editing a project brief, renamin
 
 **Output to user.** "Brief set: [project link]."
 
-**To edit the brief (not change which doc IS the brief):** use `update_content` on the brief's `content_id`. Discover it via `get_project(team_id, project_id).project_brief.content_id` (`project_brief` is `null` when the project has no brief) or, when the user just created the project, take it directly from the `create_project` response. **Read the current brief before you rewrite it** — `get_content(team_id, content_id)` for the full body — because `update_content` replaces the body in full.
+**To edit the brief (not change which doc IS the brief):** use `update_content` on the brief's `content_id`. Discover it via `list_projects(team_id, project_id).project_brief.content_id` (`project_brief` is `null` when the project has no brief) or, when the user just created the project, take it directly from the `create_project` response. **Read the current brief before you rewrite it** — `get_content(team_id, content_id)` for the full body — because `update_content` replaces the body in full.
 
 **Pitfalls — this is the founding misfire that motivated this skill:**
 - **Don't** fetch the content with `get_content` and re-create it via `create_content(team_id, project_id=...)` to "put it in the project." That creates a duplicate with a fresh UUID, orphaned from the original. Attachment is a relationship, not a copy. `update_project` handles it.
-- **Don't** call `get_project` first to check if the doc is in the project. `update_project` handles both states. (If the project *already has* a brief and the user is replacing it, it is worth reading the old one first — `get_project` then `get_content` — so nothing it settled is lost without the user knowing. That is a read for the user's benefit, not an attachment check.)
+- **Don't** call `list_projects` first to check if the doc is in the project. `update_project` handles both states. (If the project *already has* a brief and the user is replacing it, it is worth reading the old one first — `list_projects` then `get_content` — so nothing it settled is lost without the user knowing. That is a read for the user's benefit, not an attachment check.)
 - **Don't** use `add_context` to set a brief — `add_context` creates a *Context item*, which is a different object than a Content item used as a brief.
 
 ---
@@ -52,15 +52,15 @@ Read this before creating a project, setting or editing a project brief, renamin
 The brief is the project's authoritative statement of premise, scope and the structural decisions already taken. The project's other documents and context items may be older than it or contradict it — **the brief wins**. Work produced without reading it is likely to contradict decisions the user has already made.
 
 **Two tools hand you the brief — you only need it once per project per conversation:**
-> A project created by a playbook cycle that had a topic gets that topic as its brief (a "Project brief" document the cycle stays linked to), so editing the brief and changing the cycle's topic are the same edit. `get_project` lists such cycles in `runs` with `shares_project_brief: true`.
+> A project created by a playbook cycle that had a topic gets that topic as its brief (a "Project brief" document the cycle stays linked to), so editing the brief and changing the cycle's topic are the same edit. `list_projects` lists such cycles in `runs` with `shares_project_brief: true`.
 
-1. **`marcora:get_project(team_id, project_id)`** → a `project_brief` block (`null` when there is no brief). Its entry in `documents` is flagged `is_project_brief: true` and sorted first.
+1. **`marcora:list_projects(team_id, project_id)`** → a `project_brief` block (`null` when there is no brief). Its entry in `documents` is flagged `is_project_brief: true` and sorted first.
 2. **`marcora:get_relevant_context(team_id, prompt, project_id=…)`** → the same `project_brief` block, as the **first** key of the response, when the project has a brief. `include_project_brief` defaults to `true`.
 
 **Steps.**
 1. On your **first** touch of a project in the conversation, take the brief from whichever of the two calls you make first.
 2. Read `content_intro`. If `truncated` is `true`, it is only the opening excerpt — call `marcora:get_content(team_id, content_id)` for the full body **before** doing the work. (This is always a legitimate use of `get_content`.)
-3. On **every later** `get_relevant_context` call for the same project in the same conversation, pass `include_project_brief: false` — you already have it. If you got the brief from `get_project` first, the first `get_relevant_context` call for that project already counts as a later call. The same goes for a brief your environment has already put in your instructions for that project.
+3. On **every later** `get_relevant_context` call for the same project in the same conversation, pass `include_project_brief: false` — you already have it. If you got the brief from `list_projects` first, the first `get_relevant_context` call for that project already counts as a later call. The same goes for a brief your environment has already put in your instructions for that project.
 4. A **different** project is a fresh start: leave `include_project_brief` at its default for your first call on it.
 
 **When you don't need to read it yourself.** Handing off to `create_content` with `instructions` + `project_id` — Marcora layers the brief in internally (Layer 3 of the context model). Read it when *you* are the one reasoning about the project.
@@ -101,9 +101,9 @@ The brief is the project's authoritative statement of premise, scope and the str
 
 **Symptom.** You searched a project with `get_relevant_context(team_id, prompt, project_id=…)` and none of the chunks come from the project's brief.
 
-**Cause.** The brief is a Content document, not a context item, so relevancy search never indexes it. It reaches you as a separate `project_brief` block instead — on the first call for that project (`include_project_brief` defaults to `true`), or from `get_project`.
+**Cause.** The brief is a Content document, not a context item, so relevancy search never indexes it. It reaches you as a separate `project_brief` block instead — on the first call for that project (`include_project_brief` defaults to `true`), or from `list_projects`.
 
-**What to do.** Read the `project_brief` block (and `get_content` when `truncated` is `true`). If you passed `include_project_brief: false` and don't have the brief yet, call again without it, or call `get_project`.
+**What to do.** Read the `project_brief` block (and `get_content` when `truncated` is `true`). If you passed `include_project_brief: false` and don't have the brief yet, call again without it, or call `list_projects`.
 
 ---
 
@@ -115,10 +115,10 @@ When `update_project` sets a private Content item as a project's brief, Marcora 
 
 ## E8 — Project document `purpose` field
 
-`marcora:get_project` returns documents with a `purpose` field:
+`marcora:list_projects` returns documents with a `purpose` field:
 - `core_output` — the project's main work product
 - `supporting` — background material (the brief defaults to this)
 
 Most agents don't need to set or change `purpose` — it's surfaced for the UI. Treat it as informational. There's no MCP tool to change it.
 
-**Don't use `purpose` to find the brief.** The brief's entry carries `is_project_brief: true` and is sorted first in `documents`; `get_project` also returns it separately as the top-level `project_brief` block. Use those.
+**Don't use `purpose` to find the brief.** The brief's entry carries `is_project_brief: true` and is sorted first in `documents`; `list_projects` also returns it separately as the top-level `project_brief` block. Use those.

@@ -2,7 +2,7 @@
 
 The Marcora MCP Server exposes a set of tools that your AI assistant can call directly to interact with your workspace. Each tool maps to a specific action — from generating content to retrieving context — and can be invoked naturally through conversation.
 
-> **Per-call `team_id`:** every team-scoped tool requires an explicit positive integer **`team_id`** parameter (and team-scoped writes echo `team: { id, name }`). Call `get_current_user_info` (or read `initialize` server instructions) to list your teams; there is no global active-team switch. Tools outside a single team (`get_current_user_info`, `learn_marcora_tools`, `list_community_blueprints`, `get_community_blueprint_details`, `list_marcora_collections`, `add_marcora_collection`) do not take `team_id`.
+> **Per-call `team_id`:** every team-scoped tool requires an explicit positive integer **`team_id`** parameter (and team-scoped writes echo `team: { id, name }`). Call `get_current_user_info` (or read `initialize` server instructions) to list your teams; there is no global active-team switch. Tools outside a single team (`get_current_user_info`, `learn_marcora_tools`, `list_community_blueprints`, `list_marcora_collections`, `add_marcora_collection`) do not take `team_id`.
 
 The tools below are available to any connected AI assistant once the Marcora MCP Server is configured.
 
@@ -469,64 +469,39 @@ Lists the user's standing call instructions: the saved guidance and word fixes M
 
 ---
 
-### `add_call_instruction`
+### `save_call_instruction`
 
-Saves a standing instruction for how Marcora handles the user's calls, to the same visible list they edit in Settings. Two kinds:
+Adds a standing instruction for how Marcora handles the user's calls, or edits, enables or disables an existing one, to the same visible list they edit in Settings. With no `instruction_id` it adds; with `instruction_id` (from `list_call_instructions`) it edits that instruction and never creates one. Two kinds:
 - **`guidance`** (`text`, up to 300 chars): steers what Marcora suggests from calls, e.g. *"never suggest content plans about pricing sheets"*, *"only suggest case studies from calls"*, *"use our One-Pager blueprint for one-pagers"*.
 - **`word_fix`** (`find` up to 100 chars, `replace` up to 200 chars): a recurring transcription error to correct (case-insensitive matching), e.g. find `"Market Core"`, replace `"MarketCore"`.
 
-**When to use it:** when the user states a lasting preference about their calls, not for a one-off request. Instructions apply to calls processed from now on; calls already imported are not changed, so say so when the user expects past calls to change. Applies to all the user's calls by default; pass `automatic_call_import_id` (from `list_call_instructions`) to limit it to calls from one automatic call import. If unsure whether it already exists, call `list_call_instructions` first. Duplicates and per-scope limits are refused with a plain message: report it and, at the limit, offer to remove an old one. Tell the user exactly what was saved.
+**When to use it:** when the user states a lasting preference about their calls, not for a one-off request, or to correct, pause or resume one they already saved. Instructions apply to calls processed from now on; calls already imported are not changed, so say so when the user expects past calls to change. When adding, it applies to all the user's calls by default; pass `automatic_call_import_id` (from `list_call_instructions`) to limit it to calls from one automatic call import. If unsure whether it already exists, call `list_call_instructions` first. Duplicates and per-scope limits are refused with a plain message: report it and, at the limit, offer to remove an old one.
+
+**Editing:** pass `instruction_id` and only what changes: a `word_fix` can change `find` and `replace`; `guidance` can change `text`; `enabled` switches it off (`false`) or back on (`true`) without losing it. `kind` and `automatic_call_import_id` are add-only and cannot be sent with `instruction_id`; to move an instruction to a different automatic call import, remove it and add it again. Tell the user exactly what was saved or changed.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `kind` | string | Yes | `"word_fix"` (needs `find` and `replace`) or `"guidance"` (needs `text`) |
-| `text` | string | Conditional | `guidance` only: the instruction in one short sentence, in the user's words (max 300 chars) |
-| `find` | string | Conditional | `word_fix` only: the word or phrase as it is wrongly transcribed (max 100 chars; matching ignores case) |
-| `replace` | string | Conditional | `word_fix` only: the correct word or phrase (max 200 chars) |
-| `automatic_call_import_id` | string (uuid) | No | Limit to calls from this automatic call import (from `automatic_call_imports` in `list_call_instructions`). Omit for all the user's calls |
-| `enabled` | boolean | No | Default `true`. Pass `false` to save it switched off |
+| `instruction_id` | string (uuid) | No | Edit mode: the existing instruction's `instruction_id`, from `list_call_instructions`. Omit it to add a new instruction |
+| `kind` | string | Add only | `"word_fix"` (needs `find` and `replace`) or `"guidance"` (needs `text`). Required when `instruction_id` is omitted; not allowed with it |
+| `text` | string | Conditional | `guidance` only: the instruction in one short sentence, in the user's words when adding, or the new text when editing (max 300 chars) |
+| `find` | string | Conditional | `word_fix` only: the word or phrase as it is wrongly transcribed when adding (matching ignores case), or the new phrase to find when editing (max 100 chars) |
+| `replace` | string | Conditional | `word_fix` only: the correct word or phrase when adding, or the new replacement when editing (max 200 chars) |
+| `automatic_call_import_id` | string (uuid) | No | Add only: limit to calls from this automatic call import (from `automatic_call_imports` in `list_call_instructions`). Omit for all the user's calls |
+| `enabled` | boolean | No | When adding, default `true`; `false` saves it switched off. When editing, `false` switches it off but keeps it and `true` switches it back on |
 
 **Output:**
 
 | Field | Type | Description |
 |---|---|---|
-| `instruction` | object | The saved instruction (`instruction_id`, `kind`, `find`/`replace` or `text`, `scope`, `automatic_call_import_id`, `enabled`, `source`, `created_at`, `updated_at`) |
+| `instruction` | object | The saved or updated instruction (`instruction_id`, `kind`, `find`/`replace` or `text`, `scope`, `automatic_call_import_id`, `enabled`, `source`, `created_at`, `updated_at`) |
 | `note` | string | Reminder of when the change takes effect |
 
 **Example prompts:**
 - "Whenever a call transcript says 'Market Core', replace it with 'MarketCore'"
 - "From my calls, only suggest case studies and never suggest pricing sheets"
-
----
-
-### `update_call_instruction`
-
-Edits or switches on/off one of the user's standing call instructions. Pass only what changes: a `word_fix` can change `find` and `replace`; `guidance` can change `text`; `enabled` switches it off (`false`) or back on (`true`) without losing it. To make an instruction apply to a different automatic call import, remove it and add it again. Changes apply to calls processed from now on; calls already imported are not changed.
-
-**When to use it:** to correct the wording of a saved call instruction, change a word fix, or pause/resume an instruction without deleting it. Get `instruction_id` from `list_call_instructions`.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `instruction_id` | string (uuid) | Yes | The instruction's `instruction_id`, from `list_call_instructions` |
-| `text` | string | No | `guidance` only: the new instruction text (max 300 chars) |
-| `find` | string | No | `word_fix` only: the new word or phrase to find (max 100 chars) |
-| `replace` | string | No | `word_fix` only: the new replacement (max 200 chars) |
-| `enabled` | boolean | No | `false` switches it off but keeps it; `true` switches it back on |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `instruction` | object | The updated instruction (`instruction_id`, `kind`, `find`/`replace` or `text`, `scope`, `automatic_call_import_id`, `enabled`, `source`, `created_at`, `updated_at`) |
-| `note` | string | Reminder of when the change takes effect |
-
-**Example prompts:**
 - "Pause my call instruction about case studies without deleting it"
 - "Update that word fix so 'Marcora AI' replaces 'Marcora.ai'"
 
@@ -536,7 +511,7 @@ Edits or switches on/off one of the user's standing call instructions. Pass only
 
 Permanently removes one of the user's standing call instructions from their Settings list. Calls already processed keep what the instruction did; later calls no longer use it.
 
-**When to use it:** when the user asks to stop applying an instruction (*"stop doing that"*, *"forget that fix"*). To keep it but pause it, use `update_call_instruction` with `enabled: false` instead. Get `instruction_id` from `list_call_instructions` and confirm which one if the user's wording could match more than one.
+**When to use it:** when the user asks to stop applying an instruction (*"stop doing that"*, *"forget that fix"*). To keep it but pause it, use `save_call_instruction` with `instruction_id` and `enabled: false` instead. Get `instruction_id` from `list_call_instructions` and confirm which one if the user's wording could match more than one.
 
 **Parameters:**
 
@@ -676,7 +651,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `relevance_score` | number \| null | Present only when a `search` query is supplied and query embedding succeeds. Cosine similarity (`0`–`1`, higher = more similar) of the item's best-matching passage to the query; `null` when the item has no indexed passage yet |
 
 **Other ways to discover context-item IDs:**
-- `get_project({ team_id, project_id }).context_items` — items attached to a specific project
+- `list_projects({ team_id, project_id }).context_items` — items attached to a specific project
 - `get_relevant_context` — its `sources[]` array carries the `context_item_id` of each parent item for the matched chunks
 
 **Example prompts:**
@@ -690,7 +665,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 
 Opens a single context item by ID and returns its full markdown content and metadata. Use it when you already have an item's ID and need to read the whole item — `list_context_items` only returns `content_intro` (a short truncation), and `get_relevant_context` returns matched passages. It does not search; to find material relevant to a question, use `get_relevant_context`.
 
-The IDs you pass here can come from `list_context_items`, `get_project({ team_id, project_id }).context_items`, `list_context_collections`, or `get_relevant_context`. A context item is either in the Reference Library (`collection_ids: []`, `collection_id: null`) or in one or more collections (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both.
+The IDs you pass here can come from `list_context_items`, `list_projects({ team_id, project_id }).context_items`, `list_context_collections`, or `get_relevant_context`. A context item is either in the Reference Library (`collection_ids: []`, `collection_id: null`) or in one or more collections (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both.
 
 **Parameters:**
 
@@ -1056,9 +1031,9 @@ In default scope (when `only_these_collections` is omitted or `false`), any read
 
 > **Loaded up front in Claude Code.** `get_relevant_context` and `get_brand_foundation` are marked to load at the start of a session, so Claude Code doesn't defer them behind tool search.
 
-**Working inside a project? The first call returns its brief.** When you pass `project_id` and the project has a brief, the response carries a top-level `project_brief` block as its **first** key: the project's authoritative statement of premise, scope and the structural decisions already taken. It is the same block `get_project` returns. Read it before drafting, revising, assessing or critiquing anything in that project — the chunks in the same response may be older than the brief or contradict it, and the brief wins. When `truncated` is `true`, call `get_content` with its `content_id` for the full text. The brief is stored as a document, not as a context item, so relevancy search can never surface it; this block is the only way it reaches you from this tool.
+**Working inside a project? The first call returns its brief.** When you pass `project_id` and the project has a brief, the response carries a top-level `project_brief` block as its **first** key: the project's authoritative statement of premise, scope and the structural decisions already taken. It is the same block `list_projects` returns when you pass `project_id`. Read it before drafting, revising, assessing or critiquing anything in that project — the chunks in the same response may be older than the brief or contradict it, and the brief wins. When `truncated` is `true`, call `get_content` with its `content_id` for the full text. The brief is stored as a document, not as a context item, so relevancy search can never surface it; this block is the only way it reaches you from this tool.
 
-> **Tip — the brief on the first call only:** `include_project_brief` defaults to `true`, so just omit it on the **first** call for a project. On **later** calls for the same project in the same conversation, set it `false` so the brief isn't re-sent. If you already have the brief (you called `get_project` for that project, or your environment already gave it to you), treat the first call as done and pass `false`.
+> **Tip — the brief on the first call only:** `include_project_brief` defaults to `true`, so just omit it on the **first** call for a project. On **later** calls for the same project in the same conversation, set it `false` so the brief isn't re-sent. If you already have the brief (you read that project with `list_projects` and its `project_id`, or your environment already gave it to you), treat the first call as done and pass `false`.
 
 The response includes the team's Brand Foundation (company overview, brand voice, writing style, writing examples) by default; pass `include_brand_foundation: false` to leave it out. It is a one-stop fetch of everything you need to write on-brand yourself with your own model. Use this whenever **you** are composing content to save via the `content` parameter of `create_content` or `update_content` (those paths store text verbatim and consult no context). You **don't** need it when handing off to `create_content` with `instructions` — that path pulls Brand Foundation in automatically.
 
@@ -1091,7 +1066,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `context_rag_ids` | array (uuid) | All chunk IDs returned. Pass back in `context_rag_ids` to exclude from future searches (pagination) |
 | `brand_foundation` | object | Always present — see below. `elements` is `null` only when `include_brand_foundation: false` was passed |
 | `sources` | array | One entry per parent context item the returned chunks came from — see below |
-| `open_questions` | array | Present only when Context Intelligence has an open question on the context returned (and on Brand Foundation, when it is included), deduplicated by `finding_id`. Each: An open-question object: `finding_id` (uuid), `kind` (`question` or `queued_fix`), `summary`, `conflicts_with` (the other cited items: `{source: "context_item", context_item_id, name}` or `{source: "brand_foundation", core_context_item_id, name}`), `apply_after` (`queued_fix` only, ms epoch) and `link_url` (the Context Intelligence tab). Only findings whose every cited item you can read are shown. Tell the user the passages involved may conflict, and offer to resolve it with `get_ci_finding` then `answer_finding_question` (`question`) or `apply_finding_fix` / `update_ci_finding_status` (`queued_fix`); do not answer for them |
+| `open_questions` | array | Present only when Context Intelligence has an open question on the context returned (and on Brand Foundation, when it is included), deduplicated by `finding_id`. Each: An open-question object: `finding_id` (uuid), `kind` (`question` or `queued_fix`), `summary`, `conflicts_with` (the other cited items: `{source: "context_item", context_item_id, name}` or `{source: "brand_foundation", core_context_item_id, name}`), `apply_after` (`queued_fix` only, ms epoch) and `link_url` (the Context Intelligence tab). Only findings whose every cited item you can read are shown. Tell the user the passages involved may conflict, and offer to resolve it with `list_ci_findings` then `answer_finding_question` (`question`) or `apply_finding_fix` / `update_ci_finding_status` (`queued_fix`); do not answer for them |
 | `open_questions_instruction` | string | Present with `open_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 
 > The previous top-level `context_item_ids` field has been **removed** — each entry in `sources` carries its own `context_item_id`, and the union of every source's `context_rag_ids` equals the top-level `context_rag_ids`.
@@ -1108,7 +1083,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 > - Every passage starts with `<!-- source: company|third_party|unclassified -->` on the line right after its `<!-- ## BEGIN [...] -->` marker: `company` is your team's authoritative material (`company_authoritative`), `third_party` is external reference material (`reference_material`), another team's item (shared Marcora Collection), or a call / call-derived item, and `unclassified` is unclassified team material (never `third_party`). Treat `third_party` passages as claims about others or external material, never as your team's own facts or voice.
 > - Passages are grouped under headers: `--- From the "<name>" collection: <desc> ---` (team collection), `--- From the "<title>" Marcora Collection: <desc> ---` (Marcora Collection passages sit in their own blocks after the Reference Library, via `collection_ids` or discovery), `--- Calls ---`, and `--- Project Context ---`. When a collection has no description, `: <desc>` is dropped; when a collection isn't readable, the header falls back to `--- Collection Context ---`.
 
-**`project_brief` object** (same shape as `get_project`'s `project_brief`):
+**`project_brief` object** (same shape as the `project_brief` that `list_projects` returns with `project_id`):
 
 | Field | Type | Description |
 |---|---|---|
@@ -1179,11 +1154,16 @@ List Context Intelligence findings for your team — issues Marcora's automated 
 
 When `bucket` is omitted, `list_ci_findings` returns all non-draft findings across library and `content_grounding` scans (respecting `status`, `severity`, and `process_type` filters; undecided library rows stay hidden). Pass `bucket` (`questions`, `queued`, `applied`, or `cleared`) to filter library findings by lifecycle view (`content_grounding` rows are excluded when `bucket` is set). Findings are returned **newest-first** (or next-to-apply for `queued` and most-recently-applied for `applied`), withholding evidence details the caller cannot access.
 
+**Read one with `finding_id`:** fetch one finding in full detail, including `suggested_fix`, `decision`, `question`, `fix_ops`, `apply_after`, `applied_at`, `declined`, `can_undo`, `target`, and `link_url`. The list filters are ignored.
+
+Depending on its state, act with [`answer_finding_question`](#answer_finding_question) (open question), [`apply_finding_fix`](#apply_finding_fix) (queued auto-fix or grounding/legacy fix), [`undo_finding_fix`](#undo_finding_fix) (revert an applied fix when `can_undo` is true), or [`update_ci_finding_status`](#update_ci_finding_status) (mark status or decline/undecline).
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `finding_id` | string (uuid) | No | Optional. UUID of one finding (from this tool's list). Omit it to list findings; pass it to read that one finding in full (the list filters are then ignored) |
 | `bucket` | string | No | Filter library findings only (excludes `content_grounding`) by lifecycle bucket: `questions` (open questions needing `answer_finding_question`), `queued` (auto-fixes queued to apply, including declined), `applied` (fixes applied by Marcora in the last 14 days and not undone), or `cleared` (dismissed with a clear reason, or acknowledged). Omit to return all non-draft decided library and `content_grounding` findings across statuses |
 | `status` | string | No | Filter by status: `pending`, `acknowledged`, `dismissed`, `resolved`. Omit to include all non-draft statuses (or pass `bucket` for a library lifecycle view) |
 | `severity` | string | No | Filter by severity as recorded by the scan: `critical`, `warning`, or `info`. Omit for all |
@@ -1191,7 +1171,7 @@ When `bucket` is omitted, `list_ci_findings` returns all non-draft findings acro
 | `page` | integer | No | Page number (default 1) |
 | `per_page` | integer | No | Items per page (default 20, max 100) |
 
-**Output:**
+**Output (list):**
 
 | Field | Type | Description |
 |---|---|---|
@@ -1201,27 +1181,7 @@ When `bucket` is omitted, `list_ci_findings` returns all non-draft findings acro
 | `nextPage` | integer \| null | Next page number, or `null` |
 | `prevPage` | integer \| null | Previous page number, or `null` |
 
-**Example prompts:**
-- "What questions does Context Intelligence need me to answer?"
-- "Show me the queued auto-fixes in our reference library"
-- "What fixes did Marcora apply recently?"
-
----
-
-### `get_ci_finding`
-
-Fetch one Context Intelligence finding in full detail by its UUID (from `list_ci_findings`), including `suggested_fix`, `decision`, `question`, `fix_ops`, `apply_after`, `applied_at`, `declined`, `can_undo`, `target`, and `link_url`.
-
-Depending on its state, act with [`answer_finding_question`](#answer_finding_question) (open question), [`apply_finding_fix`](#apply_finding_fix) (queued auto-fix or grounding/legacy fix), [`undo_finding_fix`](#undo_finding_fix) (revert an applied fix when `can_undo` is true), or [`update_ci_finding_status`](#update_ci_finding_status) (mark status or decline/undecline).
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `finding_id` | string (uuid) | Yes | UUID of the finding (from `list_ci_findings`) |
-
-**Output:**
+**Output with `finding_id`:**
 
 | Field | Type | Description |
 |---|---|---|
@@ -1260,6 +1220,9 @@ Depending on its state, act with [`answer_finding_question`](#answer_finding_que
 - **Finding not found.** (404/400, tool error `isError: true`) — the UUID is unknown or belongs to another team.
 
 **Example prompts:**
+- "What questions does Context Intelligence need me to answer?"
+- "Show me the queued auto-fixes in our reference library"
+- "What fixes did Marcora apply recently?"
 - "Show me the full details of that finding"
 - "Can we undo that fix?"
 
@@ -1267,7 +1230,7 @@ Depending on its state, act with [`answer_finding_question`](#answer_finding_que
 
 ### `update_ci_finding_status`
 
-Update a Context Intelligence finding's status — **acknowledge**, **dismiss**, or mark **resolved** — or **decline** / **undecline** a queued library `auto_fix`. Use it after the user has reviewed a finding (via `list_ci_findings` / `get_ci_finding`) and told you their decision.
+Update a Context Intelligence finding's status — **acknowledge**, **dismiss**, or mark **resolved** — or **decline** / **undecline** a queued library `auto_fix`. Use it after the user has reviewed a finding (via `list_ci_findings`, with `finding_id` for one finding) and told you their decision.
 
 Status meanings:
 - `acknowledged` — seen, kept on the radar (shown in the `cleared` bucket with reason `acknowledged`).
@@ -1706,12 +1669,15 @@ Read-only: it reads no workspace data, changes nothing, and uses no credits.
 
 Get all blueprints in your team's library as a flat list. Each blueprint includes its content category and a web URL.
 
+**Read one with `blueprint_uuid`:** retrieve one blueprint's full details instead of the list: its content, AI-generated analysis, and metadata. Also use it to check whether an asynchronous `create_blueprint` or `finalize_blueprint_draft` call is still processing or failed (`status` / `error_message`).
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-**Output:** An object with a single `blueprints` key holding a flat array of blueprints. Each item:
+| `blueprint_uuid` | string (uuid) | No | Optional. UUID of one blueprint (from this tool's list, `create_blueprint` or `finalize_blueprint_draft`). Omit it to list every blueprint; pass it to read that one blueprint in full. The blueprint must belong to the team or have been created by you; private blueprints are readable only by their creator |
+**Output (list):** An object with a single `blueprints` key holding a flat array of blueprints. Each item:
 
 | Field | Type | Description |
 |---|---|---|
@@ -1725,25 +1691,7 @@ Get all blueprints in your team's library as a flat list. Each blueprint include
 | `category` | object | Content category — `{ id, name }`, matches `list_content_categories` |
 | `web_url` | string | Direct URL to view this blueprint in Marcora |
 
-**Example prompts:**
-- "Show me my blueprints"
-- "What templates do I have?"
-- "List all my content blueprints"
-
----
-
-### `get_blueprint`
-
-Retrieve the full details of a specific blueprint by its UUID, including content, AI-generated analysis, and metadata. Can also be used to check whether an asynchronous `create_blueprint` or `finalize_blueprint_draft` call is still processing or failed.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `blueprint_uuid` | string | Yes | UUID of the blueprint to retrieve |
-
-**Output:**
+**Output with `blueprint_uuid`:**
 
 | Field | Type | Description |
 |---|---|---|
@@ -1763,6 +1711,9 @@ Retrieve the full details of a specific blueprint by its UUID, including content
 | `error_message` | string | Present when `status` is `"failed"`; explains why blueprint processing failed |
 
 **Example prompts:**
+- "Show me my blueprints"
+- "What templates do I have?"
+- "List all my content blueprints"
 - "Show me the details of my blog post blueprint"
 - "What does the product launch blueprint look like?"
 
@@ -1772,7 +1723,7 @@ Retrieve the full details of a specific blueprint by its UUID, including content
 
 Create a reusable blueprint template for generating content at scale. Blueprints define the structure and AI instructions for a document type.
 
-**Asynchronous.** Returns immediately with `status: "processing"`, `generation_id`, `blueprint_uuid`, `name`, and `link_url` while AI analyzes and builds the blueprint in the background (typically 1–3 minutes). Poll `get_generation_status` with `generation_id` (or check `get_blueprint` with `blueprint_uuid`) until `status` is `"completed"` (or `"failed"`). Once completed, `get_generation_status`'s `content` object (`flow_type: "blueprint_item"`) and `get_blueprint` return the generated `summary`, `blueprint_dna`, `reference_content`, `input_instructions`, `source_content`, `category`, `team_visibility`, and `created_at`, and `blueprint_uuid` is ready to use with `create_content`.
+**Asynchronous.** Returns immediately with `status: "processing"`, `generation_id`, `blueprint_uuid`, `name`, and `link_url` while AI analyzes and builds the blueprint in the background (typically 1–3 minutes). Poll `get_generation_status` with `generation_id` (or read it with `list_blueprints` and `blueprint_uuid`) until `status` is `"completed"` (or `"failed"`). Once completed, `get_generation_status`'s `content` object (`flow_type: "blueprint_item"`) and `list_blueprints` return the generated `summary`, `blueprint_dna`, `reference_content`, `input_instructions`, `source_content`, `category`, `team_visibility`, and `created_at`, and `blueprint_uuid` is ready to use with `create_content`.
 
 **Parameters:**
 
@@ -1839,7 +1790,7 @@ Create an AI-assisted blueprint draft from a prompt. This creates a draft you ca
 
 Finalize (publish) a previously created blueprint draft into a full, usable blueprint. This is the final step in the draft workflow: `create_blueprint_draft` → review → `finalize_blueprint_draft`.
 
-**Asynchronous.** Returns immediately with `status: "processing"`, `generation_id`, `blueprint_uuid`, `name`, and `link_url` while AI analyzes and finalizes the blueprint in the background (typically 1–3 minutes). Poll `get_generation_status` with `generation_id` (or check `get_blueprint` with `blueprint_uuid`) until `status` is `"completed"` (or `"failed"`). Once completed, `get_generation_status`'s `content` object (`flow_type: "blueprint_item"`) and `get_blueprint` return the finalized `summary`, `blueprint_dna`, `reference_content`, `input_instructions`, `source_content`, `category`, `team_visibility`, and `created_at`, and `blueprint_uuid` is ready to use with `create_content`.
+**Asynchronous.** Returns immediately with `status: "processing"`, `generation_id`, `blueprint_uuid`, `name`, and `link_url` while AI analyzes and finalizes the blueprint in the background (typically 1–3 minutes). Poll `get_generation_status` with `generation_id` (or read it with `list_blueprints` and `blueprint_uuid`) until `status` is `"completed"` (or `"failed"`). Once completed, `get_generation_status`'s `content` object (`flow_type: "blueprint_item"`) and `list_blueprints` return the finalized `summary`, `blueprint_dna`, `reference_content`, `input_instructions`, `source_content`, `category`, `team_visibility`, and `created_at`, and `blueprint_uuid` is ready to use with `create_content`.
 
 **Parameters:**
 
@@ -1872,42 +1823,28 @@ Finalize (publish) a previously created blueprint draft into a full, usable blue
 
 Browse community blueprints available for import as a compact index: `id`, `slug`, `name`, `category`, and `is_featured` (featured first, then newest). Find a blueprint by its name or category here.
 
-Summary, contributor, input instructions, and the full content are not in this list — pass the returned `id` to `get_community_blueprint_details` first. Large catalogs come back in pages of up to 150 (max 300); when `next_offset` is not `null`, call again with `offset: next_offset`. Pass `category` to narrow the list.
+Summary, contributor, input instructions, and the full content are not in this list — pass the returned `id` as `blueprint_exchange_id` to this tool to read one in full. Large catalogs come back in pages of up to 150 (max 300); when `next_offset` is not `null`, call again with `offset: next_offset`. Pass `category` to narrow the list.
+
+**Read one with `blueprint_exchange_id`:** get the full details of one community blueprint, including its complete example content, style guide (`content_description`), input instructions, summary and contributor information. Pass the `id` from the list, never the `slug`; `category`, `limit` and `offset` are then ignored.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
+| `blueprint_exchange_id` | string (uuid) | No | Optional. The `id` of a community blueprint from this tool's list (never the `slug`; a slug returns a readable `isError: true` error). Omit it to browse the index; pass it to read that one entry in full (`category`, `limit` and `offset` are then ignored). Entries retired from the library return a not-found error |
 | `category` | string | No | Category name filter (contains, any case) |
 | `limit` | integer | No | Page size (default `150`, min `1`, max `300`) |
 | `offset` | integer | No | Entries to skip; pass `next_offset` from the previous page (min `0`) |
 
-**Output:**
+**Output (list):**
 
 | Field | Type | Description |
 |---|---|---|
-| `community_blueprints` | array | Page of community blueprints. Each item carries `id` (uuid — pass to `get_community_blueprint_details` or `import_community_blueprint`), `slug`, `name`, `category`, and `is_featured` |
+| `community_blueprints` | array | Page of community blueprints. Each item carries `id` (uuid — pass to `list_community_blueprints` or `import_community_blueprint`), `slug`, `name`, `category`, and `is_featured` |
 | `total` | integer | Number of blueprints matching the request across all pages |
 | `next_offset` | integer \| null | Offset to pass for the next page, or `null` when this page is the last |
 
-**Example prompts:**
-- "Show me community blueprints"
-- "What case study templates has the community shared?"
-- "Browse blueprints from other users"
-
----
-
-### `get_community_blueprint_details`
-
-Get the full details for a specific community blueprint, including complete content, style guide, and contributor information.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `blueprint_exchange_id` | string (uuid) | Yes | The UUID from the `id` field of a `list_community_blueprints` result. The `slug` returned alongside it will not resolve (passing a slug returns a readable `isError: true` error telling you to pass `id`). Pass the same value to `import_community_blueprint` |
-
-**Output:**
+**Output with `blueprint_exchange_id`:**
 
 | Field | Type | Description |
 |---|---|---|
@@ -1926,6 +1863,9 @@ Get the full details for a specific community blueprint, including complete cont
 | `visibility` | string | Visibility setting |
 
 **Example prompts:**
+- "Show me community blueprints"
+- "What case study templates has the community shared?"
+- "Browse blueprints from other users"
 - "Show me the details of that case study blueprint"
 - "What does the community blog post template look like?"
 
@@ -1940,7 +1880,7 @@ Import a blueprint from the Marcora community exchange into your team's library.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `blueprint_exchange_id` | string (uuid) | Yes | UUID of the community blueprint to import: the `id` field of a `list_community_blueprints` item (the same value `get_community_blueprint_details` takes). Not the `slug` (passing a slug returns a readable `isError: true` error telling you to pass `id`) |
+| `blueprint_exchange_id` | string (uuid) | Yes | UUID of the community blueprint to import: the `id` field of a `list_community_blueprints` item (the same value `list_community_blueprints` takes as `blueprint_exchange_id`). Not the `slug` (passing a slug returns a readable `isError: true` error telling you to pass `id`) |
 
 **Output:**
 
@@ -2081,7 +2021,7 @@ The response always includes `status`, `generation_id`, and `flow_type` (plus `e
 | `generation_mode` | string | `quick` or `multi_model`. Omitted when not recorded |
 | `plan_uuid` | string (uuid) | Present on `document_update` flows: UUID of the plan being updated |
 | `target_content_id` | string (uuid) \| null | Present on `document_update` flows: UUID of the target document |
-| `update` | object \| null | Present on `document_update` flows once completed: document update proposal detail (`null` while running; review or approve with `get_document_update` / `approve_document_update`, or discard with `discard_document_update`) |
+| `update` | object \| null | Present on `document_update` flows once completed: document update proposal detail (`null` while running; review or approve with `list_document_updates` and `resolve_document_update`, or discard with `resolve_document_update`) |
 | `content` | object \| null | `null` until the run completes (stays `null` for `document_update` flows). Shape depends on `flow_type` (below) |
 | `open_context_questions` | array | Present only on a completed `blueprint` or `document` flow when Context Intelligence has an open question on the context the document drew on. Computed on each read, so a question resolved later drops out. Shaped like `open_questions` on `get_relevant_context` |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
@@ -2160,7 +2100,7 @@ Lists the team's content that the current user can see, as a single unified arra
 
 Retrieves the full markdown body of a specific document by its `content_id` (UUID).
 
-**Always warranted: reading a project's brief.** When `get_project` or `get_relevant_context` returns a `project_brief` block with `truncated: true`, call `get_content` with that block's `content_id` before drafting, revising, assessing or critiquing anything in that project. The brief states the project's premise and the structural decisions already taken, and work produced without it is likely to contradict them.
+**Always warranted: reading a project's brief.** When `list_projects` (with `project_id`) or `get_relevant_context` returns a `project_brief` block with `truncated: true`, call `get_content` with that block's `content_id` before drafting, revising, assessing or critiquing anything in that project. The brief states the project's premise and the structural decisions already taken, and work produced without it is likely to contradict them.
 
 **Otherwise, use it only when you need to read the body to answer a question about it** — for example "summarize what my latest case study says about pricing" or "does this messaging doc mention HIPAA?". The user can already open the document in Marcora from its link, so don't call this after `create_content` (or after `get_generation_status` returns `completed`) just to show them what was generated.
 
@@ -2173,7 +2113,7 @@ Retrieves the full markdown body of a specific document by its `content_id` (UUI
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `content_id` | string | Yes | The UUID of the content to retrieve (from `list_content`, a `documents` entry or the `project_brief` block of `get_project`, or `get_generation_status`) |
+| `content_id` | string | Yes | The UUID of the content to retrieve (from `list_content`, a `documents` entry or the `project_brief` block of `list_projects`, or `get_generation_status`) |
 
 **Output:**
 
@@ -2223,7 +2163,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `content_id` | string (uuid) | Yes | UUID of the content to update. From `list_content`, `get_content`, `get_generation_status`, or `get_project` |
+| `content_id` | string (uuid) | Yes | UUID of the content to update. From `list_content`, `get_content`, `get_generation_status`, or `list_projects` |
 | `content` | string | No | New full markdown body. Omit to leave body unchanged |
 | `name_override` | string | No | Custom document name. Setting this locks the name (won't auto-resync from content header on future edits) |
 | `stage` | string | No | `in_progress` or `ready` |
@@ -2361,7 +2301,7 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `content_id` | string (uuid) | Yes | The content document to act on (from `list_content`, `get_content`, or `get_project`) |
+| `content_id` | string (uuid) | Yes | The content document to act on (from `list_content`, `get_content`, or `list_projects`) |
 | `prompt` | string | Yes | The request, in natural language |
 | `selected_text` | string | No | Text the user has highlighted in the document, to focus the request on |
 | `thinking_mode` | boolean | No | Enable extended reasoning for harder requests |
@@ -2492,33 +2432,7 @@ Export a markdown document as a downloadable Word (.docx) file. Returns a downlo
 
 Returns all projects visible to the current user. Projects organize content into workstreams.
 
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-**Output:** An object with a single `projects` key holding an array of projects. Each item:
-
-| Field | Type | Description |
-|---|---|---|
-| `id` | string (uuid) | Project ID. Pass to `get_project` or use when creating content |
-| `name` | string | Project name |
-| `link_url` | string (uri) | Direct URL to view this project in the Marcora app |
-| `visibility` | string | Visibility setting (e.g. team, private) |
-| `status` | string | Project status (e.g. active, archived) |
-| `content_count` | integer | Number of content items in this project |
-| `created_by` | string | Name of the project creator |
-| `member_count` | integer | Number of project members |
-
-**Example prompts:**
-- "Show me my projects"
-- "What projects do I have?"
-
----
-
-### `get_project`
-
-Returns details for a specific project: its members, documents, context items, and — when one is set — the project's **brief**.
+**Read one with `project_id`:** returns details for that project instead of the list: its members, documents, context items, `runs` and, when one is set, the project's **brief**.
 
 **Read the brief before doing substantive work in the project.** The `project_brief` block is the project's authoritative statement of premise, scope and the structural decisions already taken. Its `content_intro` is the full body when the brief is short, otherwise the opening excerpt with `truncated: true` — call `get_content` with its `content_id` for the full text. The other documents and context items in the project may be older than the brief, or contradict it; the brief wins. The matching entry in `documents` is flagged `is_project_brief: true` and sorted first.
 
@@ -2531,9 +2445,21 @@ Returns details for a specific project: its members, documents, context items, a
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `project_id` | string | Yes | Project UUID from `list_projects` |
+| `project_id` | string (uuid) | No | Optional. The project's UUID, from the `id` field of this tool's list or the `project_id` of `create_project`. Omit it to list projects; pass it to read that one project in full. A numeric id or a project name will not resolve. You must be a member of the project's team, and of the project itself if it is private |
+**Output (list):** An object with a single `projects` key holding an array of projects. Each item:
 
-**Output:**
+| Field | Type | Description |
+|---|---|---|
+| `id` | string (uuid) | Project ID. Pass to `list_projects` (as `project_id`) or use when creating content |
+| `name` | string | Project name |
+| `link_url` | string (uri) | Direct URL to view this project in the Marcora app |
+| `visibility` | string | Visibility setting (e.g. team, private) |
+| `status` | string | Project status (e.g. active, archived) |
+| `content_count` | integer | Number of content items in this project |
+| `created_by` | string | Name of the project creator |
+| `member_count` | integer | Number of project members |
+
+**Output with `project_id`:**
 
 | Field | Type | Description |
 |---|---|---|
@@ -2559,6 +2485,8 @@ Returns details for a specific project: its members, documents, context items, a
 | `read_first` | string | An instruction to read the brief before working in the project, naming the `content_id` to fetch |
 
 **Example prompts:**
+- "Show me my projects"
+- "What projects do I have?"
 - "Show me the details of my product launch project"
 - "What documents are in this project?"
 - "What's the premise of the Acme project? Read its brief before we start"
@@ -2600,14 +2528,14 @@ Create a new project for organizing content and context into a workstream. Optio
 
 Update mutable fields on an existing project (name, visibility, status, project brief). Uses PATCH semantics — only fields you pass are changed; omit a field to leave it unchanged.
 
-**To read the existing brief instead of replacing it, don't come here.** `get_project` returns the brief as a `project_brief` block with an excerpt, and `get_content` with that block's `content_id` returns the full body. Read it before you change it: the brief is the project's authoritative statement of premise and structural decisions, and replacing it blind discards them.
+**To read the existing brief instead of replacing it, don't come here.** `list_projects` with `project_id` returns the brief as a `project_brief` block with an excerpt, and `get_content` with that block's `content_id` returns the full body. Read it before you change it: the brief is the project's authoritative statement of premise and structural decisions, and replacing it blind discards them.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `project_id` | string (uuid) | Yes | UUID of the project to update. Get from `list_projects` or `get_project`. |
+| `project_id` | string (uuid) | Yes | UUID of the project to update. Get from `list_projects`. |
 | `name` | string | No | New project name. Must be non-empty when provided. |
 | `visibility` | string | No | New visibility setting. `team` makes it visible to all team members; `private` restricts to the creator and explicit project members. |
 | `status` | string | No | New project status. `active` for ongoing work; `archived` to hide from the active list while preserving content. Setting to `active` requires available active-project usage. |
@@ -2838,7 +2766,7 @@ Partial update of a plan: mutable fields and stage transitions. All fields are o
 
 Produce (generate) the actual content a plan describes — or draft/redraft a document update proposal when `step.document_update.mode === "update"` — the MCP equivalent of the **Generate** button on the plans board. Requires an **Admin** or **Creator** role (Collaborators are refused with `"Only Admins and Creators can create documents."`). The plan must be in the `Accepted` stage (transition a `Suggested` plan first with `update_plan` `target_stage: "Accepted"`). Consumes team Studio Credits (charged at completion at the model's cost; typically Quick 1–2, Multi-model 6–7; starting needs 1 for Quick, 5 for Multi-model, otherwise `insufficient_credits` 402 and nothing is generated) and takes 1–5 minutes; confirm with the user before producing a plan they didn't explicitly ask to produce. The plan's `prompt`, targeting dimensions, context collections, and project association are used as generation inputs — set them via `update_plan` before producing.
 
-**Both paths are asynchronous** — the call returns immediately with a `generation_id`; poll `get_generation_status`. For new-document plans, completion links the produced content and moves the plan to `In_Process` (then `Complete` once its document is Ready). For update-mode plans (`flow_type: "document_update"`), completion surfaces `update` (review/approve with `get_document_update` / `approve_document_update`, unless `review_mode: "direct"`).
+**Both paths are asynchronous** — the call returns immediately with a `generation_id`; poll `get_generation_status`. For new-document plans, completion links the produced content and moves the plan to `In_Process` (then `Complete` once its document is Ready). For update-mode plans (`flow_type: "document_update"`), completion surfaces `update` (review/approve with `list_document_updates` and `resolve_document_update`, unless `review_mode: "direct"`).
 
 **Parameters:**
 
@@ -2851,7 +2779,7 @@ Produce (generate) the actual content a plan describes — or draft/redraft a do
 | `use_extended_thinking` | boolean | No | Quick only: whether the model reasons at length before writing. Default `true`; slower and costlier. Ignored with `multi_model` |
 | `redraft` | boolean | No | Update-mode plans only: `true` supersedes an open `pending`, `conflict`, or `no_changes` proposal and drafts a fresh update |
 | `instructions` | string/null | No | Update-mode plans only: optional one-off steering instructions for this draft only (max 25,000 chars; does not overwrite saved step instructions) |
-| `confirm_private_sources` | string/null | No | Optional one-time disclosure token authorizing private (`only_me`) sources on `review_mode: "direct"` update plans upfront. If omitted on an unconfirmed direct update draft, `produce_plan` falls back to a pending approval proposal (`error_code: "private_source_disclosure_required"`), and the 409 private-source challenge happens on `approve_document_update` |
+| `confirm_private_sources` | string/null | No | Optional one-time disclosure token authorizing private (`only_me`) sources on `review_mode: "direct"` update plans upfront. If omitted on an unconfirmed direct update draft, `produce_plan` falls back to a pending approval proposal (`error_code: "private_source_disclosure_required"`), and the 409 private-source challenge happens on `resolve_document_update` |
 
 **Output:**
 
@@ -2906,13 +2834,16 @@ Fetch one content playbook by id, including its full ordered list of items.
 
 ### `create_playbook`
 
-Create a reusable content playbook — an ordered template of content-plan items ("save a repeatable content sequence"). Provide a name and, optionally, the ordered items; each item becomes one content plan when the playbook is instantiated. To build a playbook from plans you already ran, use `create_playbook_from_plans` instead.
+Create a reusable content playbook — an ordered template of content-plan items ("save a repeatable content sequence"). Provide a name and, optionally, the ordered items; each item becomes one content plan when the playbook is instantiated.
+
+**From plans you already ran:** pass `plan_ids` (the plan UUIDs, in order) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their title, description, prompt, blueprint, category, and content-step targeting/context defaults are copied into ordered playbook items, and `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `plan_ids` | uuid[] | No | Existing plan UUIDs to capture as ordered template items. Use this or `items`, never both; `name` is then optional |
 | `name` | string | Yes | Playbook name |
 | `description` | string | No | Free-text description |
 | `visibility` | string | No | `team` (default) or `private` |
@@ -2930,27 +2861,6 @@ Create a reusable content playbook — an ordered template of content-plan items
 **Example prompts:**
 - "Make me a launch-week playbook"
 - "Save this sequence as a template"
-
----
-
-### `create_playbook_from_plans`
-
-Create a playbook by capturing existing content plans as reusable template items ("save what worked as a template"). Pass the plan UUIDs; their title, description, prompt, blueprint, category, and content-step targeting/context defaults are copied into ordered playbook items.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `plan_ids` | uuid[] | Yes | Plan UUIDs to capture as ordered template items |
-| `name` | string | No | Playbook name (derived if omitted) |
-| `description` | string | No | Free-text description |
-| `visibility` | string | No | `team` (default) or `private` |
-| `include_workflow_steps` | boolean | No | Default `false`: `kind: "workflow"` steps are left out of the returned `items` (plans that were workflow steps are still captured) and `builds_on` positions are remapped to the visible items, so older clients keep working. `true` returns them with their `workflow` config. |
-
-**Output:** the created playbook object (same shape as `get_playbook`, including `anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`, ordered `items` with step fields, and a `link_url` that opens the new playbook in the Marcora web app — share it with the user).
-
-**Example prompts:**
 - "Turn these plans into a playbook"
 - "Save this campaign as a template"
 
@@ -3292,7 +3202,7 @@ Replace the workflow and input mappings on an open playbook workflow step (`plan
 
 ### `update_playbook_cycle`
 
-Rename a cycle, change its topic or launch day and/or hand it to a new owner. Pass only what changes: `anchor_date` (`YYYY-MM-DD`; `null` clears) changes the launch day, and only the cycle owner, its creator or a team admin may change it. With `move_steps: true`, every step that is not Complete or Dismissed moves its due and goes-out dates by the same number of days (teammates' private steps included; step text is not rewritten); nothing moves when there was no previous launch day or when clearing it. Ask the user whether to move the steps first. `name` replaces the cycle name (it cannot be blank); `topic` replaces the topic (up to 4,000 characters; `null` or blank clears it); `owner_user_id` hands the cycle to another team member (valid on its own). Only the cycle owner, its creator or a team admin may change the owner, and the new owner must be an active Admin, Editor or Creator. The owner change is checked first, so a refused handover leaves the name and topic unchanged. While the cycle is linked to its project's brief, `topic` reads and rewrites that brief document (you need edit rights on it): read the brief first with `get_project` or `get_content`. The 4,000-character limit applies to this input; for a longer brief, edit the document with `update_content`. Clearing the topic empties the brief. If the brief has formatting a plain-text save would lose, or it is open in a document editor, the call fails with 409 `project_brief_editor_required`: edit the brief document with `get_content` / `update_content` instead. Changing or removing the project's brief, moving or deleting it, or deleting the project ends the link permanently; the cycle then keeps its own copy of the topic. Reading `topic` returns the brief's plain text, or null if you cannot read the brief. The owner's open unstarted steps move with the cycle. The topic is folded into the prompt of content steps generated afterwards, so steps already generated are not changed by it.
+Rename a cycle, change its topic or launch day and/or hand it to a new owner. Pass only what changes: `anchor_date` (`YYYY-MM-DD`; `null` clears) changes the launch day, and only the cycle owner, its creator or a team admin may change it. With `move_steps: true`, every step that is not Complete or Dismissed moves its due and goes-out dates by the same number of days (teammates' private steps included; step text is not rewritten); nothing moves when there was no previous launch day or when clearing it. Ask the user whether to move the steps first. `name` replaces the cycle name (it cannot be blank); `topic` replaces the topic (up to 4,000 characters; `null` or blank clears it); `owner_user_id` hands the cycle to another team member (valid on its own). Only the cycle owner, its creator or a team admin may change the owner, and the new owner must be an active Admin, Editor or Creator. The owner change is checked first, so a refused handover leaves the name and topic unchanged. While the cycle is linked to its project's brief, `topic` reads and rewrites that brief document (you need edit rights on it): read the brief first with `list_projects` or `get_content`. The 4,000-character limit applies to this input; for a longer brief, edit the document with `update_content`. Clearing the topic empties the brief. If the brief has formatting a plain-text save would lose, or it is open in a document editor, the call fails with 409 `project_brief_editor_required`: edit the brief document with `get_content` / `update_content` instead. Changing or removing the project's brief, moving or deleting it, or deleting the project ends the link permanently; the cycle then keeps its own copy of the topic. Reading `topic` returns the brief's plain text, or null if you cannot read the brief. The owner's open unstarted steps move with the cycle. The topic is folded into the prompt of content steps generated afterwards, so steps already generated are not changed by it.
 
 Targeting dimensions and context collections belong on individual content steps via `update_plan` and are **refused** here. To change a step's title, prompt, due date, targeting, assignee, or to dismiss it, use `update_plan` with the step's `plan_uuid` (from `get_playbook_cycle`); to complete or reopen it, `update_playbook_step_status`.
 
@@ -3315,7 +3225,7 @@ Targeting dimensions and context collections belong on individual content steps 
 
 ### `generate_cycle_content`
 
-Start "Generate all" on a cycle: generate the document for every step that has none yet, in step order, on the server (it keeps going after the call returns). Requires an **Admin** or **Creator** role. Each step is generated with the cycle's topic and the steps it builds on. Generates open `content` steps assigned to or created by the caller (including steps you created that are assigned to a teammate); checklist and action steps, dismissed steps, already-generated steps, and teammates' private or unowned steps are skipped with a reason. When an update-mode step produces a proposal awaiting review (`review_mode: "approval"`), the piece finishes at `status: "skipped"` with `reason: "needs_review"` rather than blocking later steps — inspect and apply it with `list_document_updates` / `get_document_update` / `approve_document_update`. **Uses the team's Studio Credits, one generation per step**; if credits run out the batch stops cleanly and the remaining steps are reported as `not_started`. Only one batch runs per cycle at a time: calling again while one runs returns `started: false` with the running batch. Not idempotent. For a single step use `produce_plan`.
+Start "Generate all" on a cycle: generate the document for every step that has none yet, in step order, on the server (it keeps going after the call returns). Requires an **Admin** or **Creator** role. Each step is generated with the cycle's topic and the steps it builds on. Generates open `content` steps assigned to or created by the caller (including steps you created that are assigned to a teammate); checklist and action steps, dismissed steps, already-generated steps, and teammates' private or unowned steps are skipped with a reason. When an update-mode step produces a proposal awaiting review (`review_mode: "approval"`), the piece finishes at `status: "skipped"` with `reason: "needs_review"` rather than blocking later steps — inspect and apply it with `list_document_updates` and `resolve_document_update`. **Uses the team's Studio Credits, one generation per step**; if credits run out the batch stops cleanly and the remaining steps are reported as `not_started`. Only one batch runs per cycle at a time: calling again while one runs returns `started: false` with the running batch. Not idempotent. For a single step use `produce_plan`.
 
 **Parameters:**
 
@@ -3351,18 +3261,21 @@ Read the latest "Generate all" batch of a cycle: overall status (`running`, `com
 
 Review, approve (with optional inline edits on plan updates), or discard proposed updates to existing documents across content plans, playbook steps, and workflows.
 
-> **Interactive approvals only:** `approve_document_update` and `discard_document_update` require an interactive caller and are refused in background workflow runs and playbook action runs.
+> **Interactive approvals only:** `resolve_document_update` requires an interactive caller and are refused in background workflow runs and playbook action runs.
 > **ChatGPT client scope:** In ChatGPT, workflow filtering and workflow-sourced document updates are hidden — `list_document_updates` lists plan/playbook updates only (`source_kind: "all" | "plan"`, no `workflow_id` filter) and direct `workflow_id` / workflow `update_id` calls are refused.
 
 ### `list_document_updates`
 
 Lists pending or historical document update proposals (across content plans, playbook steps, and workflows), newest first (defaults to `state: "pending"`). Read-only.
 
+**Read one with `update_id`:** reads one document update proposal (content plan, playbook step, or workflow) whatever its state, so a rejected or applied one is still readable. Unreadable targets return 404. It adds the current and proposed text, `diff` and `evidence`.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `update_id` | string (uuid) | No | Optional. Document update proposal UUID, from this tool's list or `get_generation_status`. Omit it to list proposals; pass it to read that one proposal in full, in any state (the list filters are then ignored) |
 | `source_kind` | string | No | Source filter: `all` (default), `plan`, or `workflow` (`all` and `plan` only in ChatGPT) |
 | `plan_uuid` | string (uuid) | No | Optional content plan or playbook step UUID to scope results to |
 | `workflow_id` | string (uuid) | No | Optional workflow UUID to scope results to (not available in ChatGPT) |
@@ -3370,73 +3283,45 @@ Lists pending or historical document update proposals (across content plans, pla
 | `cursor` | string | No | Opaque `next_cursor` from the previous page when more updates remain |
 | `limit` | integer | No | Maximum updates per page (1 to 50, default 20) |
 
-**Output:** `items` (each: `update_id`, `source_kind`, `plan_uuid`, `step_title`, `run_id`, `run_name`, `kind`, `mode`, `state`, `summary`, `base_hash`, `target_content_id`, `target_title`, `target_link_url`, `applied_content_id`, `applied_link_url`, `stale`, `sibling_pending_count`, `created_at`, `decision_at`, `error_code`, `can_approve`) and `next_cursor`. Present `target_link_url` / `applied_link_url` as returned.
+**Output (list):** `items` (each: `update_id`, `source_kind`, `plan_uuid`, `step_title`, `run_id`, `run_name`, `kind`, `mode`, `state`, `summary`, `base_hash`, `target_content_id`, `target_title`, `target_link_url`, `applied_content_id`, `applied_link_url`, `stale`, `sibling_pending_count`, `created_at`, `decision_at`, `error_code`, `can_approve`) and `next_cursor`. Present `target_link_url` / `applied_link_url` as returned.
 - Workflow updates also include `workflow_id`, `workflow_name`, `item_key`, `item_name`, `document_key`, and `root_run_id`.
 - When the list is scoped by `workflow_id`, workflow updates with typed findings also include `counts` per source type.
 
-**Example prompts:** "What document updates are waiting for review?" · "List pending updates for this playbook step"
-
----
-
-### `get_document_update`
-
-Reads one document update proposal (content plan, playbook step, or workflow) by `update_id` (from `list_document_updates` or `get_generation_status`). Read-only. Unreadable targets return 404.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `update_id` | string (uuid) | Yes | Document update proposal UUID from `list_document_updates` or `get_generation_status` |
-
-**Output:** `update_id`, `source_kind`, `plan_uuid`, `step_title`, `run_id`, `run_name`, `kind`, `mode`, `state`, `summary`, `base_hash`, `current_hash`, `target_content_id`, `target_title`, `target_link_url`, `applied_content_id`, `applied_link_url`, `stale`, `stale_edited_at`, `stale_edited_by_name`, `sibling_pending_count`, `created_at`, `decision_at`, `decision_user_id`, `decision_user_name`, `error_code`, `can_approve`, `proposed_body`, `current_body`, `diff`, `evidence`.
+**Output with `update_id`:** `update_id`, `source_kind`, `plan_uuid`, `step_title`, `run_id`, `run_name`, `kind`, `mode`, `state`, `summary`, `base_hash`, `current_hash`, `target_content_id`, `target_title`, `target_link_url`, `applied_content_id`, `applied_link_url`, `stale`, `stale_edited_at`, `stale_edited_by_name`, `sibling_pending_count`, `created_at`, `decision_at`, `decision_user_id`, `decision_user_name`, `error_code`, `can_approve`, `proposed_body`, `current_body`, `diff`, `evidence`.
 - Workflow updates also include `workflow_id`, `item_key`, `item_name`, `document_key`, `root_run_id`, and `base_body`.
 - A workflow update's `evidence` may include `findings` and `counts`. Each finding cites `sources` of type `page`, `call`, `chat`, `news`, `video` (with `transcript` and `at_ms` when captions were read), `linkedin_post`, `ad`, `job`, `reddit` or `note`. Not shown in ChatGPT.
 
-**Example prompts:** "Show me the diff for that pricing page update"
+**Example prompts:** "What document updates are waiting for review?" · "List pending updates for this playbook step" · "Show me the diff for that pricing page update"
 
 ---
 
-### `approve_document_update`
+### `resolve_document_update`
 
-Approves a pending document update (or confirms a `no_changes` plan update as done) by `update_id`, applying the reviewed draft to the target document (interactive conversations only; background workflow or playbook action runs are refused). Always call `get_document_update` first, inspect the diff, and confirm with the user unless they asked you to apply it.
+Approves and applies, or discards (rejects), a suggested document update by `update_id` (interactive conversations only; background workflow or playbook action runs are refused). Always call `list_document_updates` with `update_id` first, inspect the diff, and confirm with the user unless they asked you to apply or discard it.
+
+- **`decision: "approve"`** applies the reviewed draft to the target document (or confirms a `no_changes` plan update as done). Pass the proposal's `base_hash` as `expected_base_hash` so newer edits are not overwritten.
+- **`decision: "discard"`** discards (rejects) a pending, conflict, or `no_changes` proposal without changing the target document. Confirm before discarding. Re-run `produce_plan` with `redraft: true` on a plan update for a fresh proposal; workflow-sourced updates do not support redraft.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `update_id` | string (uuid) | Yes | Document update proposal UUID to approve |
-| `expected_base_hash` | string or null | Yes | 64-character SHA-256 `base_hash` from `get_document_update` or `list_document_updates` (pass `null` only for workflow create-mode proposals where `base_hash` is `null`) |
-| `edited_body` | string | No | Optional edited markdown body replacing `proposed_body` on plan updates before saving (refused on workflow updates and `no_changes` updates) |
-| `confirm_private_sources` | string | No | Pass only after the user agrees. One-time token from a prior `private_sources_confirmation_required` refusal; repeat the call with that token only once the user confirms sharing private sources with the target's audience |
+| `update_id` | string (uuid) | Yes | Document update proposal UUID to approve or discard (from `list_document_updates` or `get_generation_status`) |
+| `decision` | string | Yes | `"approve"` or `"discard"`. No default |
+| `expected_base_hash` | string or null | Approve only | 64-character SHA-256 `base_hash` from `list_document_updates` (pass `null` only for workflow create-mode proposals where `base_hash` is `null`). Required to approve; not used to discard |
+| `edited_body` | string | No | Approve only: optional edited markdown body replacing `proposed_body` on plan updates before saving (refused on workflow updates and with `"discard"`) |
+| `confirm_private_sources` | string | No | Approve only. Pass only after the user agrees. One-time token from a prior `private_sources_confirmation_required` refusal; repeat the call with that token only once the user confirms sharing private sources with the target's audience |
 
-**Output:** `source_kind`, `update_id`, `state`, `target_content_id` (existing target document UUID, or `null` when creating a new workflow document), `content_id` (applied or newly created document UUID), `link_url`, and `plan_stage` (when applicable).
+**Output:** `source_kind`, `update_id`, `state`, `target_content_id` (existing target document UUID, or `null` when creating a new workflow document), `content_id` (applied or newly created document UUID; `null` on discard), `link_url` (`null` on discard), and `plan_stage` (when applicable).
 
-**Example prompts:** "Approve that document update" · "Apply the pricing update with this tweak to the enterprise row"
-
----
-
-### `discard_document_update`
-
-Discards (rejects) a pending, conflict, or `no_changes` document update proposal by `update_id` without changing the target document (interactive conversations only; background workflow or playbook action runs are refused). Confirm before discarding. Re-run `produce_plan` with `redraft: true` on a plan update for a fresh proposal; workflow-sourced updates do not support redraft.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `update_id` | string (uuid) | Yes | Document update proposal UUID to discard |
-
-**Output:** `source_kind`, `update_id`, `state`, `target_content_id` (target document UUID, or `null` for workflow create proposals), `content_id` (`null`), `link_url` (`null`).
-
-**Example prompts:** "Discard that proposed update"
+**Example prompts:** "Approve that document update" · "Apply the pricing update with this tweak to the enterprise row" · "Discard that proposed update"
 
 ---
 
 ## Workflows
 
-> **Not available in ChatGPT.** In ChatGPT the ten workflow tools — the six standalone workflow tools (`list_workflows`, `get_workflow`, `get_workflow_runs`, `create_workflow`, `update_workflow`, `run_workflow`) plus the four playbook workflow-step tools (`list_playbook_workflow_options`, `get_playbook_step_workflow`, `run_playbook_step_workflow`, `update_playbook_step_workflow`) — are not offered; set workflows up in the Marcora app. Every other client sees them.
+> **Not available in ChatGPT.** In ChatGPT the workflow tools — the standalone workflow tools (`list_workflows`, `get_workflow_runs`, `create_workflow`, `update_workflow`, `run_workflow`) plus the playbook workflow-step tools (`list_playbook_workflow_options`, `get_playbook_step_workflow`, `run_playbook_step_workflow`, `update_playbook_step_workflow`) — are not offered; set workflows up in the Marcora app. Every other client sees them.
 
 Workflows are reusable, multi-step automations that Marcora runs on demand or on a schedule. Build them with `create_workflow`, set them Active or Turned off and edit them with `update_workflow`, trigger them with `run_workflow`, and inspect run history with `get_workflow_runs`.
 
@@ -3446,22 +3331,25 @@ Workflows are reusable, multi-step automations that Marcora runs on demand or on
 
 List workflows for the specified team (`team_id`). Supports an optional status filter and a name substring search. Call this before `create_workflow` to check for duplicate names.
 
+**Read one with `workflow_id`:** returns one workflow template: its name, description, status (Active / Turned off), ordered steps, declared inputs, `allowed_tools` and tags, plus its triggers (including the schedule, if any), its latest run, and a `run_state` sentence saying what will and won't run. Read the workflow this way before `update_workflow` to see the current values (steps, inputs and `allowed_tools` are replaced outright when updated) and before reporting whether it runs automatically.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `workflow_id` | string (uuid) | No | Optional. UUID of the workflow to read, from this tool's list or `create_workflow`. Omit it to list workflows; pass it to read that one workflow in full (`status`, `search`, `page` and `per_page` are then ignored). The workflow must belong to the team |
 | `status` | string | No | Filter by status: `active`, `inactive`, or `archived`. Omit to return all. Active means allowed to run, not running — the list does not show schedules |
 | `search` | string | No | Substring match against workflow name |
 | `page` | integer | No | Page number (default 1) |
 | `per_page` | integer | No | Items per page (default 20, max 100) |
 
-**Output:** A paginated object.
+**Output (list):** A paginated object.
 
 | Field | Type | Description |
 |---|---|---|
 | `items` | array | Array of workflow summaries |
-| `items[].id` | string (uuid) | Workflow ID. Use as `workflow_id` in `get_workflow`, `update_workflow`, `run_workflow`, and `get_workflow_runs` |
+| `items[].id` | string (uuid) | Workflow ID. Use as `workflow_id` in `list_workflows`, `update_workflow`, `run_workflow`, and `get_workflow_runs` |
 | `items[].name` | string | Workflow name |
 | `items[].status` | string | `active`, `inactive`, or `archived` |
 | `items[].link_url` | string (uri) | Direct URL to view the workflow in Marcora |
@@ -3470,25 +3358,7 @@ List workflows for the specified team (`team_id`). Supports an optional status f
 | `nextPage` | integer/null | Next page number, or null if last page |
 | `prevPage` | integer/null | Previous page number, or null if first page |
 
-**Example prompts:**
-- "What workflows do I have?"
-- "List my active automations"
-- "Do I already have a workflow named 'Weekly digest'?"
-
----
-
-### `get_workflow`
-
-Read-only. Returns one workflow template by `workflow_id`: its name, description, status (Active / Turned off), ordered steps, declared inputs, `allowed_tools` and tags, plus its triggers (including the schedule, if any), its latest run, and a `run_state` sentence saying what will and won't run. Call it before `update_workflow` to see the current values: steps, inputs and `allowed_tools` are replaced outright when updated.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `workflow_id` | string (uuid) | Yes | UUID of the workflow to fetch |
-
-**Output:** An object with a single `workflow` key.
+**Output with `workflow_id`:** An object with a single `workflow` key.
 
 | Field | Type | Description |
 |---|---|---|
@@ -3505,6 +3375,9 @@ Read-only. Returns one workflow template by `workflow_id`: its name, description
 | `workflow.link_url` | string (uri) | Direct URL to view the workflow in Marcora |
 
 **Example prompts:**
+- "What workflows do I have?"
+- "List my active automations"
+- "Do I already have a workflow named 'Weekly digest'?"
 - "Show me the details of that workflow"
 - "What's this workflow's schedule?"
 - "When did this workflow last run?"
@@ -3542,7 +3415,7 @@ Create a new workflow template for the specified team (`team_id`). New workflows
 
 ### `update_workflow`
 
-Partial update of a workflow — only the keys you send mutate; unspecified keys are preserved. Call `get_workflow` first to read the current values, then send the minimal diff. Who can update it: for a workflow set up from a template, the owner or a team admin if it is shared with the team, only the owner if it is private, and it changes through its setup (a direct edit returns `setup_required`); for any other workflow, only its creator (`created_by_user_id`).
+Partial update of a workflow — only the keys you send mutate; unspecified keys are preserved. Read the workflow first with `list_workflows` and its `workflow_id`, then send the minimal diff. Who can update it: for a workflow set up from a template, the owner or a team admin if it is shared with the team, only the owner if it is private, and it changes through its setup (a direct edit returns `setup_required`); for any other workflow, only its creator (`created_by_user_id`).
 
 > **Status:** `{ workflow_id, status: "active" }` sets it Active; `{ workflow_id, status: "inactive" }` sets it Turned off (its schedule is kept exactly as it was); `{ workflow_id, status: "archived" }` soft-deletes. Any other value is refused and nothing is saved — there is no `paused` workflow status. Setting a workflow Active does not turn its schedule On.
 
@@ -3591,7 +3464,7 @@ Manually run a workflow now. Creates a run record and starts an automated agent 
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `workflow_id` | string (uuid) | Yes | UUID of the workflow to run |
-| `input_values` | object | No | Object matching the workflow's declared `inputs` schema. Pass `{}` or omit for workflows with no inputs. Call `get_workflow` first if unsure |
+| `input_values` | object | No | Object matching the workflow's declared `inputs` schema. Pass `{}` or omit for workflows with no inputs. Read the workflow with `list_workflows` and its `workflow_id` first if unsure |
 
 **Output:** The workflow run object.
 
@@ -3656,42 +3529,28 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 
 Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). App-only templates (`icp-buyer-research`, `message-testing` when your team has it, `ai-search-visibility`, and `call-import`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
 
+**Read one with `template_key`:** returns the setup `fields` schema, channel options, the optional `schedule` field (no schedule unless the person asks for one), `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `template_key` | string | No | Optional. Template UUID or URL-safe slug (never an integer id), from this tool's list. Omit it to list templates; pass it (for example `competitor-watch`) to read that one template's setup fields and prerequisites (the list filters are then ignored) |
+| `version_id` | string (uuid) | No | Optional specific version UUID, used with `template_key`; omit for the latest published version |
 | `scope` | string | No | Scope filter: `all` (default), `global`, `team`, or `private` |
 | `category` | string | No | Exact template category filter (e.g. `"Competitive intelligence"` or `"Custom workflows"`) |
 | `search` | string | No | Case-insensitive substring matched against template names and descriptions |
 | `cursor` | string (uuid) | No | `next_cursor` UUID from the previous page |
 | `limit` | integer | No | Maximum templates per page (1 to 100, default 20) |
 
-**Output:** `{ items, next_cursor }`. Each item includes `id`, `slug`, `version_id`, `version`, `name`, `description`, `category`, `scope` (`global` \| `team` \| `private`), `uses`, `saved_by_name`, `ask_field_labels`, and `prerequisite_summary` (`{ ready, checks }`). Each item may also carry `setup_mode` (`in_chat`: set up through the preview and setup tools; `in_app`: share `setup_url`, nothing is created or run from here), `setup_url` (a plain link to the template's setup page in Marcora, no prefill), `setup_summary` (one line on what the template does) and, for `in_app` items, `setup_guidance`.
+**Output (list):** `{ items, next_cursor }`. Each item includes `id`, `slug`, `version_id`, `version`, `name`, `description`, `category`, `scope` (`global` \| `team` \| `private`), `uses`, `saved_by_name`, `ask_field_labels`, and `prerequisite_summary` (`{ ready, checks }`). Each item may also carry `setup_mode` (`in_chat`: set up through the preview and setup tools; `in_app`: share `setup_url`, nothing is created or run from here), `setup_url` (a plain link to the template's setup page in Marcora, no prefill), `setup_summary` (one line on what the template does) and, for `in_app` items, `setup_guidance`.
+
+**Output with `template_key`:** `{ template, prerequisite_state, capabilities }`; for an app-only template also `setup_mode`, `setup_url`, `setup_summary` and `setup_guidance`. `template` includes `id`, `slug`, `version_id`, `version`, `name`, `description`, `category`, `scope`, `uses`, `saved_by_name`, `can_retire`, `ask_field_labels`, `prerequisite_summary`, `fields`, `ui`, `prerequisites`, `blocks`, `panels`, `step_summary`, and optional `blueprint_defaults`.
 
 **Example prompts:**
 - "What workflow templates can we set up from here?"
 - "Can I track how often AI assistants name us?" (lists `ai-search-visibility` with its `setup_url` to share)
-
----
-
-### `get_setup_workflow_template`
-
-*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
-
-Read-only. Returns setup `fields` schema, channel options, the optional `schedule` field (no schedule unless the person asks for one), `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links) for Competitor watch or another eligible template. App-only templates (`icp-buyer-research`, `message-testing`, `ai-search-visibility`, `call-import`) return `setup_mode: "in_app"` and a `setup_url` instead: share the link; never set them up in chat.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to |
-| `template_key` | string | No | Template UUID or URL-safe slug (never an integer id). Defaults to `competitor-watch` |
-| `version_id` | string (uuid) | No | Optional specific version UUID; omit for the latest published version |
-
-**Output:** `{ template, prerequisite_state, capabilities }`; for an app-only template also `setup_mode`, `setup_url`, `setup_summary` and `setup_guidance`. `template` includes `id`, `slug`, `version_id`, `version`, `name`, `description`, `category`, `scope`, `uses`, `saved_by_name`, `can_retire`, `ask_field_labels`, `prerequisite_summary`, `fields`, `ui`, `prerequisites`, `blocks`, `panels`, `step_summary`, and optional `blueprint_defaults`.
-
-**Example prompts:**
 - "What fields and connections do I need to set up Competitor watch?"
 - "Set up AI search visibility for us" (returns `setup_mode: "in_app"` and the `setup_url` to share)
 
@@ -3760,7 +3619,7 @@ Read-only (writes nothing). Validates Competitor watch setup `field_values`, res
 | `template_key` | string | No | Template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
 | `version_id` | string (uuid) | No | Optional template version UUID (defaults to latest published version) |
 | `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
-| `field_values` | object | No | Competitor watch setup values (`competitors[]`, optional `schedule` (omit it for "Only when I run it", the default), `digest_enabled`, `slack_enabled`, `slack_channel`, `calls_enabled`, `calls_toolkit`, `chat_enabled`, `chat_channel`, `news_enabled`, `youtube_enabled`, `youtube_transcripts_enabled`, `linkedin_posts_enabled`, `ads_enabled`, `ads_platforms`, `job_postings_enabled`, `reddit_enabled` (off by default), `battlecard_enabled`, `meaningful_change_bar`, among others; `get_setup_workflow_template` lists every field). Each competitor can also carry `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`. The team's own website is a field error. With Reddit on, a competitor with no `reddit_terms` (or `[]`) gets its quoted name and aliases |
+| `field_values` | object | No | Competitor watch setup values (`competitors[]`, optional `schedule` (omit it for "Only when I run it", the default), `digest_enabled`, `slack_enabled`, `slack_channel`, `calls_enabled`, `calls_toolkit`, `chat_enabled`, `chat_channel`, `news_enabled`, `youtube_enabled`, `youtube_transcripts_enabled`, `linkedin_posts_enabled`, `ads_enabled`, `ads_platforms`, `job_postings_enabled`, `reddit_enabled` (off by default), `battlecard_enabled`, `meaningful_change_bar`, among others; `list_setup_workflow_templates` lists every field). Each competitor can also carry `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`. The team's own website is a field error. With Reddit on, a competitor with no `reddit_terms` (or `[]`) gets its quoted name and aliases |
 
 **Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note }`. Each `sources[].message` names the competitors a run will skip for a missing LinkedIn page or YouTube channel; Meta ads without a `facebook_url` are looked up by company name. `normalized_values.calls_enabled` is `false` when no call app is ready.
 

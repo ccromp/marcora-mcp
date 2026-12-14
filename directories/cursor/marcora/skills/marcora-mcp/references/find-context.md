@@ -31,7 +31,7 @@ Read this before answering "what do we have on X?", browsing or searching the li
 
 **Steps (browse path).**
 1. `marcora:list_context_items` (default returns everything the user can see; pass `reference_library_only=true` for just orphan items in the top-level Reference Library). Items in private collections / private projects the user is not in are filtered out automatically. Calls come back too: filter with `content_type: "call_transcript"`, `date_from` / `date_to`, `kinds` and `company`, and read each call's `call` block (date, kind, company, people, audience).
-2. Optionally `marcora:list_context_collections` if the user is asking about collection-level organization (it also lists the Marcora Collections in their library, marked `source: "marcora_collection"`), or `marcora:get_project(team_id, project_id).context_items` for one project's items.
+2. Optionally `marcora:list_context_collections` if the user is asking about collection-level organization (it also lists the Marcora Collections in their library, marked `source: "marcora_collection"`), or `marcora:list_projects(team_id, project_id).context_items` for one project's items.
 3. If the user wants to read the actual content of an item, `marcora:get_context_item(team_id, context_item_id)`.
 
 **Existing curated sales and marketing documents.** `marcora:find_enablement_documents` is listed for every team. A team without the Sales Enablement Hub gets a successful reply with `enabled: false` and a message explaining how to get it, not an error; relay it and carry on with `get_relevant_context`.

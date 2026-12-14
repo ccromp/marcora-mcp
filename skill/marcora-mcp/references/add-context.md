@@ -43,17 +43,17 @@ Google Meet imports use saved transcript Docs in Google Drive only (there is no 
 
 ---
 
-## Standing call instructions (`list_call_instructions`, `add_call_instruction`, `update_call_instruction`, `remove_call_instruction`)
+## Standing call instructions (`list_call_instructions`, `save_call_instruction`, `remove_call_instruction`)
 
 When the user states a lasting preference about how Marcora handles their calls — rather than a one-off request — manage their standing call instructions (the same list they edit in Settings):
 
 - **`list_call_instructions`** — List the user's saved call instructions (`scope: "all"` default, `"default"` for workspace-wide defaults, or `automatic_call_import_id` for one automatic call import) plus their `automatic_call_imports` (`{ automatic_call_import_id, name, enabled }`; an archived import is not listed, and passing its id is a not-found error) and per-scope `limits`. Call it before adding one (to avoid duplicates) or to resolve an `instruction_id` to edit or remove.
-- **`add_call_instruction`** — Save a standing rule of one of two kinds:
+- **`save_call_instruction`** — Add a standing rule (no `instruction_id`) of one of two kinds:
   - `kind: "guidance"` (`text`, max 300 chars): steers what Marcora suggests from calls (e.g. *"never suggest content plans about pricing sheets"*, *"only suggest case studies from calls"*, *"use our One-Pager blueprint for one-pagers"*).
   - `kind: "word_fix"` (`find` max 100 chars, `replace` max 200 chars; case-insensitive match): corrects a recurring transcription error (e.g. find `"Market Core"`, replace `"MarketCore"`).
   - Applies to all of the user's calls by default (`scope: "default"`); pass `automatic_call_import_id` (from `list_call_instructions`) to limit it to one automatic call import. Tell the user exactly what was saved, and note that instructions apply to calls processed from now on (already-imported calls are not changed).
-- **`update_call_instruction`** — Edit `text` (`guidance`) or `find` / `replace` (`word_fix`), or switch an instruction off (`enabled: false`) or back on (`enabled: true`) without losing it. To move an instruction to a different automatic call import, remove it and add it again.
-- **`remove_call_instruction`** — Permanently remove an instruction by `instruction_id` (`"stop doing that"`, `"forget that fix"`). Confirm which instruction if the user's wording could match more than one; to pause an instruction while keeping it, use `update_call_instruction(team_id, instruction_id, enabled=false)` instead.
+- **`save_call_instruction`** (with `instruction_id`, from `list_call_instructions`) — Edit `text` (`guidance`) or `find` / `replace` (`word_fix`), or switch an instruction off (`enabled: false`) or back on (`enabled: true`) without losing it; it never creates one. `kind` and `automatic_call_import_id` are add-only. To move an instruction to a different automatic call import, remove it and add it again.
+- **`remove_call_instruction`** — Permanently remove an instruction by `instruction_id` (`"stop doing that"`, `"forget that fix"`). Confirm which instruction if the user's wording could match more than one; to pause an instruction while keeping it, use `save_call_instruction(team_id, instruction_id, enabled=false)` instead.
 
 ---
 

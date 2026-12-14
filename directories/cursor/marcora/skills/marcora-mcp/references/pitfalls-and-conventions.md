@@ -14,7 +14,7 @@ Read this before a call you are unsure about, or when you hit a convention you d
 
 - **Don't fetch the content body after generation.** Hand the user the `link_url`. `get_content` is for three cases only: (a) the user later asks a question that requires reading the body to answer, (b) you need the markdown to feed `convert_markdown_to_word_doc`, or (c) a `project_brief` block came back with `truncated: true` and you are about to work in that project — read the full brief first.
 
-- **Don't re-send the brief on every call.** `include_project_brief` defaults to `true`; after the first `get_relevant_context` call for a project (or once you have the brief from `get_project`), pass `false` for that project.
+- **Don't re-send the brief on every call.** `include_project_brief` defaults to `true`; after the first `get_relevant_context` call for a project (or once you have the brief from `list_projects`), pass `false` for that project.
 
 - **Async generation is silent unless you poll.** Blueprint-driven or Multi-model `create_content`, `produce_plan`, `create_blueprint`, `create_blueprint_draft`, and `finalize_blueprint_draft` return a `generation_id` immediately. Without polling, the user thinks nothing happened. Poll `get_generation_status` every ~30s; surface progress every minute.
 

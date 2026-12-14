@@ -32,7 +32,7 @@ If the user says not to use Marcora for a task, don't call any `marcora:*` tool.
 If the user hands you a Marcora URL, the UUID in the path **is** the object id — use it directly; don't `web_browse` the page (the `marcora.ai` domain means this is Marcora-tool territory).
 
 - `app.marcora.ai/library/<uuid>` and `app.marcora.ai/canvas/<uuid>` are the same **Content document** (saved view vs. editor view) → `get_content(team_id, content_id=<uuid>)` to read it, `update_content(team_id, content_id=<uuid>, …)` to revise it.
-- `app.marcora.ai/project/<uuid>` → `get_project`.
+- `app.marcora.ai/project/<uuid>` → `list_projects` with `project_id`.
 
 *(A `/canvas/<uuid>` link is occasionally a blueprint draft rather than a finished document — only matters if `get_content` comes back empty.)*
 
@@ -47,15 +47,15 @@ The Marcora MCP server is hosted; the user's MCP client connects directly. You d
 | The user wants to… | Start with | Read first |
 |---|---|---|
 | Write, generate or save a document (blog post, email, one-pager, case study, campaign), with or without a blueprint, project or audience; or check on a generation still running | `get_relevant_context` then `create_content`; `get_generation_status` to check one already running | `references/generate-content.md` |
-| Create a project; set, read or edit a project brief; rename / archive a project; do substantive work **inside** a project | `create_project`, `update_project`, `get_project` | `references/projects-and-briefs.md` |
+| Create a project; set, read or edit a project brief; rename / archive a project; do substantive work **inside** a project | `create_project`, `update_project`, `list_projects` | `references/projects-and-briefs.md` |
 | Save reference material (pasted text, a URL snapshot, a web page to keep current, calls from a connected app, or documents from a connected document app such as Google Drive or Notion) to the library or a project, or manage standing call instructions (guidance and word fixes) | `add_context`, `list_document_apps`, `browse_app_documents`, `import_app_documents`, `list_call_instructions` and the call-instruction tools | `references/add-context.md` |
 | Ask "what do we have on X?", use a named context collection (including a curated Marcora Collection), browse or search the library, find the most relevant existing docs — or **write the content yourself** and save it via `content` | `get_relevant_context`, `list_context_items`, `list_content` | `references/find-context.md` |
 | Find existing curated sales and marketing documents for someone to read (messaging briefs, battlecards, pricing guides, sales kits; Hub teams only, otherwise a readable "not on" reply) | `find_enablement_documents` | `references/choosing-tools.md` |
 | Read or change Brand Foundation (company overview, brand voice, writing style, writing examples) | `get_brand_foundation`, `update_brand_foundation` | `references/brand-foundation.md` |
 | Check a document's claims against the library ("is this accurate?", "does it contradict anything?"), answer Context Intelligence questions, apply fixes, or undo an applied fix | `check_content_grounding`, `list_ci_findings`, `answer_finding_question`, `apply_finding_fix`, `undo_finding_fix` | `references/grounding.md`, then `references/grounding-recipe.md` to run a check end to end |
-| Make something reusable, recurring or scheduled ("every Monday…", "automate this", "an agent that does X"); build, activate or run a workflow; or set up Competitor watch from a template | `create_workflow`, `get_setup_workflow_template`, `preview_competitor_watch_setup`, `setup_competitor_watch` | `references/workflows.md` |
+| Make something reusable, recurring or scheduled ("every Monday…", "automate this", "an agent that does X"); build, activate or run a workflow; or set up Competitor watch from a template | `create_workflow`, `list_setup_workflow_templates`, `preview_competitor_watch_setup`, `setup_competitor_watch` | `references/workflows.md` |
 | Plan content (a launch calendar, ideas on the plans board), produce a plan, save / run a reusable sequence of content (playbook), or follow a running playbook cycle (what is due, add or attach a step, complete a step, generate all its content) | `create_plan`, `produce_plan`, playbook and cycle tools | `references/plans-and-playbooks.md` |
-| Review, approve, edit, or discard proposed updates to existing documents (from update-mode plans, playbook steps, or workflows) | `list_document_updates`, `get_document_update`, `approve_document_update`, `discard_document_update` | `references/plans-and-playbooks.md` |
+| Review, approve, edit, or discard proposed updates to existing documents (from update-mode plans, playbook steps, or workflows) | `list_document_updates`, `resolve_document_update` | `references/plans-and-playbooks.md` |
 | Create a blueprint (template), or browse / import one from the Blueprint Exchange | `create_blueprint`, `list_community_blueprints` | `references/blueprints.md` |
 | Share a document externally or export it to Word | `create_external_share`, `convert_markdown_to_word_doc` | `references/share-and-export.md` |
 | Publish a document to a connected app destination (Google Docs, Notion, etc.), update linked copies, or check publish status | `publish_content` | `references/share-and-export.md` |
@@ -74,9 +74,9 @@ Outside MCP clients cannot start or continue a Marcora agent thread. Before atte
 
 - **Agent memory** — explicitly asking Marcora to remember, recall, or forget something across conversations.
 - **Deleting or archiving items, and context history** — requesting deletion of content, context items, collections, projects, or workflows, archiving projects or workflows, or viewing and restoring context-item revision history. *(Confirming a deletion or archive request uses the **Review changes** card in the Marcora web app.)*
-- **Built-in workflow templates** — browsing workflow templates, previewing or setting up a workflow from one, or saving an existing workflow as a template. Exception: MCP clients other than ChatGPT can list templates and set up Competitor watch with `list_setup_workflow_templates`, `get_setup_workflow_template`, `preview_competitor_watch_setup` and `setup_competitor_watch` (see `references/workflows.md`). Saving a workflow as a template stays agent-only.
+- **Built-in workflow templates** — browsing workflow templates, previewing or setting up a workflow from one, or saving an existing workflow as a template. Exception: MCP clients other than ChatGPT can list templates and set up Competitor watch with `list_setup_workflow_templates`, `preview_competitor_watch_setup` and `setup_competitor_watch` (see `references/workflows.md`). Saving a workflow as a template stays agent-only.
 - **Workflow team notes** — adding or listing workflow team notes. *(Withdrawing a note happens in the Marcora web app.)*
-- **Legacy workflow document-update history** — reading legacy per-workflow document-update history. *(Unified document-update review — `list_document_updates`, `get_document_update`, `approve_document_update`, `discard_document_update` — works over external MCP; ChatGPT sees plan updates only.)*
+- **Legacy workflow document-update history** — reading legacy per-workflow document-update history. *(Unified document-update review — `list_document_updates`, `resolve_document_update` — works over external MCP; ChatGPT sees plan updates only.)*
 - **Running playbook `action` steps** — external MCP clients can create and read `kind: "action"` playbook steps, while running the step itself executes through the owner's Marcora agent using their connected apps.
 
 Some actions also have **web-app-only finishers** (even a chat-app Marcora agent returns a web app link for these): confirming a deletion or archive request, finishing ICP buyer research setup, setting up AI search visibility and starting its runs, setting up publish destinations (`publish_content` `setup_url`), turning on or editing a custom workflow schedule (**Resume schedule**), and withdrawing a workflow note.
@@ -105,7 +105,7 @@ Client-specific MCP limits (not agent-only): ChatGPT hides Marcora's workflow to
 
 ## Rules for every call
 
-- **Pass `team_id` on every team-scoped call.** Only `get_current_user_info`, `learn_marcora_tools`, `list_community_blueprints`, `get_community_blueprint_details`, `list_marcora_collections`, and `add_marcora_collection` omit it.
+- **Pass `team_id` on every team-scoped call.** Only `get_current_user_info`, `learn_marcora_tools`, `list_community_blueprints`, `list_marcora_collections`, and `add_marcora_collection` omit it.
 - **Hand over links exactly as returned.** Copy any `link_url` (or other URL field) character for character. Never retype an id, shorten a URL, or build one from a pattern — a single wrong character gives the user a dead link that still looks right.
 - **Show names, not UUIDs.** UUIDs are for tool calls; the user sees the human-readable name plus the link.
 - **State your plan in one sentence before any call that creates, changes or spends credits**, and confirm before actions the user didn't explicitly ask for.

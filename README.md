@@ -142,8 +142,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `update_collection_label` | Set or clear the label of a whole collection |
 | Context & Resources | `get_relevant_context` | Search context library by prompt (with optional `only_these_collections` filter; with a `project_id`, also returns the project's brief) |
 | Context & Resources | `list_call_instructions` | List your standing call instructions (guidance and word fixes) and automatic call imports |
-| Context & Resources | `add_call_instruction` | Save a standing call instruction (`guidance` or `word_fix`) for future calls |
-| Context & Resources | `update_call_instruction` | Edit or switch on/off a standing call instruction |
+| Context & Resources | `save_call_instruction` | Save a standing call instruction (`guidance` or `word_fix`) for future calls, or edit/switch on or off an existing one with `instruction_id` |
 | Context & Resources | `remove_call_instruction` | Permanently remove a standing call instruction |
 | Context & Resources | `find_app` | Look up available third-party apps connected to Marcora |
 | Context & Resources | `list_document_apps` | List the document apps (Google Drive, OneDrive and SharePoint, Notion, Confluence) documents can be brought in from, and whether you have connected each |
@@ -153,8 +152,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `get_context_item_source_changes` | Show what changed in the app's file since a context item was brought in |
 | Context & Resources | `refresh_context_item_from_source` | Replace a context item's text with the file's current text from its app |
 | Enablement | `find_enablement_documents` | Find and browse curated Enablement Hub documents (always listed; returns `enabled: false` with a message when the team does not have the Hub) |
-| Context Intelligence | `list_ci_findings` | List findings by queue/lifecycle `bucket` (`questions`, `queued`, `applied`, `cleared`) or `status` |
-| Context Intelligence | `get_ci_finding` | Get one finding in full detail by UUID |
+| Context Intelligence | `list_ci_findings` | List findings by queue/lifecycle `bucket` (`questions`, `queued`, `applied`, `cleared`) or `status`, or pass `finding_id` to read one finding in full detail |
 | Context Intelligence | `update_ci_finding_status` | Acknowledge, dismiss, resolve, decline, or undecline a finding |
 | Context Intelligence | `answer_finding_question` | Answer an open question finding (`apply`, `edit`, `leave_out`, `library_right`, `this_right`, `both_right`) |
 | Context Intelligence | `undo_finding_fix` | Revert an applied Marcora fix when `can_undo` is true |
@@ -165,13 +163,11 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Reference | `list_content_categories` | List content categories |
 | Reference | `list_targeting_dimensions` | List targeting dimensions and options |
 | Reference | `learn_marcora_tools` | Search/read Marcora Documentation pages (`{}`, `page`, `query`) or compact `topic` sections |
-| Blueprints | `list_blueprints` | List all blueprints |
-| Blueprints | `get_blueprint` | Get blueprint details by UUID |
+| Blueprints | `list_blueprints` | List all blueprints, or pass `blueprint_uuid` to read one blueprint's full details |
 | Blueprints | `create_blueprint` | Create a reusable content template |
 | Blueprints | `create_blueprint_draft` | Create an AI-assisted blueprint draft |
 | Blueprints | `finalize_blueprint_draft` | Publish a blueprint draft |
-| Community Blueprints | `list_community_blueprints` | Browse community templates |
-| Community Blueprints | `get_community_blueprint_details` | Get community blueprint details |
+| Community Blueprints | `list_community_blueprints` | Browse community templates, or pass `blueprint_exchange_id` to read one in full |
 | Community Blueprints | `import_community_blueprint` | Import a community blueprint |
 | Content | `create_content` | Save a new document in the workspace: your own text by default, or written by Marcora (with or without blueprint) |
 | Content | `get_generation_status` | Check async generation status |
@@ -183,8 +179,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Sharing & Export | `create_external_share` | Create a public share link (optional recipient name/email; refused for Internal only documents; supports `confirm_private_sources`) |
 | Sharing & Export | `get_share_link_activity` | List workspace share links (`share_link` omitted) or inspect one link's viewers, recipient, and opens |
 | Sharing & Export | `convert_markdown_to_word_doc` | Export markdown as Word doc |
-| Projects | `list_projects` | List all projects |
-| Projects | `get_project` | Get project details, including its brief |
+| Projects | `list_projects` | List all projects, or pass `project_id` to read one project's details, including its brief |
 | Projects | `create_project` | Create a new project |
 | Projects | `update_project` | Update mutable fields on a project |
 | Plans & Playbooks | `list_plans` | List content plans (with filters) |
@@ -194,8 +189,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Plans & Playbooks | `produce_plan` | Produce (generate) the content a plan describes |
 | Plans & Playbooks | `list_playbooks` | List content playbooks |
 | Plans & Playbooks | `get_playbook` | Get a playbook and its ordered items |
-| Plans & Playbooks | `create_playbook` | Author a reusable playbook of plan items |
-| Plans & Playbooks | `create_playbook_from_plans` | Capture existing plans as a playbook |
+| Plans & Playbooks | `create_playbook` | Author a reusable playbook of plan items, or pass `plan_ids` to capture existing plans as a playbook |
 | Plans & Playbooks | `update_playbook` | Rename, re-describe, or restructure a playbook |
 | Plans & Playbooks | `instantiate_playbook` | Run a playbook into a cycle of plans (optionally anchored to a date, with a topic, or from a `suggestion_id`) |
 | Plans & Playbooks | `list_playbook_suggestions` | List playbook suggestions (`calls` default; `include: "all"` adds workflow suggestions) |
@@ -213,18 +207,14 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Plans & Playbooks | `update_playbook_cycle` | Rename a cycle and change its topic |
 | Plans & Playbooks | `generate_cycle_content` | Generate the content for every step of a cycle that has none (uses Studio Credits) |
 | Plans & Playbooks | `get_cycle_generation` | Check the progress of a cycle's "Generate all" batch |
-| Document Updates | `list_document_updates` | List document update proposals across plans, playbook steps, and workflows (ChatGPT sees plan updates only) |
-| Document Updates | `get_document_update` | Read one document update proposal with proposed/current body, diff, and evidence |
-| Document Updates | `approve_document_update` | Approve and apply a pending update proposal (or confirm `no_changes` on a plan update) |
-| Document Updates | `discard_document_update` | Discard a pending, conflict, or `no_changes` update proposal without modifying the document |
-| Workflows | `list_workflows` | List workflows |
-| Workflows | `get_workflow` | Get a workflow's full definition |
+| Document Updates | `list_document_updates` | List document update proposals across plans, playbook steps, and workflows (ChatGPT sees plan updates only), or pass `update_id` to read one with proposed/current body, diff, and evidence |
+| Document Updates | `resolve_document_update` | Approve and apply a pending update proposal (or confirm `no_changes` on a plan update), or discard it, via `decision` |
+| Workflows | `list_workflows` | List workflows, or pass `workflow_id` to read one workflow's full definition |
 | Workflows | `create_workflow` | Create a new workflow template |
 | Workflows | `update_workflow` | Update, activate, or archive a workflow |
 | Workflows | `run_workflow` | Run a workflow now |
 | Workflows | `get_workflow_runs` | Inspect workflow run history |
-| Workflows | `list_setup_workflow_templates` | List published workflow templates eligible for external MCP setup (app-only templates such as AI search visibility are listed with an in-app setup link) |
-| Workflows | `get_setup_workflow_template` | Get setup fields, channel options, the optional schedule field, capabilities, and prerequisites for Competitor watch or an eligible template |
+| Workflows | `list_setup_workflow_templates` | List published workflow templates eligible for external MCP setup (app-only templates such as AI search visibility are listed with an in-app setup link), or pass `template_key` to get setup fields, channel options, the optional schedule field, capabilities, and prerequisites for Competitor watch or an eligible template |
 | Workflows | `suggest_competitor_watch_pages` | Suggest public competitor pages, company name aliases, and a YouTube channel for a competitor website URL |
 | Workflows | `list_workflow_slack_channels` | List Slack connections and channels, or probe read-history permission for a `channel_id` |
 | Workflows | `preview_competitor_watch_setup` | Validate Competitor watch setup values, resolve source readiness, compute approximate `credit_estimate`, and issue `confirmation_token` |

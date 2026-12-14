@@ -43,12 +43,12 @@
 
 ### Invalid UUID / ID not found
 
-**Cause:** Passing an incorrect or stale ID to a tool (e.g., `blueprint_uuid`, `content_id`, `project_id`), or passing a community blueprint's `slug` instead of its UUID `id` to `get_community_blueprint_details` or `import_community_blueprint`.
+**Cause:** Passing an incorrect or stale ID to a tool (e.g., `blueprint_uuid`, `content_id`, `project_id`), or passing a community blueprint's `slug` instead of its UUID `id` to `list_community_blueprints` or `import_community_blueprint`.
 
 **Solutions:**
-- Use the corresponding list tool to get fresh IDs (e.g., `list_blueprints` before `get_blueprint`, or `list_user_webhooks` before `trigger_registered_webhook`)
+- Use the corresponding list tool to get fresh IDs (e.g., `list_blueprints` before reading one blueprint with `blueprint_uuid`, or `list_user_webhooks` before `trigger_registered_webhook`)
 - Calling `trigger_registered_webhook` with a missing or empty `webhook_id` returns `"Missing param: webhook_id. Call list_user_webhooks first, then pass its id as webhook_id."`
-- For `get_community_blueprint_details` and `import_community_blueprint`, pass the UUID in the `id` field of the `list_community_blueprints` item — not its `slug` (passing `slug` returns a readable `isError: true` error telling you to pass `id`)
+- For `list_community_blueprints` and `import_community_blueprint`, pass the UUID in the `id` field of the `list_community_blueprints` item (as `blueprint_exchange_id` when reading one) — not its `slug` (passing `slug` returns a readable `isError: true` error telling you to pass `id`)
 - IDs are UUIDs — ensure you're passing the full string, not a truncated version
 - A malformed UUID is refused with a readable `isError: true` message that names the argument, so you can correct it and retry. The same applies to other refusals the caller can act on (not found, access denied, privacy): they come back as tool results with `isError: true` and a readable message rather than as protocol errors. A malformed request envelope (for example `params` that is not an object) returns JSON-RPC `-32602 Invalid params` naming the field.
 
@@ -76,7 +76,7 @@ Neither error returns any context or the project's brief.
 ### Grounding and Context Intelligence finding errors
 
 **Cause:**
-- **`"Finding not found."`** — returned as a tool error (`isError: true`) by `get_ci_finding`, `update_ci_finding_status`, `answer_finding_question`, or `undo_finding_fix` (and per finding in `apply_finding_fix`'s `errors[]`) when the `finding_id` is unknown, belongs to another team, or targets an item you cannot access; `update_ci_finding_status` (`decline`/`undecline`), `answer_finding_question`, `undo_finding_fix`, and queued-lifecycle findings in `apply_finding_fix` also return it when any cited evidence is private or unreadable.
+- **`"Finding not found."`** — returned as a tool error (`isError: true`) by `list_ci_findings`, `update_ci_finding_status`, `answer_finding_question`, or `undo_finding_fix` (and per finding in `apply_finding_fix`'s `errors[]`) when the `finding_id` is unknown, belongs to another team, or targets an item you cannot access; `update_ci_finding_status` (`decline`/`undecline`), `answer_finding_question`, `undo_finding_fix`, and queued-lifecycle findings in `apply_finding_fix` also return it when any cited evidence is private or unreadable.
 - **`finding_needs_answer` / `finding_declined` (in `apply_finding_fix` `errors[]`)** — `apply_finding_fix` cannot apply an open question (`decision: "ask"`) or a declined auto-fix directly. Answer questions with `answer_finding_question`, or restore a declined auto-fix with `update_ci_finding_status({ status: "undecline" })` first.
 - **`changed_since_apply` / `never_applied` (`undo_finding_fix`, `isError: true`)** — `undo_finding_fix` refuses when the target was edited after Marcora applied the fix (`changed_since_apply`), or when the finding was resolved manually outside Marcora (`never_applied`). Other 409 reasons (`already_undone`, `not_applied`, `not_undoable`, `undo_unsupported`, `history_unavailable`) carry their reason prefix as well.
 - **`"Nothing was applied. This document has private source history..."`** — returned as a tool error (`isError: true`) by `apply_finding_fix` when a fix on a document with private source history would update a context item in your Reference Library.
