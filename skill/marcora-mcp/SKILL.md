@@ -87,7 +87,7 @@ Client-specific MCP limits (not agent-only): ChatGPT hides Marcora's workflow to
 
 ## The object model in brief
 
-- **Content** — a document, the unit of output, created by `create_content`. By default **you** write it from the team's context and save it with `content`; Marcora's own writer (`instructions`, optionally `blueprint_uuid`) is for when the user asks Marcora to write it, a Blueprint is used, or a plan is being fulfilled. Its title comes from its first heading (there is no title parameter).
+- **Content** — a document, the unit of output, created by `create_content`. By default **you** write it from the team's context and save it with `content`; Marcora's own writer (`instructions`, optionally `blueprint_uuid`) is for when the user asks Marcora to write it, a Blueprint is used, or a plan is being fulfilled. Its name comes from the first line of its content (there is no title parameter).
 - **Blueprint** — a reusable AI template for a content type; multi-format blueprints produce a coordinated campaign.
 - **Project** — a workstream container for one initiative: content, project-scoped context items, and optionally a **project brief** (a Content item pinned as the project's authoritative premise and decisions — read it before working in the project).
 - **Context item** — a reference document that informs generation. It is either in the team-wide **Reference Library** or in one or more **Context Collections** (optional folders), never both; project placement (`project_id`) is independent of that.
