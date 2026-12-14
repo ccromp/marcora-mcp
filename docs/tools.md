@@ -1811,7 +1811,7 @@ Saves a new piece of content as a document in the user's Marcora workspace. Ever
 
 You must provide either `content` or `instructions` (not both).
 
-> **Document title — there is no title parameter.** The title is taken from the document's first heading. With `content`, start the markdown with `# <Title>` on the first line; with `instructions`, state the wanted title in the instructions text. Never send both `content` and `instructions` to carry a title — that call is rejected.
+> **Document title — there is no title parameter.** The document name is derived from the first line of the content (a markdown heading, or otherwise the first line of text with markdown stripped, capped at 10 words). With `content`, start the markdown with `# <Title>` on the first line (recommended, not required); with `instructions`, state the wanted title in the instructions text. Never send both `content` and `instructions` to carry a title — that call is rejected.
 
 > **Images (`content`).** Put a Markdown link to a public `https` URL on its own line, not inside a table: `![alt](https://…)`. Don't use base64 or `data:` images (the editor drops them). Marcora links to the image; it does not copy or host it.
 
@@ -2049,7 +2049,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 
 > **Images:** put a Markdown link to a public `https` URL on its own line, not inside a table: `![alt](https://…)`. Don't use base64 or `data:` images (the editor drops them). Marcora links to the image; it does not copy or host it. The new body replaces the old one, so keep the existing image links.
 
-> **Name behavior:** by default a document's name auto-syncs from the first markdown header in its body. Set `name_override` to lock a custom name; once locked, the title stays even when the body is edited. There is no un-lock path in this tool.
+> **Name behavior:** by default a document's name follows the first line of its body on every save (a markdown heading, or otherwise the first line of text). Set `name_override` to lock a custom name; once locked, the title stays even when the body is edited. There is no un-lock path in this tool.
 
 > **Stage:** writing `stage` also keeps the internal `is_ready` bool in sync. For documents linked to a content plan, transitioning to `ready` moves the plan to `Complete` as a side-effect (non-blocking on failure).
 
@@ -2064,7 +2064,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `content_id` | string (uuid) | Yes | UUID of the content to update. From `list_content`, `get_content`, `get_generation_status`, or `list_projects` |
 | `content` | string | No | New full markdown body. Omit to leave body unchanged |
-| `name_override` | string | No | Custom document name. Setting this locks the name (won't auto-resync from content header on future edits) |
+| `name_override` | string | No | Custom document name. Setting this locks the name (won't auto-resync from the content's first line on future edits) |
 | `stage` | string | No | `in_progress` or `ready` |
 | `visibility` | string | No | `private` or `team` |
 | `category_id` | integer | No | Category ID from `list_content_categories` |
