@@ -197,7 +197,6 @@ Returns all context collections accessible to the current user. Collections orga
 | `item_count` | integer | Number of distinct context items in this collection (whether primary or secondary) |
 | `source` | string | `team` (the team's own collection) or `marcora_collection` (a published Marcora Collection in the user's library). Use `id` with `add_context` / `update_context` for `team` collections only |
 | `marcora_collection_id` | integer \| null | Published Marcora Collection ID when `source` is `marcora_collection`; `null` for a team collection |
-| `content_category_default` | string \| null | The label set on the whole collection: `company_authoritative` (Company fact), `reference_material` (Reference material) or `guidance_only` (guidance only, not used as facts or evidence); `null` when the collection sets no label. Change it with `update_collection_label` |
 | `link_url` | string | Direct URL to view this collection in the Marcora app |
 
 **Example prompts:**
@@ -693,7 +692,6 @@ The IDs you pass here can come from `list_context_items`, `list_projects({ team_
 | `collection_ids` | array (integer) | All accessible collection IDs this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
-| `category_label` | object | How Marcora uses this item: `category` (`company_authoritative` = Company fact, `reference_material`, `guidance_only` = guidance only, not used as facts or evidence, or `null` = Unclassified), `source` (`automatic`, `human`, `collection` or `unknown`), `reason`, `labeled_by` (`{id, name}` when a person set it), `labeled_at`, `collection` (`{id, name}` when a collection sets it) and `collections_disagree`. Change it with `update_context_item_label` |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
 | `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check, up to about 15 minutes old), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in). See `import_app_documents` |
@@ -703,105 +701,6 @@ The IDs you pass here can come from `list_context_items`, `list_projects({ team_
 **Example prompts:**
 - "Pull the full content of my brand voice guide"
 - "Show me what's actually in that competitor analysis context item"
-
----
-
-### `update_context_item_label`
-
-Changes how Marcora uses one context item: `company_authoritative` (shown in the app as Company fact: can be used as a fact about the company), `reference_material` (Reference material: background and outside material, not claimed as the company's own), `unclassified`, or `automatic`, which clears a label a person set so Marcora decides again. Read the current label as `category_label` on `get_context_item`. Content that relies on the item is re-checked afterwards, as after an edit.
-
-**When to use it:** when the user says an item is (or is not) a fact about their own company, or wants Marcora to stop using a person-set label. `guidance_only` can't be set on a single item: it is set on a whole collection with `update_collection_label`.
-
-**Who can use it:** the same people who can edit the item (an admin, editor or creator who can read it); a collaborator or viewer is refused. If the team limits reference library changes to curators, a non-curator is refused with `library_curator_only`.
-
-**Refusals that say what to do:** an item whose label comes from its collection is refused and names the collection (change it with `update_collection_label`, or move the item). Calls and call-derived summaries are always reference material; the only change allowed is a call set to guidance only going back to `reference_material` or `automatic`. `automatic` is refused when no person set the label.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `context_item_id` | string (uuid) | Yes | The context item (from `list_context_items`, `get_context_item` or `get_relevant_context`) |
-| `label` | string | Yes | `company_authoritative`, `reference_material`, `unclassified`, or `automatic` |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `context_item_id` | string (uuid) | The item |
-| `category_label` | object | The item's label after the change, in the shape `get_context_item` returns |
-| `note` | string | What happens next |
-
-**Example prompts:**
-- "Mark our pricing page as a company fact"
-- "That competitor teardown is just reference material"
-- "Let Marcora decide the label for this item again"
-
----
-
-### `get_collection_label`
-
-Reads the label of a team collection (`content_category_default`: `company_authoritative`, `reference_material`, `guidance_only`, or `null` when the collection sets no label) and which of the items you can read disagree with it. `guidance_only` is shown to users as guidance only (not used as facts or evidence). Pass `preview_label` to see what a change would do before making it with `update_collection_label`: how many items would take the label and which would keep their own (for example, items also in another collection with a different label). Pass `operation_id` (from `update_collection_label`) to check a change that was still applying.
-
-**When to use it:** before changing a collection's label, to show the user what would change; or to check a change that was still applying. Counts cover only the items you can read. The preview needs the same permission as changing the label.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `collection_id` | integer | Yes | The team collection (id from `list_context_collections`) |
-| `preview_label` | string | No | A label to preview: `company_authoritative`, `reference_material`, `guidance_only` or `none` |
-| `operation_id` | string (uuid) | No | The `operation_id` returned by `update_collection_label` |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `collection_id` | integer | The collection |
-| `content_category_default` | string \| null | The collection's label, or `null` when the collection sets no label |
-| `disagree_item_count` | integer | Readable items that do not take the collection's label |
-| `disagree_items` | array | Up to 50 of them (`id`, `name`) |
-| `disagree_items_truncated` | boolean | `true` when there are more than 50 |
-| `preview` | object | Only with `preview_label`: `total_item_count`, `takes_label_count`, `keeps_own_label_count`, `keeps_own_label` (up to 50 items with a `reason`), `keeps_own_label_truncated`; previewing `none` returns `unlocking_item_count` instead |
-| `operation` | object | Only with `operation_id`: `operation_id`, `status` (`running`, `completed`, `failed`, `interrupted`, `expired`) and `error` |
-
-**Example prompts:**
-- "What label does the Pricing collection have, and what would changing it do?"
-
----
-
-### `update_collection_label`
-
-Sets or clears the label of a team collection so every item in it is used by Marcora the same way: `company_authoritative` (Company fact), `reference_material` (Reference material), `guidance_only` (guidance only, not used as facts or evidence), or `none` to clear it (items keep the label they have now; change them one at a time with `update_context_item_label`). An item that is also in another collection with a different label keeps its own, and while a collection sets the label, its items can't be changed one by one (change the collection, or move the item).
-
-**When to use it:** when the user wants a whole collection treated one way. Call `get_collection_label` with `preview_label` first to show what would change, and confirm before a change that affects many items.
-
-**Who can use it:** an admin, editor or creator; a collaborator is refused, and so is a non-curator when the team limits reference library changes to curators. System collections such as Calls can't be changed.
-
-**It applies in the background.** The tool waits up to about 20 seconds. If it is still running it returns `status: "running"` and an `operation_id`: check with `get_collection_label` and do not send the change again.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `collection_id` | integer | Yes | The team collection (id from `list_context_collections`) |
-| `label` | string | Yes | `company_authoritative`, `reference_material`, `guidance_only`, or `none` |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `collection_id` | integer | The collection |
-| `content_category_default` | string \| null | The label requested (`null` for `none`); final once `status` is `completed` |
-| `operation_id` | string (uuid) | The background operation |
-| `status` | string | `completed` (saved) or `running` (still applying) |
-| `note` | string | What happens next |
-
-**Example prompts:**
-- "Treat everything in the Product docs collection as company facts"
-- "Make the Competitor research collection guidance only"
 
 ---
 
@@ -1144,7 +1043,7 @@ Neither error returns any context or brief.
 
 ## Context Intelligence
 
-> **In ChatGPT** the three tools below appear as `list_context_intelligence_findings`, `get_context_intelligence_finding` and `update_context_intelligence_finding_status`. Everywhere else the names stay as documented here.
+> **In ChatGPT** the two tools below appear as `list_context_intelligence_findings` and `update_context_intelligence_finding_status`. Everywhere else the names stay as documented here.
 
 Context Intelligence is Marcora's automated review layer for your reference library. Health-audit, web-freshness, and impact-scan findings follow a **decide → queue → apply / decline → undo** lifecycle: Marcora either raises an open **question** for you to answer (`answer_finding_question`), queues a deterministic **`auto_fix`** (`apply_finding_fix` or `update_ci_finding_status` with `decline`/`undecline`), or lets you revert applied fixes (`undo_finding_fix`).
 

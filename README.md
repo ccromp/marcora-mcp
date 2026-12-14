@@ -137,9 +137,6 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `update_context` | Update an existing context item |
 | Context & Resources | `list_context_items` | List context items in your library (optional semantic `search`) |
 | Context & Resources | `get_context_item` | Get a context item's full markdown content |
-| Context & Resources | `update_context_item_label` | Change how Marcora uses a context item (Company fact, Reference material, Unclassified, or automatic) |
-| Context & Resources | `get_collection_label` | Read a collection's label and preview what a label change would do |
-| Context & Resources | `update_collection_label` | Set or clear the label of a whole collection |
 | Context & Resources | `get_relevant_context` | Search context library by prompt (with optional `only_these_collections` filter; with a `project_id`, also returns the project's brief) |
 | Context & Resources | `list_call_instructions` | List your standing call instructions (guidance and word fixes) and automatic call imports |
 | Context & Resources | `save_call_instruction` | Save a standing call instruction (`guidance` or `word_fix`) for future calls, or edit/switch on or off an existing one with `instruction_id` |
