@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased (Reference library curators)
+## 2026-12-14 (Reference library curators, ten tool merges)
+
+### Skill → v0.8.22 · plugin → v1.3.22
 
 ### Added
 
