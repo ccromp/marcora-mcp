@@ -64,7 +64,7 @@ The **starting stage is set automatically from `source`**, you don't control it 
 - From a document to its cycle: `get_content` returns `running_playbook` (`name`, `link_url` to the document's step on the cycle page; the newest cycle if several), or `null` when there is none or the user can't open it. Hand over that link as returned.
 - To see every step of a cycle as plans, `list_plans` accepts `run_id` (combine with `assignee_scope: "all_visible"`); each plan row carries its `run_id`.
 
-### Document update proposals (the 4 review tools)
+### Document update proposals
 
 Content plans and playbook content steps can configure `document_update` (`{ mode: "update", target_content_id, review_mode?: "approval" | "direct", instructions? }`, or `{ mode: "create" }` / `null` to reset) to update an existing document instead of creating a new one (`blueprint_id` is cleared in update mode). `produce_plan` starts an async `document_update` draft (pass `redraft: true` and optional one-off `instructions` to replace a pending/conflict/`no_changes` draft; unconfirmed private-source direct drafts fall back to a pending approval proposal with `error_code: "private_source_disclosure_required"` instead of failing with 409); in `generate_cycle_content` / `get_cycle_generation`, approval-mode update steps report `status: "skipped"`, `reason: "needs_review"`.
 

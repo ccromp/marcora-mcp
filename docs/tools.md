@@ -1838,7 +1838,7 @@ You must provide either `content` or `instructions` (not both).
 | `ai_provider` | string | No | Quick only: which model family writes the document. Allowed values and default are in the tool's input schema. Ignored with `multi_model` |
 | `plan_id` | string (uuid) | No | Plan UUID from `create_plan`, `list_plans`, or `get_plan` (use `plan_uuid`, not the integer id). Associates the new content with the plan and triggers an automatic stage transition to `In_Process`. Auto-linking only applies when used with `blueprint_uuid`. Do not pass if the plan is in `Complete` stage — call `update_plan` with `target_stage=Accepted` first |
 | `project_id` | string | No | Project to associate this content with |
-| `category_id` | integer | No | Content category ID |
+| `category_id` | integer | No | Content category ID from `list_content_categories`; files the document under it. With `instructions` and no `blueprint_uuid`, the category's system prompt introduction also guides the writing. With `content` it is organizational only; with `blueprint_uuid` the blueprint's category is used |
 | `collection_ids` | array | No | Context collection IDs to include |
 | `dimension_option_ids` | array | No | Targeting dimension option IDs |
 | `use_extended_thinking` | boolean | No | Quick only: whether the model reasons at length before writing. Default `true`; slower and can use more Studio Credits. Pass `false` for a faster run. Ignored with `multi_model` |
@@ -2743,7 +2743,7 @@ Create a reusable content playbook — an ordered template of content-plan items
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `plan_ids` | uuid[] | No | Existing plan UUIDs to capture as ordered template items. Use this or `items`, never both; `name` is then optional |
-| `name` | string | Yes | Playbook name |
+| `name` | string | Conditional | Playbook name. Required when authoring from scratch with `items`; optional with `plan_ids` |
 | `description` | string | No | Free-text description |
 | `visibility` | string | No | `team` (default) or `private` |
 | `anchor_date` | string | No | Optional `YYYY-MM-DD` reference date the playbook is built around (a launch, event, campaign kickoff). Persisted on the playbook; each item's `offset_days` counts from it, and it becomes the default anchor when instantiating. Leave off for an evergreen/undated template |
@@ -2886,7 +2886,7 @@ Dismiss a call or workflow playbook suggestion so it will not be suggested again
 
 ### Playbook cycles
 
-A **cycle** is a running instance of a playbook: `instantiate_playbook` creates one, with one step (a plan) per playbook item. These ten tools read and drive cycles. A step is identified by its `plan_uuid`.
+A **cycle** is a running instance of a playbook: `instantiate_playbook` creates one, with one step (a plan) per playbook item. These tools read and drive cycles. A step is identified by its `plan_uuid`.
 
 ---
 
