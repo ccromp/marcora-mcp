@@ -2113,7 +2113,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 
 Check publish status, publish a content document to a connected app destination, update all linked copies, or link an existing external copy (`mode`: `status`, `publish`, `update_everywhere`, or `link`).
 
-> **Setup is app-only:** publish destinations can only be set up in the Marcora app (`https://app.marcora.ai/workflows`), not over MCP. Collaborators are refused.
+> **Setup is app-only:** publish destinations are set up in the Marcora app, usually from a document's Publish panel (see `setup_url` in `status`), not over MCP. Collaborators are refused.
 
 > **First-run approval & `publish_unrecorded`:** when a publish is `awaiting_approval`, it waits for a person to approve in Marcora (`link_url`). Do **not** retry or publish again. When a publish reports `publish_unrecorded` (sent to the app but not recorded), do **not** publish again; link the existing copy (`mode: "link"` or in Marcora).
 
@@ -2735,7 +2735,7 @@ Fetch one content playbook by id, including its full ordered list of items.
 
 Create a reusable content playbook — an ordered template of content-plan items ("save a repeatable content sequence"). Provide a name and, optionally, the ordered items; each item becomes one content plan when the playbook is instantiated.
 
-**From plans you already ran:** pass `plan_ids` (the plan UUIDs, in order) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into ordered playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `use_cycle_source`, `document_update` and links to earlier plans in the selection carry over. Targeting (dimension options) and context collections are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
+**From plans you already ran:** pass `plan_ids` (the plan UUIDs, in order) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into ordered playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `use_cycle_source`, `document_update` and links to earlier plans in the selection carry over. Targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
 
 **Parameters:**
 

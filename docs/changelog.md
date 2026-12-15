@@ -2,7 +2,17 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## 2026-12-15 (Docs corrections)
+
+### Skill → v0.8.23 · plugin → v1.3.23
+
+### Changed
+
+- **`publish_content` setup wording corrected (docs only, no tool change):** publish destinations are set up in the Marcora app, usually from a document's Publish panel (the `setup_url` in `status` links to it), not over MCP.
+- **`create_playbook` with `plan_ids`, what is copied (docs and skill only, no tool change):** targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`.
+
 ## 2026-12-14 (Reference library curators, ten tool merges)
+
 
 ### Skill → v0.8.22 · plugin → v1.3.22
 
