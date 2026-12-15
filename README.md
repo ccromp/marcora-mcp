@@ -156,7 +156,6 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context Intelligence | `update_ci_finding_status` | Acknowledge, dismiss, resolve, decline, or undecline a finding |
 | Context Intelligence | `answer_finding_question` | Answer an open question finding (`apply`, `edit`, `leave_out`, `library_right`, `this_right`, `both_right`) |
 | Context Intelligence | `undo_finding_fix` | Revert an applied Marcora fix when `can_undo` is true |
-| Context Intelligence | `trigger_health_audit_scan` | Start a library-wide context health audit |
 | Content Grounding | `check_content_grounding` | Check a document's claims against your context library |
 | Content Grounding | `get_grounding_result` | Read a grounding scan's result (poll with `scan_id`) |
 | Content Grounding | `apply_finding_fix` | Apply queued auto-fixes synchronously (`applied[]`) or grounding/legacy fixes async (`jobs[]`) |
