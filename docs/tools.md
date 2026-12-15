@@ -44,7 +44,7 @@ Returns profile, enabled team memberships (`teams[]`), Studio Credits, subscript
 
 Invite someone to the specified Marcora team (`team_id`) by email. An invitation email is sent automatically, and the response also returns the exact invite link so you can share it directly (e.g. paste it to the person in Slack).
 
-Roles: **creator** (a full team member who can create and edit content), **admin** (a team administrator), and **collaborator** (a project-scoped member who only works inside one project). Brand-new invitees get a sign-up link; people who already have a Marcora account and still belong to an active team get a login link and see the invitation in-app after they log in; people who have an account but no active team (e.g. a removed teammate) get a sign-up link to rejoin with their existing password.
+Roles: **creator** (a full team member who can create and edit content), **admin** (a team administrator), and **collaborator** (a project-scoped member who only works inside one project). Brand-new invitees get a sign-up link; people who already have a Marcora account and still belong to an active team get an invitation page link (a page that accepts the invitation) and also see the invitation in-app after they log in; people who have an account but no active team (e.g. a removed teammate) get a sign-up link to rejoin with their existing account.
 
 > **Who can invite whom.** You must be an **admin** on `team_id` to invite an admin or a creator (admins can invite any role). A **creator** can invite collaborators only. `viewer` and `collaborator` team roles cannot invite anyone (including collaborator invites).
 
@@ -65,12 +65,12 @@ Roles: **creator** (a full team member who can create and edit content), **admin
 |---|---|---|
 | `outcome` | string | `invited` (an invitation email was sent) or `added_to_project` (an existing teammate invited as `collaborator` was added straight to the project) |
 | `emailed` | boolean | True when an invitation email was sent |
-| `invite_link` | string \| null | The exact link to share directly — the sign-up link (with the project deep-link when a project was given) for new users and for existing users with no active team, or the login URL for existing users who still belong to an active team. `null` when no invitation was sent |
+| `invite_link` | string \| null | The exact link to share directly. New users, and existing users with no active team, get the sign-up link (with the project deep-link when a project was given; returning users rejoin with their existing account). Existing users who still belong to an active team get an invitation page link (with `project_id` when a project was given). `null` when no invitation was sent |
 | `message` | string | Human-readable summary of what happened |
 | `email` | string | The invited email address |
 | `role` | string | `admin`, `creator`, or `collaborator` |
 | `project_id` | string \| null | Project the invitee was added to / pointed at, if any |
-| `existing_user` | boolean \| null | True if the email already had a Marcora account. Such a user gets the login link if they still belong to an active team, or the sign-up link to rejoin if they have none (e.g. a removed teammate). False for a brand-new user (sign-up link) |
+| `existing_user` | boolean \| null | True if the email already had a Marcora account. Such a user gets an invitation page link if they still belong to an active team, or the sign-up link to rejoin if they have none (e.g. a removed teammate). False for a brand-new user (sign-up link) |
 | `invitation_id` | integer \| null | ID of the created/reused invitation, when one was sent |
 | `invite_token` | string \| null | Invitation token, when one was sent |
 | `team` | object | `{ id, name }` — the team this invitation applied to |
