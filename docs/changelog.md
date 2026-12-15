@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (publish_content setup wording)
+
+### Changed
+
+- **`publish_content` setup wording corrected (docs only, no tool change):** publish destinations are set up from a document's Publish panel in the Marcora app (the `setup_url` in `status` links to it), not from the Workflows page. Matches the shipped tool description.
+
 ## Unreleased (Context Intelligence on paid plans)
 
 ### Removed

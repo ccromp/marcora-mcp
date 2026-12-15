@@ -2182,7 +2182,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 
 Check publish status, publish a content document to a connected app destination, update all linked copies, or link an existing external copy (`mode`: `status`, `publish`, `update_everywhere`, or `link`).
 
-> **Setup is app-only:** publish destinations can only be set up in the Marcora app (`https://app.marcora.ai/workflows`), not over MCP. Collaborators are refused.
+> **Setup is app-only:** publish destinations can only be set up from a document's Publish panel in the Marcora app (see `setup_url` in `status`), not over MCP. Collaborators are refused.
 
 > **First-run approval & `publish_unrecorded`:** when a publish is `awaiting_approval`, it waits for a person to approve in Marcora (`link_url`). Do **not** retry or publish again. When a publish reports `publish_unrecorded` (sent to the app but not recorded), do **not** publish again; link the existing copy (`mode: "link"` or in Marcora).
 
