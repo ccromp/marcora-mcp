@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (invite_user link wording)
+
+### Changed
+
+- **`invite_user`: `invite_link` for an existing user who still belongs to an active team is now their invitation page link, not the login page.** It opens a page that accepts the invitation (with `project_id` when a project was given), the same link the invitation email carries. New users and existing users with no active team still get the sign-up link. No tool name, input or output field changed; the `invite_link` and `existing_user` descriptions now say this.
+
 ## Unreleased (publish_content setup wording)
 
 ### Changed
