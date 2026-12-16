@@ -50,6 +50,8 @@ Roles: **creator** (a full team member who can create and edit content), **admin
 
 > **`project_id` is verified as a writable project in `team_id` for all invite roles.** Required for a **collaborator** — it's the project they'll collaborate on, and an existing active teammate is added straight to that project (`outcome: "added_to_project"`, `invite_link: null`), or fails if they are already on it or have a pending invite. Optional for a **creator/admin** (`project_id` adds them to that project on acceptance and deep-links their invite); for `admin`/`creator`, an email that is already an active teammate or already has a pending invite always fails cleanly (never adds them directly to a project).
 
+**Before the first invitation**, call with `preview: true`: nothing is sent, and `what_they_will_see` says what the new person will be able to see, so the assistant can tell you first.
+
 **Parameters:**
 
 | Parameter | Type | Required | Description |
@@ -58,12 +60,14 @@ Roles: **creator** (a full team member who can create and edit content), **admin
 | `email` | string | Yes | Email address of the person to invite (validated with the same rules as in-app invites) |
 | `role` | string | Yes | `admin`, `creator`, or `collaborator` |
 | `project_id` | string | Conditional | Project UUID (from `list_projects`). Required for `collaborator`; optional for `creator`/`admin` |
+| `preview` | boolean | No | `true` sends nothing and returns `what_they_will_see` |
 
 **Output:**
 
 | Field | Type | Description |
 |---|---|---|
-| `outcome` | string | `invited` (an invitation email was sent) or `added_to_project` (an existing teammate invited as `collaborator` was added straight to the project) |
+| `what_they_will_see` | object | From `preview`, and from the first invitation on a one-person account: `first_person`, `role`, `reference_items_count`, `shared_documents`, `private_documents_count`, `workflows_needing_choice` (not listed for ChatGPT), `project` |
+| `outcome` | string | `preview` (nothing sent), `invited` (an invitation email was sent) or `added_to_project` (an existing teammate invited as `collaborator` was added straight to the project) |
 | `emailed` | boolean | True when an invitation email was sent |
 | `invite_link` | string \| null | The exact link to share directly. New users, and existing users with no active team, get the sign-up link (with the project deep-link when a project was given; returning users rejoin with their existing account). Existing users who still belong to an active team get an invitation page link (with `project_id` when a project was given). `null` when no invitation was sent |
 | `message` | string | Human-readable summary of what happened |
@@ -279,6 +283,8 @@ Add a published Marcora Collection to the current user's library so its items ca
 ---
 
 ### `add_context`
+
+> **One-person accounts:** while you are the only person on the account, assistants don't ask about Private or Team, and text written after reading your Private material is saved Private.
 
 Add a new context item to your reference library or to one or more context collections. Context items are reference materials that power AI generation — they help the AI produce more accurate, on-brand, and relevant content.
 
@@ -1053,8 +1059,8 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `dimension_option_ids` | array | No | Targeting dimension option IDs that bias relevancy toward an audience / persona / industry |
 | `context_rag_ids` | array | No | Previously returned chunk IDs to exclude (for pagination) |
 | `include_brand_foundation` | boolean | No | Default `true`: the response includes the team's Brand Foundation. Pass `false` on follow-up calls in the same conversation (and on pages after the first when paginating) so it isn't re-sent each time |
-| `include_only_me` | boolean | No | Default `false`: only Team items are searched. `true` also searches your own Private items, including Private calls, and items and calls filed in private projects you can read, including those created by other project members; never another member's Private items. Default `false` leaves private-project items and calls out |
-| `calls` | object | No | Also search the team's calls: `{ date_from, date_to, kinds, companies }`, every field optional (dates `YYYY-MM-DD` or ISO 8601; `kinds` from `customer`, `external`, `team_meeting`, `one_on_one`, `recorded`; `companies` match the whole company name ignoring case and spaces, and empty or non-text values are refused; `{}` is every call you may use). Each call carries its date, kind and company in its heading. Only Team calls outside private projects come back, never a teammate's Private call; `include_only_me: true` adds your own Private calls and calls filed in private projects you can read. Cannot be combined with `only_these_collections: true` |
+| `include_only_me` | boolean | No | Leave unset: your own Private items are searched only while you are the only person on the account. `true` also searches your own Private items, including Private calls, and items and calls filed in private projects you can read, including those created by other project members; never another member's Private items. `false` leaves them out |
+| `calls` | object | No | Also search the team's calls: `{ date_from, date_to, kinds, companies }`, every field optional (dates `YYYY-MM-DD` or ISO 8601; `kinds` from `customer`, `external`, `team_meeting`, `one_on_one`, `recorded`; `companies` match the whole company name ignoring case and spaces, and empty or non-text values are refused; `{}` is every call you may use). Each call carries its date, kind and company in its heading. With others on the account only Team calls outside private projects come back by default, never a teammate's Private call; `include_only_me` adds your own Private calls and calls filed in private projects you can read. Cannot be combined with `only_these_collections: true` |
 | `include_project_brief` | boolean | No | Default `true`. When `project_id` is given, also returns that project's brief as a top-level `project_brief` block. Leave it `true` (or omit it) on the **first** call for a project in a conversation; set `false` on later calls for the same project so the brief isn't re-sent. Ignored when `project_id` is omitted |
 
 **Output:**
@@ -3372,6 +3378,7 @@ Create a new workflow template for the specified team (`team_id`). New workflows
 | `allowed_tools` | array | **Yes** | **Required, non-empty.** The tools the runner agent is instructed to use when the workflow runs. A workflow cannot be created without an explicit allowlist. Prefer tight allowlists, especially for scheduled runs |
 | `tags` | string[] | No | Optional tags |
 | `schedule_config` | object | No | Omit unless scheduling is requested. **Calendar mode v2 (preferred, DST-safe):** `{ "version": 2, "frequency": "daily"\|"weekly", "time": "HH:MM", "timezone": "<IANA zone>", "days": [0-6] }` — local 24-hour `HH:MM` and local weekdays (`0 = Sunday` … `6 = Saturday`; 1–7 distinct days for `weekly`, omit for `daily`); do not convert to UTC. **Legacy v1 / interval mode:** v1 `{ "frequency": "daily"\|"weekly", "hour": 0-23, "days_of_week": [0-6], "timezone": "<IANA zone>" }` (UTC `hour` and `days_of_week`) and interval mode (no `version: 2` or `hour`, optional `interval_hours`) remain accepted. Always saved Paused |
+| `confirm_solo_slack` | string | No | Only after a result asked the Slack question (`workflow_solo_slack_confirmation`) and you said yes: the value it returned |
 
 **Output:** The created workflow object — `id`, `team_id`, `created_by_user_id`, `name`, `description`, `status` (`inactive` by default), `inputs`, `steps`, `allowed_tools`, `tags`, `created_at`, `updated_at`, `link_url` — plus `next_step` (always present: what will and won't run, computed from what was saved — lead your reply with it) and, when a schedule was saved, `schedule` (`is_enabled: false`, and a plain-language `summary` to quote to the user). Use `id` as `workflow_id` in the other workflow tools.
 
@@ -3404,6 +3411,7 @@ Partial update of a workflow — only the keys you send mutate; unspecified keys
 | `inputs` | object | No | Replacement input schema |
 | `allowed_tools` | array | No | Replacement list of the tools the runner agent is instructed to use. Overwrites the existing list |
 | `tags` | string[] | No | Replacement tags |
+| `confirm_solo_slack` | string | No | Only after a result asked the Slack question (`workflow_solo_slack_confirmation`) and you said yes: the value it returned |
 
 **Output:** The updated workflow object — `id`, `name`, `status`, `steps`, `inputs`, `allowed_tools`, `tags`, `updated_at`, `link_url` — plus `schedule` whenever the workflow has one, and `next_step` when this call set the status to Active or Turned off (what will and won't run afterwards; follow it).
 
@@ -3433,6 +3441,7 @@ Manually run a workflow now. Creates a run record and starts an automated agent 
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `workflow_id` | string (uuid) | Yes | UUID of the workflow to run |
 | `input_values` | object | No | Object matching the workflow's declared `inputs` schema. Pass `{}` or omit for workflows with no inputs. Read the workflow with `list_workflows` and its `workflow_id` first if unsure |
+| `confirm_solo_slack` | string | No | Only after a result asked the Slack question (`workflow_solo_slack_confirmation`) and you said yes: the value it returned |
 
 **Output:** The workflow run object.
 
@@ -3616,6 +3625,7 @@ Creates and optionally activates (`activation: "active"` sets workflow status Ac
 | `run_now` | boolean | No | Queue an immediate first-look run when `activation: "active"` (default `false`) |
 | `confirmation_token` | string | No | Short-lived (~1h) token from `preview_competitor_watch_setup`; required for `activation: "active"` or `run_now: true` |
 | `request_key` | string (uuid) | No | Optional UUID idempotency key for safe retries with identical inputs |
+| `confirm_solo_slack` | string | No | Only after a result asked the Slack question (`workflow_solo_slack_confirmation`) and you said yes: the value it returned |
 
 **Output:** `{ workflow, workflow_url, setup, trigger, triggers, initial_run_id, run_now, estimate, team }`. `run_now` carries `{ state, reason }` (`queued` \| `unavailable` \| `not_requested`). Present `workflow_url` verbatim.
 
