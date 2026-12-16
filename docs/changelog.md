@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (no private setting on ordinary context items)
+
+### Changed
+
+- **`add_context` wording and refusal:** `audience: "only_me"` is a call setting. An ordinary context item has no private setting; the refusal now says so and no longer suggests saving the text as a call. While a team reference library add waits for a curator, save to a project or a private collection to use it now. Behaviour is unchanged.
+
 ## Unreleased (invite_user link wording)
 
 ### Changed
