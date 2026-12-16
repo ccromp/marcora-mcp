@@ -281,7 +281,7 @@ Add a published Marcora Collection to the current user's library so its items ca
 
 Add a new context item to your reference library or to one or more context collections. Context items are reference materials that power AI generation — they help the AI produce more accurate, on-brand, and relevant content.
 
-> **Reference library curators.** When the team limits reference library changes to curators, a team reference library add by someone who is not a curator is not saved: the result is `{ saved: false, status: "pending_curator_approval", suggestion_id, link_url, message, suggestion }`. Do not retry; tell the user the item is waiting for curator approval (`link_url` opens the suggestion), or save it with `audience: "only_me"` or to a project to use it now. Curators, only-me and project adds, and teams without the limit are unchanged. These fields are additive: every other field keeps its meaning.
+> **Reference library curators.** When the team limits reference library changes to curators, a team reference library add by someone who is not a curator is not saved: the result is `{ saved: false, status: "pending_curator_approval", suggestion_id, link_url, message, suggestion }`. Do not retry; tell the user the item is waiting for curator approval (`link_url` opens the suggestion), or save it to a project or one of the user's private collections to use it now. Curators, private-collection and project adds, and teams without the limit are unchanged. These fields are additive: every other field keeps its meaning.
 
 You can supply the body in exactly one of four ways:
 
