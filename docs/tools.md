@@ -969,7 +969,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `project_id` | string (uuid) | No | **Additive** — ALSO searches that project's context alongside the general library (rejected when `only_these_collections: true`) |
 | `collection_ids` | array | No | **Additive** by default — ALSO searches those collections alongside the general library; set `only_these_collections: true` to search ONLY these positive integer collection IDs |
 | `only_these_collections` | boolean | No | Default `false`. When `true`, searches **strictly** the specified `collection_ids` and excludes the general Reference Library (requires non-empty positive integers in `collection_ids`; cannot be combined with `project_id` or `calls`) |
-| `dimension_option_ids` | array | No | Targeting dimension option IDs that bias relevancy toward an audience / persona / industry |
+| `dimension_option_ids` | array | No | Targeting option IDs that bias relevancy toward an audience / persona / industry / product / capability |
 | `context_rag_ids` | array | No | Previously returned chunk IDs to exclude (for pagination) |
 | `include_brand_foundation` | boolean | No | Default `true`: the response includes the team's Brand Foundation. Pass `false` on follow-up calls in the same conversation (and on pages after the first when paginating) so it isn't re-sent each time |
 | `include_only_me` | boolean | No | Leave unset: your own Private items are searched only while you are the only person on the account. `true` also searches your own Private items, including Private calls, and items and calls filed in private projects you can read, including those created by other project members; never another member's Private items. `false` leaves them out |
@@ -1507,14 +1507,14 @@ Returns all content categories available to your team. Categories organize bluep
 
 ### `list_targeting_dimensions`
 
-Returns targeting dimensions and their options for the specified team (`team_id`). Dimensions are categories (e.g. Buying Stage, Persona) with selectable options used to target content generation.
+Returns targeting dimensions and their options for the specified team (`team_id`). Dimensions are categories (e.g. Buying Stage, Persona, Product, Capabilities) with selectable options used to target content generation and to scope or boost context search. Product and capability options form a tree: each option's `parent_option_id` and `path` place it in that tree.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-**Output:** An object with a single `dimensions` key holding an array of dimensions. Each dimension has `id`, `name`, and an `options` array (each option `{ id, name }`). Pass option `id`s as `dimension_option_ids` to `create_content` to target generation.
+**Output:** An object with a single `dimensions` key holding an array of dimensions. Each dimension has `id`, `name`, and an `options` array. Each option has `id`, `name`, `parent_option_id` (the parent option's id, or `null` at the top level and in dimensions that are not a tree), `description` (what the option covers, or `null`) and `path` (the display chain from the top-level option down to this one, joined with ` › `, e.g. `Pipeline Pulse › CRM sync › HubSpot`; equal to `name` at the top level). Options are ordered by sort order, then id. Pass option `id`s as `dimension_option_ids` to `create_content` or `get_relevant_context`, or as `targeting_dimension_ids` on plans and playbooks, to target audiences, stages, products or capabilities.
 
 **Example prompts:**
 - "What targeting dimensions are available?"
@@ -1829,7 +1829,7 @@ You must provide either `content` or `instructions` (not both).
 | `project_id` | string | No | Project to associate this content with |
 | `category_id` | integer | No | Content category ID from `list_content_categories`; files the document under it. With `instructions` and no `blueprint_uuid`, the category's system prompt introduction also guides the writing. With `content` it is organizational only; with `blueprint_uuid` the blueprint's category is used |
 | `collection_ids` | array | No | Context collection IDs to include |
-| `dimension_option_ids` | array | No | Targeting dimension option IDs |
+| `dimension_option_ids` | array | No | Targeting option IDs (audience, persona, industry, product or capability) from `list_targeting_dimensions` |
 | `use_extended_thinking` | boolean | No | Quick only: whether the model reasons at length before writing. Default `true`; slower and can use more Studio Credits. Pass `false` for a faster run. Ignored with `multi_model` |
 | `confirm_private_sources` | string | No | Pass only after the user agrees. A write that would put **Private** material this session read into a team-visible document — or any write after the user lost access to a private source read in this session (or that source changed after the read) — is refused with a confirmation token; repeat the same call with that token here only once the user has said yes. The token covers only the items it names, for that document and that one write, and expires in 5 minutes |
 
@@ -2647,7 +2647,7 @@ Create a new content plan in the specified team (`team_id`).
 | `category_id` | integer | No | Content category ID (from `list_content_categories`) |
 | `reference_document_ids` | uuid[] | No | Content UUIDs to associate as reference material |
 | `context_collection_ids` | integer[] | No | Integer collection IDs to pre-attach (from `list_context_collections`) |
-| `targeting_dimension_ids` | integer[] | No | Integer dimension option IDs to pre-attach (from `list_targeting_dimensions`) |
+| `targeting_dimension_ids` | integer[] | No | Integer targeting option IDs (audience, product or capability) to pre-attach (from `list_targeting_dimensions`) |
 | `source` | string | No | `user_added`, `cora_proactive`, `cora_requested`, `workflow`, or `playbook`. Default: `cora_requested`. Immutable after creation |
 | `source_metadata` | object | No | Contextual metadata (JSON). Immutable after creation |
 | `assigned_to` | integer | No | Integer user ID. Defaults to creator. Must be an enabled member of that team |

@@ -2,6 +2,13 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (targeting tree)
+
+### Changed
+
+- **`list_targeting_dimensions`:** each option now also carries `parent_option_id`, `description` and a display `path` (e.g. `Pipeline Pulse › CRM sync › HubSpot`), so product and capability options show as a tree. Additive: `id` and `name` are unchanged and options keep their sort order.
+- **`dimension_option_ids` and `targeting_dimension_ids`:** descriptions on `get_relevant_context`, `create_content` and the plan and playbook tools now say these IDs also cover products and capabilities.
+
 ## Unreleased (project brief audience)
 
 ### Changed

@@ -26,7 +26,7 @@ These are Marcora's core nouns. Internalize them before calling any tool.
 
 - **Context Collection** — A folder for organizing reference items. Optional. Can be private to the creator or shared with the team. A context item can belong to multiple shared team collections at once (`collection_ids`, `collections`, with `collection_id` set to the primary home collection). A project can have **default collections** automatically attached to its generations.
 
-- **Targeting dimension** — A categorical attribute (Buying Stage, Persona, Industry, Product Line). Each has selectable **options** (e.g. Persona: VP Marketing, Director of Sales). Pass *option* IDs (not dimension IDs) as `dimension_option_ids` to shape generation for an audience.
+- **Targeting dimension** — A categorical attribute (Buying Stage, Persona, Industry, Product Line). Each has selectable **options** (e.g. Persona: VP Marketing, Director of Sales). Product and Capabilities dimensions are a tree: `list_targeting_dimensions` gives each option a `parent_option_id` and a `path` (e.g. `Pipeline Pulse › CRM sync`). Pass *option* IDs (not dimension IDs) as `dimension_option_ids` to shape generation, or boost context search, for an audience, product or capability.
 
 - **Content category** — A taxonomy slot for blueprints and content (GTM Strategy, Product Launch, Sales Enablement). Required when creating a blueprint, optional when creating content. When Marcora writes from `instructions` without a Blueprint, the category's system prompt introduction also guides the writing; with `content` it only files the document, and a Blueprint run uses the Blueprint's category.
 
