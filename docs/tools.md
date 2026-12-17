@@ -2392,7 +2392,7 @@ Create a new project for organizing content and context into a workstream. Optio
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `name` | string | Yes | Project name |
-| `visibility` | string | No | `team` (default) makes the project visible to team Admins, Creators, and Viewers as well as anyone added to the project; `private` limits it to explicit project members (the creator is added automatically) |
+| `visibility` | string | No | `team` (default) makes the project visible to team Admins, Creators, and Viewers as well as anyone added to the project; `private` limits it to explicit project members (the creator is added automatically). The project's brief is readable by the same people: the whole team for `team`, only project members for `private` |
 | `project_brief_content` | string | No | Finished brief text to save directly as the project brief (no AI, no Studio Credits). Takes precedence over `project_brief_instructions` |
 | `project_brief_instructions` | string | No | Prompt describing the brief to auto-generate with AI (uses Studio Credits). Mutually exclusive with `project_brief_content`, which takes precedence |
 | `style_profile_id` | string (uuid) | No | A `profile_id` from `style_profiles` in `get_brand_foundation`: the project then writes by that style profile. An empty string or null is ignored. Needs Admin, Editor or Creator. Refused (the project is not created) while Style rules are off for the team, or with 409 `style_schema_unavailable` when assignment is not available yet |
@@ -2417,6 +2417,8 @@ Create a new project for organizing content and context into a workstream. Optio
 ### `update_project`
 
 Update mutable fields on an existing project (name, visibility, status, project brief). Uses PATCH semantics — only fields you pass are changed; omit a field to leave it unchanged.
+
+**Brief rules.** A Team project's brief is readable by the whole team; a Private project's only by its members. A Team project's brief can't be set to Private or Project-level: make the project Private instead. On a team with other members, only a document's author can make their own Private document a Team project's brief (it lets the whole team read it): the call is refused, with a sentence saying what to do, until the user agrees and the document is set to `team` with `update_content`. Making a Private project Team while its brief is a Private document, and releasing a brief's private sources, are done by the user in the Marcora app.
 
 **To read the existing brief instead of replacing it, don't come here.** `list_projects` with `project_id` returns the brief as a `project_brief` block with an excerpt, and `get_content` with that block's `content_id` returns the full body. Read it before you change it: the brief is the project's authoritative statement of premise and structural decisions, and replacing it blind discards them.
 

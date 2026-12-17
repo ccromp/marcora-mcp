@@ -2,6 +2,15 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (project brief audience)
+
+### Changed
+
+- **`create_project`:** a brief saved with `project_brief_content` now keeps the project's audience (Team in a Team project, Private in a Private one) instead of failing with a conflict in a Team project. If the brief can't be saved the project is removed, as with `project_brief_instructions`.
+- **`update_project`:** sends only the fields you pass, so a plain rename no longer counts as a fresh visibility or brief choice. On a team with other members, setting your own Private document as a Team project's brief is refused until the user agrees and the document is set to `team`; the refusal says so. Refusals about a brief's audience or private sources are worded for an agent and never ask for a confirmation parameter.
+- **`invite_user`:** adding a member to a Private project whose brief draws on its author's unreleased private material now tells the author to add them in the Marcora app.
+- **Descriptions and guide:** state who can read a project's brief (Team project: the whole team; Private project: its members) and that a Team project's brief can't be Private or Project-level.
+
 ## Unreleased (Style rules, tools)
 
 ### Added

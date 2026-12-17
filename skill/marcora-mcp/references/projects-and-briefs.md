@@ -13,7 +13,7 @@ Read this before creating a project, setting or editing a project brief, renamin
 **Steps.**
 1. Ask the user whether to seed the brief now (written by Marcora from a prompt via `project_brief_instructions`, or their own finished text via `project_brief_content`) or set up empty (and add a brief later via Workflow 2). Both paths are fine.
 2. **State your plan.**
-3. `marcora:create_project` with `name`, optional `visibility` (`team` default | `private`), optional `project_brief_instructions` or `project_brief_content` (if both are sent, `project_brief_content` wins; `project_brief_instructions` uses Studio Credits). When a brief is created, the response includes `project_brief: {name, content_id}` — save the `content_id` so the user can edit the brief later via `update_content`.
+3. `marcora:create_project` with `name`, optional `visibility` (`team` default | `private`), optional `project_brief_instructions` or `project_brief_content` (if both are sent, `project_brief_content` wins; `project_brief_instructions` uses Studio Credits). The brief is saved with the project's audience: readable by the whole team in a Team project, by its members only in a Private one. When a brief is created, the response includes `project_brief: {name, content_id}` — save the `content_id` so the user can edit the brief later via `update_content`.
 4. Offer to add project context items next ("Want to add research / competitor materials to this project's context?").
 
 **Output to user.** "Project created: [link]."
@@ -107,9 +107,13 @@ The brief is the project's authoritative statement of premise, scope and the str
 
 ---
 
-## E7 — A private document as a project brief
+## E7 — Who can read a project's brief, and refusals when you set one
 
-When `update_project` sets a private Content item as a project's brief, Marcora automatically makes it visible to the project's members. You don't need to change its privacy yourself.
+- In a **Team** project everyone on the team can read the brief. In a **Private** project only its members can. "Project" visibility on a document means project members, and on a Team project any admin or creator can join.
+- A Team project's brief can't be set to Private or Project-level (`update_content` is refused). To limit who reads it, make the project Private instead: that limits the brief to the project's members.
+- Only a document's **author** can turn their own Private document into a Team project's brief, because that lets the whole team read it. On a team with other members, `update_project(project_brief_id=…)` with your user's own Private document is refused until the user agrees. Tell the user the document is Private and that making it the brief lets the whole team read it, ask whether to go ahead, then set the document to `team` with `update_content` and call `update_project` again. If someone else wrote the document, the refusal names the author: ask them. (Someone working alone on an account has nobody to share with, and the call just succeeds.)
+- Two refusals can't be cleared with tools: making a Private project Team while its brief is a Private document (the user does that in the Marcora app, where a dialog asks them), and adding a member to a Private project whose brief draws on its author's unreleased private material (the author confirms in the Marcora app, or adds the person from the Members tab there). Relay the refusal's sentence to the user.
+- Inside the Marcora agent and workflow runs `update_content` isn't available, so for the document refusal above the user makes the change in the app.
 
 ---
 
