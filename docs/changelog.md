@@ -8,23 +8,6 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **While you are the only person on the account,** `get_relevant_context` searches your own Private items by default, writes and workflows made from Private material stay Private without a Private/Team question, and `invite_user` can show what a new person will see (`preview`). Workflow tools gain an optional `confirm_solo_slack` input. With anyone else on the account or invited, behaviour is unchanged.
 
-## Unreleased (no private setting on ordinary context items)
-
-### Changed
-
-- **`add_context` wording and refusal:** `audience: "only_me"` is a call setting. An ordinary context item has no private setting; the refusal now says so and no longer suggests saving the text as a call. While a team reference library add waits for a curator, save to a project or a private collection to use it now. Behaviour is unchanged.
-
-## Unreleased (invite_user link wording)
-
-### Changed
-
-- **`invite_user`: `invite_link` for an existing user who still belongs to an active team is now their invitation page link, not the login page.** It opens a page that accepts the invitation (with `project_id` when a project was given), the same link the invitation email carries. New users and existing users with no active team still get the sign-up link. No tool name, input or output field changed; the `invite_link` and `existing_user` descriptions now say this.
-
-## Unreleased (publish_content setup wording)
-
-### Changed
-
-- **`publish_content` setup wording corrected (docs only, no tool change):** publish destinations are set up from a document's Publish panel in the Marcora app (the `setup_url` in `status` links to it), not from the Workflows page. Matches the shipped tool description.
 
 ## Unreleased (Context Intelligence on paid plans)
 
@@ -36,18 +19,39 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **Context Intelligence is part of the paid plans:** teams on Free or in a trial get a readable refusal, document grounding included. The monthly Context Intelligence limit no longer exists.
 
-## Unreleased (Reference library curators)
+## 2026-12-17 (invite_user invitation link, add_context linked reference)
+
+### Skill → v0.8.24 · plugin → v1.3.24
+
+### Changed
+
+- **`invite_user`: `invite_link` for an existing user who still belongs to an active team is now their invitation page link, not the login page.** It opens a page that accepts the invitation (with `project_id` when a project was given), the same link the invitation email carries. New users and existing users with no active team still get the sign-up link. No tool name, input or output field changed; the `invite_link` and `existing_user` descriptions now say this.
+- **`add_context` `content_id`: use an existing document as a linked reference.** The item is linked to the document, never a copy: edits show in both, and making the document Private again cuts the link and leaves a standalone version. A Private or not-yet-Ready document first returns `status: "confirmation_required"` with a `confirm_reference` value; repeat the call with it only after the user says yes. Never paste an existing document's text through `content` to add it.
+- **`add_context` wording and refusal:** `audience: "only_me"` is a call setting. An ordinary context item has no private setting; the refusal now says so and no longer suggests saving the text as a call. While a team reference library add waits for a curator, save to a project or a private collection to use it now. Behaviour is unchanged.
+
+## 2026-12-15 (Docs corrections)
+
+### Skill → v0.8.23 · plugin → v1.3.23
+
+### Changed
+
+- **`publish_content` setup wording corrected (docs only, no tool change):** publish destinations are set up in the Marcora app, usually from a document's Publish panel (the `setup_url` in `status` links to it), not over MCP.
+- **`create_playbook` with `plan_ids`, what is copied (docs and skill only, no tool change):** targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`.
+
+## 2026-12-14 (Reference library curators, ten tool merges)
+
+
+### Skill → v0.8.22 · plugin → v1.3.22
 
 ### Added
 
-- **Labels on context items and collections:** three new tools let you do what the app now does. `update_context_item_label` changes how Marcora uses one context item (`company_authoritative` = Company fact, `reference_material`, `unclassified`, or `automatic` to clear a person's label); `get_collection_label` reads a team collection's label and previews a change; `update_collection_label` sets or clears (`none`) the label of a whole collection, including `guidance_only` (guidance only, not used as facts or evidence), which is collection-only. `get_context_item` adds `category_label` and `list_context_collections` adds `content_category_default` (both additive). The same permissions apply as in the app (collaborators are refused; curator-only libraries refuse a non-curator with `library_curator_only`); an item whose label comes from its collection is refused and the message names the collection. Rescan your connector to pick up the new tools.
 - **Reference library curators:** when a team limits reference library changes to curators, a write by someone who is not a curator is not saved. `add_context`, `update_context` and `update_brand_foundation` return `{ saved: false, status: "pending_curator_approval", suggestion_id, link_url, message, suggestion }` (additive fields; tell the user it is waiting, do not retry; `only_me` or a project saves now), and `apply_finding_fix` lists the same shape per finding in a new `suggested[]` array (not in `applied[]` or `jobs[]`). `update_brand_foundation`'s pending `link_url` opens the suggestion. `create_context_collection`, `update_context_item_source`, `refresh_context_item_from_source`, `undo_finding_fix` and library-scoped fixes refuse a non-curator with `library_curator_only` naming up to five curators. Teams without the limit and curators are unchanged. Rescan your connector to pick up the new descriptions.
 
 ### Changed
 
 - **Ten tool pairs merged into single tools:** each list tool now also reads one item when you pass its id, and a few create/edit pairs became one call. `list_blueprints` (`blueprint_uuid`), `list_projects` (`project_id`), `list_workflows` (`workflow_id`), `list_ci_findings` (`finding_id`), `list_document_updates` (`update_id`), `list_setup_workflow_templates` (`template_key`) and `list_community_blueprints` (`blueprint_exchange_id`) replace their `get_blueprint`, `get_project`, `get_workflow`, `get_ci_finding`, `get_document_update`, `get_setup_workflow_template` and `get_community_blueprint_details` counterparts; omit the id to list. `create_playbook` now takes `plan_ids` (replacing `create_playbook_from_plans`; never combine it with `items`). `save_call_instruction` replaces `add_call_instruction` and `update_call_instruction` (no `instruction_id` adds; with it, edits, enables or disables). `resolve_document_update` with `decision` `"approve"` or `"discard"` replaces `approve_document_update` and `discard_document_update`. The old names keep working for 60 days; docs and the skill teach only the new names.
 - **`create_workflow` no longer accepts `status: "archived"`:** a workflow cannot be created archived, so the call now returns an input error and saves nothing. `active`, `inactive` (and the legacy `draft`) still work, and `update_workflow` still archives an existing workflow, so create it, then archive it with `update_workflow` (or in the app). This tightens a shipped tool's contract and edits its description, so reconnect or Rescan the connector after this release.
-- **`draft_lead_days` description corrected** on `create_playbook`, `create_playbook_from_plans`, `get_playbook` and `update_playbook`: they no longer say "0 when disabled or not yet customized" or "0 for existing schedules". The field is always present: 0 until a lead is set (and on steps that are not content steps), defaults to 3 when auto-generate is newly enabled without one, and a legacy enabled schedule with no stored lead reads 0.
+- **`draft_lead_days` description corrected** on `create_playbook`, `get_playbook` and `update_playbook`: they no longer say "0 when disabled or not yet customized" or "0 for existing schedules". The field is always present: 0 until a lead is set (and on steps that are not content steps), defaults to 3 when auto-generate is newly enabled without one, and a legacy enabled schedule with no stored lead reads 0.
 
 ## 2026-12-12 (Automatic call import)
 

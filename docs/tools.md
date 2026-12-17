@@ -201,7 +201,6 @@ Returns all context collections accessible to the current user. Collections orga
 | `item_count` | integer | Number of distinct context items in this collection (whether primary or secondary) |
 | `source` | string | `team` (the team's own collection) or `marcora_collection` (a published Marcora Collection in the user's library). Use `id` with `add_context` / `update_context` for `team` collections only |
 | `marcora_collection_id` | integer \| null | Published Marcora Collection ID when `source` is `marcora_collection`; `null` for a team collection |
-| `content_category_default` | string \| null | The label set on the whole collection: `company_authoritative` (Company fact), `reference_material` (Reference material) or `guidance_only` (guidance only, not used as facts or evidence); `null` when the collection sets no label. Change it with `update_collection_label` |
 | `link_url` | string | Direct URL to view this collection in the Marcora app |
 
 **Example prompts:**
@@ -290,8 +289,9 @@ Add a new context item to your reference library or to one or more context colle
 
 > **Reference library curators.** When the team limits reference library changes to curators, a team reference library add by someone who is not a curator is not saved: the result is `{ saved: false, status: "pending_curator_approval", suggestion_id, link_url, message, suggestion }`. Do not retry; tell the user the item is waiting for curator approval (`link_url` opens the suggestion), or save it to a project or one of the user's private collections to use it now. Curators, private-collection and project adds, and teams without the limit are unchanged. These fields are additive: every other field keeps its meaning.
 
-You can supply the body in exactly one of four ways:
+You can supply the body in one of these ways:
 
+- **`content_id`** — use a document that is **already in Marcora** as a reference (the app's "Use as reference"). It creates a **linked** context item: the same document, not a copy, so edits in either place show in both, and making the document Private again cuts the link and leaves a standalone version behind. Never paste an existing document's text through `content` to add it, including after a refusal. `name` is not needed (the item takes the document's title), `audience` accepts only `"team"`, and the call fields do not apply. If the document is Private or not yet Ready, the first call changes nothing and returns `{ status: "confirmation_required", changes, confirm_reference, message }`: ask the user that as one question, and only after an explicit yes repeat the same call with `confirm_reference` set to the returned value (valid 30 minutes, for that document and placement). Collaborators cannot use this.
 - **`content`** — paste Markdown or HTML directly (full documents or fragments). Pass HTML as-is with no conversion first: the server cleans it to Markdown before saving (headings including font-size headings, bold/italic, links, lists, and tables kept; fonts, colours, classes, and scripts dropped; images stripped; stray styling tags removed from Markdown; clean Markdown stored unchanged; code never touched). Content that is empty after cleaning or over 2,000,000 characters is refused with nothing saved. Best for short or hand-authored material. Creates a `manual` item (or a call transcript when saved as a call).
 - **`import_url`** — pass a public URL to import **once**. The backend fetches it and converts it to clean markdown server-side using AI main-content extraction (it isolates the primary page or article body and drops navigation and boilerplate), then stores that markdown as a **static snapshot**. The item is **not** refreshable. Use for one-off imports — a presigned-link export (e.g. a Google Doc, or a connected-app sandbox), a competitor's blog post, or anything you'd otherwise have to pull into your own conversation just to forward. The call waits for the import, up to about 25 seconds. If the page loads in that time, it returns the new item's `id` with `import_status: "ready"` (the body is not in this response; `get_context_item` returns it). If the page can't be read, it returns an error and nothing is added; the error says why (undecoded/binary bodies are rejected before saving as `<domain>: This page has too little readable text to save as a context item. Nothing was added.`, and DNS or unreachable-domain failures return `<domain>: This site could not be reached. Check the URL and try again. Nothing was added.`). If the import is still running after 25 seconds, it returns `import_status: "processing"` and the content lands a moment later: poll `get_context_item` until `import_status` is `"ready"`. A failure after that point shows up as an in-app notification, and no item is saved.
 - **`connected_webpage_url`** — pass a URL to track as a live **web page**. The backend fetches the page, stores it as a `webpage` context item, and **remembers the URL** so it can be re-pulled later (via `update_context` `refresh_webpage`, or the refresh button in the Marcora web app). Use this for the customer's own pages and any page you want to keep current. If the same URL is already tracked, the existing item is **updated in place** (no duplicate) and its stored content is **overwritten** with the fresh fetch. The call waits up to about 25 seconds for the page, the same way `import_url` does: `import_status: "ready"` on success, an error on failure (nothing is added for a new URL, and a tracked URL keeps its saved copy), or `"processing"` if it is still running. Because of that overwrite, `add_context` is marked as a destructive tool.
@@ -328,6 +328,8 @@ To check whether an app is connected, or to get its Connect link before importin
 | `call_kind` | string | No | Calls only: `customer`, `external`, `team_meeting`, `one_on_one`, or `recorded`. Omit to work it out from who spoke |
 | `call_company` | string \| null | No | Calls only: the other company on the call (`null` for none). Omit to take the company from the transcript |
 | `import_from` | object | Conditional | `{ toolkit, call_ids }`: `toolkit` is `fathom`, `gong`, `fireflies`, `googlemeet` or `wispr_flow_mcp`; `call_ids` is 1 to 10 of the app's own call ids, each once. Takes the place of the three body inputs above |
+| `content_id` | string (uuid) | Conditional | An existing document to use as reference, by its `content_id` (from `list_content` or `get_content`). Creates the same linked item as the app's "Use as reference" button: one document, no copy. The item takes the document's title. `audience`: only `team`. A Private document is shared with the team, and one not yet Ready is marked Ready, only after you confirm with `confirm_reference`. Collaborators cannot do this |
+| `confirm_reference` | string | No | Only with `content_id`, and only after the user has explicitly said yes to the question in a `confirmation_required` result: the `confirm_reference` value that result returned. Repeat the same call with it (valid 30 minutes, for that document and placement) |
 
 > **Placement rule:** a context item is either in the **Reference Library** (`collection_ids: []`, `collection_id: null`) or in **one or more collections** (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both. Private collections and call transcripts stay single-collection and cannot be combined with other collections, and Library source collections are added as secondary collections only via Library authoring.
 
@@ -347,6 +349,8 @@ To check whether an app is connected, or to get its Connect link before importin
 | `project_id` | string \| null | Project association (null if none) |
 | `audience` | string | Who can see the saved item: `"team"`, `"project_members"`, or `"only_me"`. Returned on every successful save (ordinary items and calls), whether or not `audience` was passed |
 | `link_url` | string | Direct URL to view this context item in the Marcora app. Contains the item's IDs and is the working URL for it |
+| `status` | string | Present only when nothing was saved: `pending_curator_approval` (sent to the reference library curators; do not retry) or `confirmation_required` (ask the user, then repeat with `confirm_reference`) |
+| `confirm_reference` | string | Present only with `confirmation_required`: pass it back with the same call after the user says yes |
 | `saved_as_call` | boolean | True when saved as a call |
 | `call` | object | Present only on call items: `{ audience, company, date, kind, people, summary_status }`. The summary is written after the save; `call.summary_status` shows where it is, and `get_context_item` returns the summary once ready |
 | `message` | string | Calls only: where it went and who can see it |
@@ -699,7 +703,6 @@ The IDs you pass here can come from `list_context_items`, `list_projects({ team_
 | `collection_ids` | array (integer) | All accessible collection IDs this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
-| `category_label` | object | How Marcora uses this item: `category` (`company_authoritative` = Company fact, `reference_material`, `guidance_only` = guidance only, not used as facts or evidence, or `null` = Unclassified), `source` (`automatic`, `human`, `collection` or `unknown`), `reason`, `labeled_by` (`{id, name}` when a person set it), `labeled_at`, `collection` (`{id, name}` when a collection sets it) and `collections_disagree`. Change it with `update_context_item_label` |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
 | `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check, up to about 15 minutes old), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in). See `import_app_documents` |
@@ -709,105 +712,6 @@ The IDs you pass here can come from `list_context_items`, `list_projects({ team_
 **Example prompts:**
 - "Pull the full content of my brand voice guide"
 - "Show me what's actually in that competitor analysis context item"
-
----
-
-### `update_context_item_label`
-
-Changes how Marcora uses one context item: `company_authoritative` (shown in the app as Company fact: can be used as a fact about the company), `reference_material` (Reference material: background and outside material, not claimed as the company's own), `unclassified`, or `automatic`, which clears a label a person set so Marcora decides again. Read the current label as `category_label` on `get_context_item`. Content that relies on the item is re-checked afterwards, as after an edit.
-
-**When to use it:** when the user says an item is (or is not) a fact about their own company, or wants Marcora to stop using a person-set label. `guidance_only` can't be set on a single item: it is set on a whole collection with `update_collection_label`.
-
-**Who can use it:** the same people who can edit the item (an admin, editor or creator who can read it); a collaborator or viewer is refused. If the team limits reference library changes to curators, a non-curator is refused with `library_curator_only`.
-
-**Refusals that say what to do:** an item whose label comes from its collection is refused and names the collection (change it with `update_collection_label`, or move the item). Calls and call-derived summaries are always reference material; the only change allowed is a call set to guidance only going back to `reference_material` or `automatic`. `automatic` is refused when no person set the label.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `context_item_id` | string (uuid) | Yes | The context item (from `list_context_items`, `get_context_item` or `get_relevant_context`) |
-| `label` | string | Yes | `company_authoritative`, `reference_material`, `unclassified`, or `automatic` |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `context_item_id` | string (uuid) | The item |
-| `category_label` | object | The item's label after the change, in the shape `get_context_item` returns |
-| `note` | string | What happens next |
-
-**Example prompts:**
-- "Mark our pricing page as a company fact"
-- "That competitor teardown is just reference material"
-- "Let Marcora decide the label for this item again"
-
----
-
-### `get_collection_label`
-
-Reads the label of a team collection (`content_category_default`: `company_authoritative`, `reference_material`, `guidance_only`, or `null` when the collection sets no label) and which of the items you can read disagree with it. `guidance_only` is shown to users as guidance only (not used as facts or evidence). Pass `preview_label` to see what a change would do before making it with `update_collection_label`: how many items would take the label and which would keep their own (for example, items also in another collection with a different label). Pass `operation_id` (from `update_collection_label`) to check a change that was still applying.
-
-**When to use it:** before changing a collection's label, to show the user what would change; or to check a change that was still applying. Counts cover only the items you can read. The preview needs the same permission as changing the label.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `collection_id` | integer | Yes | The team collection (id from `list_context_collections`) |
-| `preview_label` | string | No | A label to preview: `company_authoritative`, `reference_material`, `guidance_only` or `none` |
-| `operation_id` | string (uuid) | No | The `operation_id` returned by `update_collection_label` |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `collection_id` | integer | The collection |
-| `content_category_default` | string \| null | The collection's label, or `null` when the collection sets no label |
-| `disagree_item_count` | integer | Readable items that do not take the collection's label |
-| `disagree_items` | array | Up to 50 of them (`id`, `name`) |
-| `disagree_items_truncated` | boolean | `true` when there are more than 50 |
-| `preview` | object | Only with `preview_label`: `total_item_count`, `takes_label_count`, `keeps_own_label_count`, `keeps_own_label` (up to 50 items with a `reason`), `keeps_own_label_truncated`; previewing `none` returns `unlocking_item_count` instead |
-| `operation` | object | Only with `operation_id`: `operation_id`, `status` (`running`, `completed`, `failed`, `interrupted`, `expired`) and `error` |
-
-**Example prompts:**
-- "What label does the Pricing collection have, and what would changing it do?"
-
----
-
-### `update_collection_label`
-
-Sets or clears the label of a team collection so every item in it is used by Marcora the same way: `company_authoritative` (Company fact), `reference_material` (Reference material), `guidance_only` (guidance only, not used as facts or evidence), or `none` to clear it (items keep the label they have now; change them one at a time with `update_context_item_label`). An item that is also in another collection with a different label keeps its own, and while a collection sets the label, its items can't be changed one by one (change the collection, or move the item).
-
-**When to use it:** when the user wants a whole collection treated one way. Call `get_collection_label` with `preview_label` first to show what would change, and confirm before a change that affects many items.
-
-**Who can use it:** an admin, editor or creator; a collaborator is refused, and so is a non-curator when the team limits reference library changes to curators. System collections such as Calls can't be changed.
-
-**It applies in the background.** The tool waits up to about 20 seconds. If it is still running it returns `status: "running"` and an `operation_id`: check with `get_collection_label` and do not send the change again.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `collection_id` | integer | Yes | The team collection (id from `list_context_collections`) |
-| `label` | string | Yes | `company_authoritative`, `reference_material`, `guidance_only`, or `none` |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `collection_id` | integer | The collection |
-| `content_category_default` | string \| null | The label requested (`null` for `none`); final once `status` is `completed` |
-| `operation_id` | string (uuid) | The background operation |
-| `status` | string | `completed` (saved) or `running` (still applying) |
-| `note` | string | What happens next |
-
-**Example prompts:**
-- "Treat everything in the Product docs collection as company facts"
-- "Make the Competitor research collection guidance only"
 
 ---
 
@@ -1150,7 +1054,7 @@ Neither error returns any context or brief.
 
 ## Context Intelligence
 
-> **In ChatGPT** the three tools below appear as `list_context_intelligence_findings`, `get_context_intelligence_finding` and `update_context_intelligence_finding_status`. Everywhere else the names stay as documented here.
+> **In ChatGPT** the two tools below appear as `list_context_intelligence_findings` and `update_context_intelligence_finding_status`. Everywhere else the names stay as documented here.
 
 Context Intelligence is Marcora's automated review layer for your reference library. Health-audit, web-freshness, and impact-scan findings follow a **decide → queue → apply / decline → undo** lifecycle: Marcora either raises an open **question** for you to answer (`answer_finding_question`), queues a deterministic **`auto_fix`** (`apply_finding_fix` or `update_ci_finding_status` with `decline`/`undecline`), or lets you revert applied fixes (`undo_finding_fix`).
 
@@ -1913,7 +1817,7 @@ You must provide either `content` or `instructions` (not both).
 | `ai_provider` | string | No | Quick only: which model family writes the document. Allowed values and default are in the tool's input schema. Ignored with `multi_model` |
 | `plan_id` | string (uuid) | No | Plan UUID from `create_plan`, `list_plans`, or `get_plan` (use `plan_uuid`, not the integer id). Associates the new content with the plan and triggers an automatic stage transition to `In_Process`. Auto-linking only applies when used with `blueprint_uuid`. Do not pass if the plan is in `Complete` stage — call `update_plan` with `target_stage=Accepted` first |
 | `project_id` | string | No | Project to associate this content with |
-| `category_id` | integer | No | Content category ID |
+| `category_id` | integer | No | Content category ID from `list_content_categories`; files the document under it. With `instructions` and no `blueprint_uuid`, the category's system prompt introduction also guides the writing. With `content` it is organizational only; with `blueprint_uuid` the blueprint's category is used |
 | `collection_ids` | array | No | Context collection IDs to include |
 | `dimension_option_ids` | array | No | Targeting dimension option IDs |
 | `use_extended_thinking` | boolean | No | Quick only: whether the model reasons at length before writing. Default `true`; slower and can use more Studio Credits. Pass `false` for a faster run. Ignored with `multi_model` |
@@ -2188,7 +2092,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 
 Check publish status, publish a content document to a connected app destination, update all linked copies, or link an existing external copy (`mode`: `status`, `publish`, `update_everywhere`, or `link`).
 
-> **Setup is app-only:** publish destinations can only be set up from a document's Publish panel in the Marcora app (see `setup_url` in `status`), not over MCP. Collaborators are refused.
+> **Setup is app-only:** publish destinations are set up in the Marcora app, usually from a document's Publish panel (see `setup_url` in `status`), not over MCP. Collaborators are refused.
 
 > **First-run approval & `publish_unrecorded`:** when a publish is `awaiting_approval`, it waits for a person to approve in Marcora (`link_url`). Do **not** retry or publish again. When a publish reports `publish_unrecorded` (sent to the app but not recorded), do **not** publish again; link the existing copy (`mode: "link"` or in Marcora).
 
@@ -2810,7 +2714,7 @@ Fetch one content playbook by id, including its full ordered list of items.
 
 Create a reusable content playbook — an ordered template of content-plan items ("save a repeatable content sequence"). Provide a name and, optionally, the ordered items; each item becomes one content plan when the playbook is instantiated.
 
-**From plans you already ran:** pass `plan_ids` (the plan UUIDs, in order) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into ordered playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `use_cycle_source`, `document_update` and links to earlier plans in the selection carry over. Targeting (dimension options) and context collections are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
+**From plans you already ran:** pass `plan_ids` (the plan UUIDs, in order) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into ordered playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `use_cycle_source`, `document_update` and links to earlier plans in the selection carry over. Targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
 
 **Parameters:**
 
@@ -2818,7 +2722,7 @@ Create a reusable content playbook — an ordered template of content-plan items
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `plan_ids` | uuid[] | No | Existing plan UUIDs to capture as ordered template items. Use this or `items`, never both; `name` is then optional |
-| `name` | string | Yes | Playbook name |
+| `name` | string | Conditional | Playbook name. Required when authoring from scratch with `items`; optional with `plan_ids` |
 | `description` | string | No | Free-text description |
 | `visibility` | string | No | `team` (default) or `private` |
 | `anchor_date` | string | No | Optional `YYYY-MM-DD` reference date the playbook is built around (a launch, event, campaign kickoff). Persisted on the playbook; each item's `offset_days` counts from it, and it becomes the default anchor when instantiating. Leave off for an evergreen/undated template |
@@ -2961,7 +2865,7 @@ Dismiss a call or workflow playbook suggestion so it will not be suggested again
 
 ### Playbook cycles
 
-A **cycle** is a running instance of a playbook: `instantiate_playbook` creates one, with one step (a plan) per playbook item. These ten tools read and drive cycles. A step is identified by its `plan_uuid`.
+A **cycle** is a running instance of a playbook: `instantiate_playbook` creates one, with one step (a plan) per playbook item. These tools read and drive cycles. A step is identified by its `plan_uuid`.
 
 ---
 
