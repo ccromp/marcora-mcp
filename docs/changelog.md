@@ -2,6 +2,22 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## 2026-12-17 (Style rules tools, rollout-gated)
+
+### Skill → v0.8.25 · plugin → v1.3.25
+
+### Added
+
+- **`check_style`:** checks text against the team's Style rules (dashes, spelling, numbers, never-use terms and more) and returns the issues plus the text with every safe exact fix applied. Free: no credits, nothing stored.
+- **`update_style_profile`:** edits one style profile (House style or a variant): rules, terms to add or replace, terms to remove, all or nothing.
+
+### Changed
+
+- **`get_brand_foundation`:** new optional `project_id` and `profile_id` inputs; new `style_profile`, `style_profiles` and `can_edit_profiles` output fields.
+- **`get_relevant_context`:** new `style_profile` output field when the Brand Foundation is included.
+- **`create_project` and `update_project`:** new optional `style_profile_id` input and a `style_profile` output field.
+- **Rollout:** Style rules are switched on team by team. Until they are on for a team, the two new tools return a "not available for this team yet" error and the style fields on the other tools are absent or ignored.
+
 ## 2026-12-17 (invite_user invitation link, add_context linked reference)
 
 ### Skill → v0.8.24 · plugin → v1.3.24
