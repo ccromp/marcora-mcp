@@ -2,6 +2,16 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## 2026-12-17 (invite_user invitation link, add_context linked reference)
+
+### Skill → v0.8.24 · plugin → v1.3.24
+
+### Changed
+
+- **`invite_user`: `invite_link` for an existing user who still belongs to an active team is now their invitation page link, not the login page.** It opens a page that accepts the invitation (with `project_id` when a project was given), the same link the invitation email carries. New users and existing users with no active team still get the sign-up link. No tool name, input or output field changed; the `invite_link` and `existing_user` descriptions now say this.
+- **`add_context` `content_id`: use an existing document as a linked reference.** The item is linked to the document, never a copy: edits show in both, and making the document Private again cuts the link and leaves a standalone version. A Private or not-yet-Ready document first returns `status: "confirmation_required"` with a `confirm_reference` value; repeat the call with it only after the user says yes. Never paste an existing document's text through `content` to add it.
+- **`add_context` wording and refusal:** `audience: "only_me"` is a call setting. An ordinary context item has no private setting; the refusal now says so and no longer suggests saving the text as a call. While a team reference library add waits for a curator, save to a project or a private collection to use it now. Behaviour is unchanged.
+
 ## 2026-12-15 (Docs corrections)
 
 ### Skill → v0.8.23 · plugin → v1.3.23
