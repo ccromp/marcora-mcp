@@ -98,7 +98,7 @@ Client-specific MCP limits (not agent-only): ChatGPT hides Marcora's workflow to
 - **Workflow** — a reusable multi-step process an agent runs on demand or on a schedule.
 - **Content Plan** — a tracked content idea on the plans board (Suggested → Accepted → In_Process → Complete); **Playbook** — a reusable ordered template of plans.
 
-**Relationships:** a Project holds many Content items and many Context items, plus at most one brief. The brief is a Content item, not a context item, so relevancy search never returns it as a chunk. An ordinary context item can belong to a project and to collections at once; calls stay single-destination (a project, one collection, or the Reference Library).
+**Relationships:** a Project holds many Content items and many Context items, plus at most one brief. The brief is a Content item, not a context item, so relevancy search never returns it as a chunk. An ordinary context item can belong to a project and to collections at once; calls stay single-destination (a project or one collection; a call can't be filed in the Reference Library).
 
 **Context layers.** Generation inside a project layers (1) Brand Foundation, (2) the Reference Library (relevancy-scored), (3) Project Context (the brief and project items), (4) any `collection_ids` you pass. Outside a project, layers 1, 2 and 4 apply. So don't repeat brand voice or a project's angle in your prompt — your prompt carries only what is specific to *this* document.
 
