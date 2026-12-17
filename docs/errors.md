@@ -107,7 +107,7 @@ Neither error returns any context or the project's brief.
 **Cause:** The same team setting turns a non-curator's team reference library write by `add_context`, `update_context`, `update_brand_foundation` or `apply_finding_fix` into a suggestion for a curator. The result carries `saved: false`, `suggestion_id` and a `link_url` (for `apply_finding_fix` it is in `suggested[]`). Nothing was saved.
 
 **Solutions:**
-- Do not retry. Tell the user the change is waiting for a curator and show `link_url`. To use the material now, save it with `audience: "only_me"` or to a project.
+- Do not retry. Tell the user the change is waiting for a curator and show `link_url`. To use the material now, save it to a project or one of your private collections.
 
 ### Content generation timeout
 
