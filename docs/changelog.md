@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (featured documents)
+
+### Added
+
+- **`list_projects`:** with `project_id`, each document now carries a `featured` boolean: `true` when a person marked it Featured in the Marcora app. The `purpose` field stays for compatibility and is now described as legacy. There is no tool to set Featured.
+
 ## Unreleased (targeting tree)
 
 ### Changed

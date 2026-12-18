@@ -2356,7 +2356,7 @@ Returns all projects visible to the current user. Projects organize content into
 | `status` | string | Project status |
 | `visibility` | string | Visibility setting |
 | `members` | array | Project members |
-| `documents` | array | Documents in this project. Each entry carries `content_id`, `name`, `visibility`, `is_ready`, `category`, `purpose`, `is_project_brief`, `in_project_context` and `web_url`. The brief's entry has `is_project_brief: true` and is sorted first |
+| `documents` | array | Documents in this project. Each entry carries `content_id`, `name`, `visibility`, `is_ready`, `category`, `featured`, `purpose` (legacy, kept for compatibility), `is_project_brief`, `in_project_context` and `web_url`. `featured` is `true` when a person marked the document Featured in the Marcora app; agents read it and cannot set it. The brief's entry has `is_project_brief: true` and is sorted first |
 | `project_brief` | object \| null | The project's brief, or `null` when the project has no brief set. See below |
 | `context_items` | array | Context items associated with this project |
 | `created_at` | integer | Unix timestamp of creation |

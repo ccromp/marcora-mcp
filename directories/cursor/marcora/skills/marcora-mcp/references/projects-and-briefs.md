@@ -117,12 +117,12 @@ The brief is the project's authoritative statement of premise, scope and the str
 
 ---
 
-## E8 — Project document `purpose` field
+## E8 — Featured documents
 
-`marcora:list_projects` returns documents with a `purpose` field:
-- `core_output` — the project's main work product
-- `supporting` — background material (the brief defaults to this)
+`marcora:list_projects` (with `project_id`) returns each document with a `featured` boolean. Featured is a person's choice: they star a document in the project in the Marcora app to mark it as one of the project's main pieces of content. Read it to see what the team treats as the project's key content; every other document is simply part of the project's content.
 
-Most agents don't need to set or change `purpose` — it's surfaced for the UI. Treat it as informational. There's no MCP tool to change it.
+Agents don't set Featured, and there's no MCP tool to change it.
 
-**Don't use `purpose` to find the brief.** The brief's entry carries `is_project_brief: true` and is sorted first in `documents`; `list_projects` also returns it separately as the top-level `project_brief` block. Use those.
+Documents also carry a legacy `purpose` value, kept for compatibility. Ignore it: use `featured`.
+
+**Don't use `purpose` or `featured` to find the brief.** The brief's entry carries `is_project_brief: true` and is sorted first in `documents`; `list_projects` also returns it separately as the top-level `project_brief` block. Use those.
