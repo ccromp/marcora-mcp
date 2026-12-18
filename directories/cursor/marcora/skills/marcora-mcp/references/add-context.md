@@ -62,6 +62,6 @@ When the user states a lasting preference about how Marcora handles their calls 
 
 **Symptom.** Assigning a collection removes an item from the top-level Reference Library, or `update_context(team_id, context_item_id, collection_ids=[...])` replaces existing collection memberships when you only meant to attach one more collection.
 
-**Cause.** Reference Library (`collection_ids: []`, `collection_id: null`) and collections (`collection_ids` ordered array with `collection_id` primary, plus `collections` `{id, name}` entries) are mutually exclusive. On `update_context`, `collection_ids` replaces the full collection set; `collection_ids: []` or `collection_id: null` / `0` returns the item to the Reference Library.
+**Cause.** Reference Library (`collection_ids: []`, `collection_id: null`) and collections (`collection_ids` ordered array with `collection_id` primary, plus `collections` `{id, name}` entries) are mutually exclusive. On `update_context`, `collection_ids` replaces the full collection set; `collection_ids: []` or `collection_id: null` / `0` returns the item to the Reference Library. Calls are the exception: a call can't be filed there, so a change that would leave a call with no collection and no project is refused. A call inside a project is not refused.
 
 **What to do.** Pass `add_collection_id` or `remove_collection_id` on `marcora:update_context` to attach or detach one collection without replacing other memberships; use `collection_ids` only for full replacement.

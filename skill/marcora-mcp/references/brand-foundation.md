@@ -33,6 +33,17 @@ Per-element character limits: `company_overview` 10,000; `brand_voice`, `writing
 
 ---
 
+## Recipe H3 — Style rules and style profiles
+
+Style rules are the team's writing conventions (dashes, spelling, numbers, never-use terms and more), kept as **style profiles**: House style is the team default, and other profiles can build on it. They are rolling out team by team. **They exist for a team only when `get_brand_foundation` returns `style_profile`, `style_profiles` and `can_edit_profiles`.** If those fields are absent, the team has no Style rules yet: do not call the style tools or offer them. If a style tool returns "not available for this team yet", say so plainly and carry on without it.
+
+- **Read the profile to write by:** `get_brand_foundation({ team_id, project_id })` returns the project's profile in `style_profile` (House style if the project has none); pass `profile_id` instead to read a specific profile. `get_relevant_context` also carries `style_profile` (for its `project_id`) when the Brand Foundation is included. When you write the piece yourself, follow its `rules` and `terms`.
+- **Check a draft:** `marcora:check_style({ team_id, text })` (add `project_id` or `profile_id`, not both; `content_type: "social"` for social posts). It is free and stores nothing. Use `exact.text` (every safe fix applied), then fix the `reword` and `flag` issues yourself. Offsets are UTF-16 positions in the text you sent.
+- **Change a profile:** `marcora:update_style_profile({ team_id, profile_id, rules, set_terms, remove_terms })`. It overwrites what is there, so say what will change and confirm with the user first. Check `can_edit_profiles` before offering it. A `null` rule value clears the rule.
+- **Give a project its own profile:** `create_project` or `update_project` with `style_profile_id` (from `style_profiles`). `update_project` with `style_profile_id: null` returns the project to House style.
+
+---
+
 ## Linking the user to their Brand Foundation
 
 **Symptom.** You update the user's Brand Foundation, link them to it, and the link 404s — they land on `/home` and the conversation they were in is gone.

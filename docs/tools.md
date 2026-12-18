@@ -107,6 +107,8 @@ By default returns all four elements. Pass `elements` to scope the response to a
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `elements` | array of enum | No | Optional subset of elements to return. Values: `company_overview`, `brand_voice`, `writing_style`, `writing_examples`. Omit or pass empty to return all four |
+| `project_id` | string (uuid) | No | Return that project's style profile in `style_profile` (House style if it has none). Not with `profile_id`. Ignored when Style rules are off for the team |
+| `profile_id` | string (uuid) | No | A `profile_id` from `style_profiles`: return that profile in `style_profile`. Not with `project_id`. Ignored when Style rules are off for the team |
 
 **Output:**
 
@@ -121,6 +123,11 @@ By default returns all four elements. Pass `elements` to scope the response to a
 | `message_for_user` | string | Present only with `workspace_status: "empty"`: plain text written to the user, saying the workspace is empty and offering to set it up. Pass it on in your reply as it is. It is an offer: save nothing without their OK |
 | `next_step` | string | Present only with `workspace_status: "empty"`: tell the user the workspace is empty and offer to set it up (their website via `add_context`, or a drafted Company Overview and Brand Voice via `update_brand_foundation`). Save nothing without their OK |
 | `brand_foundation_build` | object | Present only while Marcora is building the team's blank Brand Foundation sections from a website (`{status, message}`; `status` is `queued` or `building`). The blank sections are in progress, not empty: tell the user what `message` says and don't offer to draft them meanwhile. Absent otherwise |
+| `style_profile` | object | Present only when Style rules are on for the team: the resolved style profile to write by (`profile_id`, `name`, `is_default`, `project_id`, `rules`, `terms`), for `project_id` or `profile_id` when given, otherwise House style. Absent otherwise |
+| `style_profiles` | array | Present only when Style rules are on for the team: every style profile, House style first, at most 10 (`profile_id`, `name`, `is_default`, `project_count`). Use a `profile_id` from here with `check_style`, `update_style_profile`, `create_project` or `update_project` |
+| `can_edit_profiles` | boolean | Present only when Style rules are on for the team: whether you may edit style profiles (`update_style_profile`) |
+
+> **Style rules.** Style rules are being rolled out team by team. Until they are switched on for a team, none of the style fields above appear and `project_id` / `profile_id` are ignored. When they are on, write by `style_profile`: its `rules` and `terms` are the team's house conventions (dashes, spelling, numbers, never-use terms and more).
 
 **Example prompts:**
 - "What's my brand foundation?"
@@ -294,7 +301,7 @@ You can supply the body in one of these ways:
 
 Google Meet imports use saved transcript Docs in Google Drive only (there is no native conference-record listing and no Google Meet connection is needed): pass doc:{document_id} (bare IDs reject the batch with "Google Meet imports use saved transcript Docs: pass doc:{document_id}"). Importing by ID requires your own active Google Docs connection in the same team; listing calls and creating, enabling, or running automatic-import rules also require Google Drive and discover transcript Docs and shortcuts to them by document creation window (Gemini notes excluded; dates in document names accept 1–2 digit months and days). A Doc must be dated, timestamped (or carry Meet's "Meeting ended after hh:mm:ss" line), and speaker-labelled. Meet supplies no participant emails and does not support attendance filters; automatic Meet imports stay Private. For Wispr Flow, use a meeting ID from search: recorded meetings only, not dictation or scratchpad. Wispr attendee search uses calendar invitees; narrow a search that reaches 1,000 matches.
 
-Providing zero, or more than one, of `content` / `import_url` / `connected_webpage_url` / `import_from` returns a 400.
+Providing zero, or more than one, of `content_id` / `content` / `import_url` / `connected_webpage_url` / `import_from` returns a 400.
 
 To check whether an app is connected, or to get its Connect link before importing, use [`find_app`](#find_app).
 
@@ -309,10 +316,10 @@ To check whether an app is connected, or to get its Connect link before importin
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `name` | string | Yes | Descriptive name for the context item |
+| `name` | string | Conditional | Descriptive name for the context item. Required with `content` and `import_url`; not needed with `content_id` (the item takes the document's title) or `import_from`; with `connected_webpage_url` an empty name falls back to the page's own title |
 | `content` | string | Conditional | Markdown or HTML body (pass HTML as-is — cleaned to Markdown server-side; keeps headings, bold/italic, links, lists, tables, and code; drops styling, scripts, and images; clean Markdown unchanged; empty after cleaning or >2,000,000 chars refused; creates a `manual` item, or a call transcript when saved as a call). Provide exactly one of `content` / `import_url` / `connected_webpage_url` / `import_from` |
-| `import_url` | string | Conditional | Public URL imported **once** as a static markdown snapshot (a static snapshot, not refreshable). Provide exactly one of the four body inputs |
-| `connected_webpage_url` | string | Conditional | Public URL tracked as a live, refreshable `webpage` item (URL stored; dedupes by URL; Admin or Creator only). Provide exactly one of the four body inputs |
+| `import_url` | string | Conditional | Public URL imported **once** as a static markdown snapshot (a static snapshot, not refreshable). Provide exactly one of the five body inputs (`content_id`, `content`, `import_url`, `connected_webpage_url`, `import_from`) |
+| `connected_webpage_url` | string | Conditional | Public URL tracked as a live, refreshable `webpage` item (URL stored; dedupes by URL; Admin or Creator only). Provide exactly one of the five body inputs (`content_id`, `content`, `import_url`, `connected_webpage_url`, `import_from`) |
 | `collection_id` | integer \| null | No | Single collection ID to file the item in (from `list_context_collections` or `create_context_collection`). For ordinary items, omit it — or pass `null` or `0` — to file the item in the Reference Library (`collection_ids: []`). On call paths (`as_call` or `import_from`), `null` or `0` keeps the default (`Calls`); pass a positive `collection_id` or `collection_ids` to change a call's placement |
 | `collection_ids` | array (integer) | No | Full list of collection IDs to file the item in. The first ID becomes the primary (`collection_id`) collection and the remaining IDs are secondary memberships; pass `[]` to leave the item in the Reference Library. If sent alongside `collection_id`, `collection_id` must match `collection_ids[0] ?? null` (or `0` when `collection_ids` is `[]`). Private collections and call transcripts stay single-collection; Library source collections are attached as secondary collections only via Library authoring |
 | `project_id` | string | No | Project ID to associate with (from `list_projects`). Omit it to leave the item unassociated |
@@ -321,11 +328,11 @@ To check whether an app is connected, or to get its Connect link before importin
 | `call_date` | string | No | Calls only (`YYYY-MM-DD` or ISO 8601). Omit to take the date from the transcript |
 | `call_kind` | string | No | Calls only: `customer`, `external`, `team_meeting`, `one_on_one`, or `recorded`. Omit to work it out from who spoke |
 | `call_company` | string \| null | No | Calls only: the other company on the call (`null` for none). Omit to take the company from the transcript |
-| `import_from` | object | Conditional | `{ toolkit, call_ids }`: `toolkit` is `fathom`, `gong`, `fireflies`, `googlemeet` or `wispr_flow_mcp`; `call_ids` is 1 to 10 of the app's own call ids, each once. Takes the place of the three body inputs above |
+| `import_from` | object | Conditional | `{ toolkit, call_ids }`: `toolkit` is `fathom`, `gong`, `fireflies`, `googlemeet` or `wispr_flow_mcp`; `call_ids` is 1 to 10 of the app's own call ids, each once. Takes the place of the other four body inputs |
 | `content_id` | string (uuid) | Conditional | An existing document to use as reference, by its `content_id` (from `list_content` or `get_content`). Creates the same linked item as the app's "Use as reference" button: one document, no copy. The item takes the document's title. `audience`: only `team`. A Private document is shared with the team, and one not yet Ready is marked Ready, only after you confirm with `confirm_reference`. Collaborators cannot do this |
 | `confirm_reference` | string | No | Only with `content_id`, and only after the user has explicitly said yes to the question in a `confirmation_required` result: the `confirm_reference` value that result returned. Repeat the same call with it (valid 30 minutes, for that document and placement) |
 
-> **Placement rule:** a context item is either in the **Reference Library** (`collection_ids: []`, `collection_id: null`) or in **one or more collections** (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both. Private collections and call transcripts stay single-collection and cannot be combined with other collections, and Library source collections are added as secondary collections only via Library authoring.
+> **Placement rule:** a context item is either in the **Reference Library** (`collection_ids: []`, `collection_id: null`) or in **one or more collections** (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both. Private collections and call transcripts stay single-collection and cannot be combined with other collections, and Library source collections are added as secondary collections only via Library authoring. Calls can't be filed in the Reference Library: a call goes to `Calls` by default, or to another collection or a project.
 
 **Output:**
 
@@ -572,6 +579,8 @@ To **re-pull a tracked web-page item** from its stored URL — the same action a
 > **Placement rule:** a context item is either in the **Reference Library** (`collection_ids: []`, `collection_id: null`) or in **one or more collections** (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both. Private collections and call transcripts stay single-collection and cannot be combined with other collections, and Library source collections are attached as secondary collections only via Library authoring.
 >
 > **Collection update modes:** pass `collection_ids` to replace the full set of collections (`[]` moves the item to the Reference Library), `add_collection_id` to add one collection without restating existing ones, `remove_collection_id` to remove one collection without restating remaining ones, or `collection_id` for single-collection updates (`null` or `0` moves the item to the Reference Library). Omitting all collection parameters leaves current collection memberships unchanged. When `refresh_webpage: true` is set, neither project nor collection placement is read or changed.
+>
+> **Calls are the exception:** a call can't be filed in the Reference Library. Any of these modes (including `remove_collection_id` on its last collection) is refused when it would leave a call with no collection and no project. A call inside a project is not refused.
 
 Both `collection_id` and `project_id` accept a JSON `null` — the tool's input schema types them as `["integer","null"]` / `["string","null"]`, so strict MCP clients can send `null` directly. For `collection_id`, `0` is accepted as an alias for `null`.
 
@@ -972,6 +981,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `sources` | array | One entry per parent context item the returned chunks came from — see below |
 | `open_questions` | array | Present only when Context Intelligence has an open question on the context returned (and on Brand Foundation, when it is included), deduplicated by `finding_id`. Each: An open-question object: `finding_id` (uuid), `kind` (`question` or `queued_fix`), `summary`, `conflicts_with` (the other cited items: `{source: "context_item", context_item_id, name}` or `{source: "brand_foundation", core_context_item_id, name}`), `apply_after` (`queued_fix` only, ms epoch) and `link_url` (the Context Intelligence tab). Only findings whose every cited item you can read are shown. Tell the user the passages involved may conflict, and offer to resolve it with `list_ci_findings` then `answer_finding_question` (`question`) or `apply_finding_fix` / `update_ci_finding_status` (`queued_fix`); do not answer for them |
 | `open_questions_instruction` | string | Present with `open_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `style_profile` | object | Present only when Style rules are on for the team and the Brand Foundation is included: the resolved style profile (for `project_id` when given, otherwise House style) to write by. Absent otherwise. See [Style rules](#style-rules) |
 
 > The previous top-level `context_item_ids` field has been **removed** — each entry in `sources` carries its own `context_item_id`, and the union of every source's `context_rag_ids` equals the top-level `context_rag_ids`.
 
@@ -2411,6 +2421,7 @@ Create a new project for organizing content and context into a workstream. Optio
 | `visibility` | string | No | `team` (default) makes the project visible to team Admins, Creators, and Viewers as well as anyone added to the project; `private` limits it to explicit project members (the creator is added automatically) |
 | `project_brief_content` | string | No | Finished brief text to save directly as the project brief (no AI, no Studio Credits). Takes precedence over `project_brief_instructions` |
 | `project_brief_instructions` | string | No | Prompt describing the brief to auto-generate with AI (uses Studio Credits). Mutually exclusive with `project_brief_content`, which takes precedence |
+| `style_profile_id` | string (uuid) | No | A `profile_id` from `style_profiles` in `get_brand_foundation`: the project then writes by that style profile. An empty string or null is ignored. Needs Admin, Editor or Creator. Refused (the project is not created) while Style rules are off for the team, or with 409 `style_schema_unavailable` when assignment is not available yet |
 
 **Output:**
 
@@ -2420,6 +2431,7 @@ Create a new project for organizing content and context into a workstream. Optio
 | `name` | string | Project name |
 | `link_url` | string | Direct URL to view this project in Marcora |
 | `project_brief` | object \| null | Present (non-null) only when `project_brief_content` or `project_brief_instructions` was supplied. `{name, content_id}`. `content_id` is the brief document's UUID — pass it to `update_content` / `get_content` to edit or read the brief. `name` may be empty immediately after creation while AI generation is in flight |
+| `style_profile` | object | Present only when a non-empty `style_profile_id` was passed: the project's resolved style profile |
 
 **Example prompts:**
 - "Create a project for our Q3 product launch"
@@ -2444,6 +2456,7 @@ Update mutable fields on an existing project (name, visibility, status, project 
 | `visibility` | string | No | New visibility setting. `team` makes it visible to all team members; `private` restricts to the creator and explicit project members. |
 | `status` | string | No | New project status. `active` for ongoing work; `archived` to hide from the active list while preserving content. Setting to `active` requires available active-project usage. |
 | `project_brief_id` | string (uuid) | No | UUID of an existing content item to set as this project's brief. If the content isn't already attached to the project, this tool will attach it AND set it as the brief in one call. |
+| `style_profile_id` | string (uuid \| null) | No | A `profile_id` from `style_profiles` in `get_brand_foundation` to assign to this project, or `null` to clear it (the project then follows House style); an empty string is ignored. Needs Admin, Editor or Creator and membership of the project. A `profile_id` is refused with 404 `style_disabled` while Style rules are off for the team, or with 409 `style_schema_unavailable` when assignment is not available yet. Omit to leave unchanged |
 
 **Output:**
 
@@ -2452,12 +2465,79 @@ Update mutable fields on an existing project (name, visibility, status, project 
 | `success` | boolean | True if the update applied successfully |
 | `message` | string | Human-readable status message |
 | `project` | object \| null | The updated project record |
+| `style_profile` | object | Present only when this call assigned or cleared a profile: the project's resolved style profile after the change |
 
 **Example prompts:**
 - "Set the brief on the Acme Launch project to this content"
 - "Rename this project to 'Q4 GTM'"
 - "Make this project private"
 - "Archive the Brand Refresh project"
+
+---
+
+## Style rules
+
+Style rules are the team's writing conventions (dashes, spelling, numbers, never-use terms and more), kept as **style profiles**: **House style** is the team default, and other profiles can build on it. A project can be assigned a profile; otherwise it follows House style. Read the profile with `get_brand_foundation` (or `get_relevant_context`, which carries `style_profile` when the Brand Foundation is included), check a draft with `check_style`, and change a profile with `update_style_profile`.
+
+> **Rollout.** Style rules are being rolled out team by team. Until they are switched on for a team, `check_style` and `update_style_profile` return a "not available for this team yet" error, and the style fields on other tools are absent or ignored.
+
+### `check_style`
+
+Checks text against the team's Style rules and returns the issues found plus a version of the text with every safe exact fix applied. **Free: uses no credits and stores nothing.** Run it on a draft before presenting it: use `exact.text`, then fix the `reword` and `flag` issues yourself. Uses House style unless you pass `project_id` (that project's profile) or `profile_id`; not both. Admin, Editor and Creator only.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `text` | string | Yes | The markdown text to check, up to 100,000 characters |
+| `project_id` | string (uuid) | No | Check against this project's style profile (House style if it has none). You must be able to read the project |
+| `profile_id` | string (uuid) | No | Check against this profile: a `profile_id` from `style_profiles` in `get_brand_foundation`. Not with `project_id` |
+| `content_type` | string | No | `social` applies the social-only rules (for example emoji); `other` (default) does not |
+
+**Output:**
+
+| Field | Type | Description |
+|---|---|---|
+| `style_profile` | object | The style profile in force (House style or the selected profile, House style merged in when the profile builds on it) |
+| `issues` | array | Each issue: `rule`, `kind` (`exact`: a safe mechanical fix; `reword`: needs the sentence rewritten; `flag`: report only), `start` / `end` (UTF-16 offsets into `text`), `suggested_fix`, `reason` |
+| `protected_spans` | array | Parts of the text the checker leaves alone (code, links, quotes, names, never-use terms in context): `start`, `end`, `kind` |
+| `language` | string | `en` or `unknown`. Rules only apply to English text |
+| `exact` | object | `text`: the submitted text with every safe exact fix applied; `changes`: the fixes made |
+| `credits_required` | boolean | True when Marcora's own writer would need credits to fix the remaining `reword` issues |
+| `team` | object | `{ id, name }` of the team acted in |
+
+**Example prompts:**
+- "Check this draft against our style rules"
+- "Does this email follow our house style? Fix what you can"
+
+---
+
+### `update_style_profile`
+
+Edits **one** style profile (House style or a variant) in a single all-or-nothing step: set or clear rules, add or replace terms, remove terms. Pass at least one of `rules`, `set_terms`, `remove_terms`. **It overwrites what is there: say what will change and confirm with the user first.** Needs Admin, Editor or Creator on a team-wide Library; `can_edit_profiles` on `get_brand_foundation` says whether you can. Run `check_style` on a draft afterwards to see the effect.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `profile_id` | string (uuid) | Yes | The profile to edit: a `profile_id` from `style_profiles` in `get_brand_foundation` (the House style entry is allowed) |
+| `rules` | object | No | `{ rule: value }`. A value of `null` clears that rule (on a profile based on House style it then follows House style again); rules you leave out are untouched. Rules: `em_dashes`, `oxford_comma`, `headings`, `spelling`, `numbers`, `percent`, `contractions`, `exclamation_marks`, `ampersands`, `emoji`, `acronyms`, `long_sentences`, each with a fixed set of values |
+| `set_terms` | array (max 200) | No | Terms to add or replace, matched by term text: `{ kind, term, replacement_for?, meaning? }`. `kind` is `always` (use exactly this spelling and replace the `replacement_for` forms), `never` (never use it) or `spell_out` (spell the abbreviation out on first use, with `meaning`) |
+| `remove_terms` | array of string (max 200) | No | Terms to remove, by text. A term that is not on the profile is ignored; a term inherited from House style cannot be removed here |
+
+**Output:**
+
+| Field | Type | Description |
+|---|---|---|
+| `style_profile` | object | The edited profile as it now resolves |
+| `changes` | object | `rules_set`, `rules_cleared`, `terms_set`, `terms_removed` |
+| `team` | object | `{ id, name }` of the team acted in |
+
+**Example prompts:**
+- "Switch our house style to British spelling"
+- "Add 'utilize' to our never-use list"
 
 ---
 

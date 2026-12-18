@@ -127,8 +127,10 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 |---|---|---|
 | Account | `get_current_user_info` | Get profile, enabled `teams[]`, roles, subscription plans, credits, and member rosters |
 | Account | `invite_user` | Invite a teammate or project collaborator to a team by email |
-| Context & Resources | `get_brand_foundation` | Get team's Brand Foundation (company overview, voice, style, examples) |
+| Context & Resources | `get_brand_foundation` | Get team's Brand Foundation (company overview, voice, style, examples) and, when Style rules are on, its style profiles |
 | Context & Resources | `update_brand_foundation` | Overwrite one Brand Foundation element |
+| Style | `check_style` | Check text against the team's Style rules and get the safe fixes applied (free; rolling out team by team) |
+| Style | `update_style_profile` | Edit one style profile: rules and terms (rolling out team by team) |
 | Context & Resources | `list_context_collections` | List context collections |
 | Context & Resources | `create_context_collection` | Create a new context collection |
 | Context & Resources | `list_marcora_collections` | Browse published Marcora Collections (curated reference collections) |
@@ -177,8 +179,8 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Sharing & Export | `get_share_link_activity` | List workspace share links (`share_link` omitted) or inspect one link's viewers, recipient, and opens |
 | Sharing & Export | `convert_markdown_to_word_doc` | Export markdown as Word doc |
 | Projects | `list_projects` | List all projects, or pass `project_id` to read one project's details, including its brief |
-| Projects | `create_project` | Create a new project |
-| Projects | `update_project` | Update mutable fields on a project |
+| Projects | `create_project` | Create a new project (optionally assigning a style profile) |
+| Projects | `update_project` | Update mutable fields on a project (including its style profile) |
 | Plans & Playbooks | `list_plans` | List content plans (with filters) |
 | Plans & Playbooks | `get_plan` | Get plan details by UUID |
 | Plans & Playbooks | `create_plan` | Create a new content plan |

@@ -40,7 +40,7 @@ These are Marcora's core nouns. Internalize them before calling any tool.
 
 - A **Project** contains many **Content** items and many **Context items**, plus optionally one **Project brief** (which is itself a Content item, pinned).
 - A **Content** item may belong to a Project (`project_id`) and may be generated from a **Blueprint** (`blueprint_uuid`).
-- A **Context item** is either in the top-level **Reference Library** (`collection_ids: []`, `collection_id: null`) or in **one or more Context Collections** (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both. Project placement (`project_id`) and collection placement are independent for ordinary context items: an item can belong to a project and to one or more collections at once (calls stay single-destination: either a project, one collection, or the Reference Library).
+- A **Context item** is either in the top-level **Reference Library** (`collection_ids: []`, `collection_id: null`) or in **one or more Context Collections** (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both. Project placement (`project_id`) and collection placement are independent for ordinary context items: an item can belong to a project and to one or more collections at once (calls stay single-destination: either a project or one collection; a call can't be filed in the Reference Library).
 - The **Project brief** is a Content item, attached to the project and pinned as its brief. It is NOT a context item — different model, different tool. That is also why relevancy search never surfaces it as a chunk: it reaches you as a dedicated `project_brief` block instead.
 
 ### Lifecycle states worth knowing

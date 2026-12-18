@@ -4,7 +4,7 @@ description: "Use this skill BEFORE calling any Marcora MCP tool (create_content
 license: MIT
 metadata:
   mcp-server: marcora
-  version: 0.8.24
+  version: 0.8.25
 ---
 
 # Marcora AI Workflows
@@ -52,6 +52,7 @@ The Marcora MCP server is hosted; the user's MCP client connects directly. You d
 | Ask "what do we have on X?", use a named context collection (including a curated Marcora Collection), browse or search the library, find the most relevant existing docs — or **write the content yourself** and save it via `content` | `get_relevant_context`, `list_context_items`, `list_content` | `references/find-context.md` |
 | Find existing curated sales and marketing documents for someone to read (messaging briefs, battlecards, pricing guides, sales kits; Hub teams only, otherwise a readable "not on" reply) | `find_enablement_documents` | `references/choosing-tools.md` |
 | Read or change Brand Foundation (company overview, brand voice, writing style, writing examples) | `get_brand_foundation`, `update_brand_foundation` | `references/brand-foundation.md` |
+| Check a draft against the team's style rules, read or change a style profile, or give a project its own style profile (only once Style rules are on for the team) | `check_style`, `update_style_profile`, `get_brand_foundation` | `references/brand-foundation.md` |
 | Check a document's claims against the library ("is this accurate?", "does it contradict anything?"), answer Context Intelligence questions, apply fixes, or undo an applied fix | `check_content_grounding`, `list_ci_findings`, `answer_finding_question`, `apply_finding_fix`, `undo_finding_fix` | `references/grounding.md`, then `references/grounding-recipe.md` to run a check end to end |
 | Make something reusable, recurring or scheduled ("every Monday…", "automate this", "an agent that does X"); build, activate or run a workflow; or set up Competitor watch from a template | `create_workflow`, `list_setup_workflow_templates`, `preview_competitor_watch_setup`, `setup_competitor_watch` | `references/workflows.md` |
 | Plan content (a launch calendar, ideas on the plans board), produce a plan, save / run a reusable sequence of content (playbook), or follow a running playbook cycle (what is due, add or attach a step, complete a step, generate all its content) | `create_plan`, `produce_plan`, playbook and cycle tools | `references/plans-and-playbooks.md` |
@@ -97,7 +98,7 @@ Client-specific MCP limits (not agent-only): ChatGPT hides Marcora's workflow to
 - **Workflow** — a reusable multi-step process an agent runs on demand or on a schedule.
 - **Content Plan** — a tracked content idea on the plans board (Suggested → Accepted → In_Process → Complete); **Playbook** — a reusable ordered template of plans.
 
-**Relationships:** a Project holds many Content items and many Context items, plus at most one brief. The brief is a Content item, not a context item, so relevancy search never returns it as a chunk. An ordinary context item can belong to a project and to collections at once; calls stay single-destination (a project, one collection, or the Reference Library).
+**Relationships:** a Project holds many Content items and many Context items, plus at most one brief. The brief is a Content item, not a context item, so relevancy search never returns it as a chunk. An ordinary context item can belong to a project and to collections at once; calls stay single-destination (a project or one collection; a call can't be filed in the Reference Library).
 
 **Context layers.** Generation inside a project layers (1) Brand Foundation, (2) the Reference Library (relevancy-scored), (3) Project Context (the brief and project items), (4) any `collection_ids` you pass. Outside a project, layers 1, 2 and 4 apply. So don't repeat brand voice or a project's angle in your prompt — your prompt carries only what is specific to *this* document.
 
