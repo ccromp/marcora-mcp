@@ -16,6 +16,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **`get_brand_foundation`:** new optional `project_id` and `profile_id` inputs; new `style_profile`, `style_profiles` and `can_edit_profiles` output fields.
 - **`get_relevant_context`:** new `style_profile` output field when the Brand Foundation is included.
 - **`create_project` and `update_project`:** new optional `style_profile_id` input and a `style_profile` output field.
+- **Call placement wording:** the skill and `docs/tools.md` now say calls cannot be filed in the Reference Library (behaviour already live); `add_context` has five body inputs with `name` conditional.
 - **Rollout:** Style rules are switched on team by team. Until they are on for a team, the two new tools return a "not available for this team yet" error and the style fields on the other tools are absent or ignored.
 
 ## 2026-12-17 (invite_user invitation link, add_context linked reference)
