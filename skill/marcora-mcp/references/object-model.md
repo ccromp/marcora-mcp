@@ -62,7 +62,7 @@ When `marcora:create_content` runs **inside a project**, Marcora automatically l
 
 Outside a project, only layers 1, 2, and 4 apply.
 
-**Implication:** don't repeat brand voice in your prompt (Layer 1 has it). Don't re-explain a project's strategic angle (Layer 3 has the brief). Your prompt's job is the one-off signal for *this* document — through `dimension_option_ids` (audience) or one-time `collection_ids`.
+**Implication:** don't repeat brand voice in your prompt (Layer 1 has it). Don't re-explain a project's strategic angle (Layer 3 has the brief). Your prompt's job is the one-off signal for *this* document — through `dimension_option_ids` (audience, product or capability) or one-time `collection_ids`.
 
 ---
 
