@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (publish_content Google Drive refusals)
+
+### Changed
+
+- **`publish_content` Google Drive destinations:** a destination for Google Drive (`googledrive`) writes a native Google Doc in the folder chosen at setup, and later publishes update that same Doc. A Doc with more than one tab, or a copy in Drive's trash, is not updated: `blocked` now also carries `multi_tab_doc`, `copy_in_trash` and `not_a_google_doc` (nothing is changed; `offer: "new_copy"`), with a `next_step` that matches. `mode: "status"` keeps the refusal on the copy as `outside_edit.refusal` (`reason`, `message`, `offer`). An update detaches comments already on the text (Google lists them under "Original content deleted"). No tool name or parameter change; the `outside_edit` object gains an optional `refusal` field.
+
 ## Unreleased (featured documents)
 
 ### Added

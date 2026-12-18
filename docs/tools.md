@@ -2108,6 +2108,8 @@ Check publish status, publish a content document to a connected app destination,
 
 > **Suggest edits (Google Docs):** when a destination's `suggest_edits` is `true`, a publish that updates an existing Google Doc creates suggestions for the Doc owner to accept instead of changing the text (the first create is still direct). Report it as "suggestions created, waiting for the Doc owner to accept", not "updated". `last_run.result_summary` says what the last run did (for example "Suggested edits to …"). The setting is changed in the Marcora app, not over MCP. If `last_run.error_reason` is `publish_unconfirmed`, the app did not confirm the publish: do **not** retry; check the Google Doc.
 
+> **Google Drive destinations:** a destination for the Google Drive app (`googledrive`) writes a native Google Doc in the folder chosen at setup, and later publishes update that same Doc. A Doc with more than one tab, or a copy in Drive's trash, is not updated: the publish returns `status: "blocked"` (`multi_tab_doc` or `copy_in_trash`; `not_a_google_doc` if the file is no longer a Google Doc), nothing is changed or sent, and a new copy is offered (`new_copy: true`, after asking the user). `mode: "status"` shows the same refusal under the copy's `outside_edit.refusal` (`reason`, `message`, `offer`). An update detaches comments already on the text: Google lists them under "Original content deleted" and they lose their place in the text.
+
 > **Polling:** after `status: "started"`, poll `publish_content` with `mode: "status"` and read each destination's `last_run` (`status`, `error_reason`, `error_summary`, `can_cancel`) and `link`.
 
 **Parameters:**
@@ -2120,7 +2122,7 @@ Check publish status, publish a content document to a connected app destination,
 | `workflow_id` | string (uuid) | No | Destination workflow UUID (from `mode: "status"`). Required for `publish` and `link`; not accepted for `status` or `update_everywhere` |
 | `confirm_private_document` | boolean | No | Set `true` only after the document owner explicitly confirms publishing a private document to a team destination. Never retry after `private_document_owner_required` |
 | `decision` | string | No | `mode: "publish"` only, after `needs_decision` (`outside_edit`): `skip` or `replace` |
-| `new_copy` | boolean | No | `mode: "publish"` only, after `blocked` (`already_sent` or `created_unlinked`): set `true` only if the user wants a new copy while keeping the old link as history |
+| `new_copy` | boolean | No | `mode: "publish"` only, after `blocked` (`already_sent`, `created_unlinked`, `copy_in_trash`, `multi_tab_doc` or `not_a_google_doc`): set `true` only if the user wants a new copy while keeping the old link as history |
 | `reference` | string | No | `mode: "link"` only: the existing external copy's HTTPS URL or copy ID (destination confirmer only) |
 
 **Output:**
