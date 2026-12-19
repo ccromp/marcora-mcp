@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (create_playbook plan_ids ordering)
+
+### Changed
+
+- **`create_playbook` with `plan_ids`:** descriptions and docs now match the dependency-ordering behaviour. Instead of capturing plans strictly in the order passed, `create_playbook` keeps Builds-on links between the chosen plans and reorders steps so each plan comes after the plans it builds on (selection order breaks ties). Cycle members keep their relative selection order, drop forward/self links, and report each dropped link in `notes`. No tool name, parameter, or schema change.
+
 ## Unreleased (publish_content Notion guidance)
 
 ### Changed

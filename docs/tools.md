@@ -2802,14 +2802,14 @@ Fetch one content playbook by id, including its full ordered list of items.
 
 Create a reusable content playbook — an ordered template of content-plan items ("save a repeatable content sequence"). Provide a name and, optionally, the ordered items; each item becomes one content plan when the playbook is instantiated.
 
-**From plans you already ran:** pass `plan_ids` (the plan UUIDs, in order) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into ordered playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `use_cycle_source`, `document_update` and links to earlier plans in the selection carry over. Targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
+**From plans you already ran:** pass `plan_ids` (the plan UUIDs) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `use_cycle_source`, `document_update` and Builds-on links between the chosen plans carry over. Steps are reordered so each plan comes after the plans it builds on (selection order breaks ties). If the chosen plans contain a dependency cycle, cycle members keep their relative selection order, forward/self links inside the cycle are dropped, and each dropped link is reported in `notes`. Targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `plan_ids` | uuid[] | No | Existing plan UUIDs to capture as ordered template items. Use this or `items`, never both; `name` is then optional |
+| `plan_ids` | uuid[] | No | Existing plan UUIDs to capture as template items. Keeps Builds-on links between chosen plans and reorders steps so each comes after those it builds on (selection order breaks ties; cycle members keep selection order, drop forward/self links, and report them in `notes`). Use this or `items`, never both; `name` is then optional |
 | `name` | string | Conditional | Playbook name. Required when authoring from scratch with `items`; optional with `plan_ids` |
 | `description` | string | No | Free-text description |
 | `visibility` | string | No | `team` (default) or `private` |
@@ -2822,7 +2822,7 @@ Create a reusable content playbook — an ordered template of content-plan items
 | `variables` | array | No | Placeholders the person running the playbook fills in once, e.g. `[{ "name": "Product", "required": true }]`; write `{Product}` in item names, descriptions, prompts and action instructions. Up to 30; a name is 1-40 letters, numbers, spaces, dashes or underscores. On update, sending `variables` replaces the whole list |
 | `include_workflow_steps` | boolean | No | Default `false`: `kind: "workflow"` steps are left out of the returned `items` and `builds_on` positions are remapped to the visible items, so older clients keep working. `true` returns them (turned on automatically when you send a `kind: "workflow"` item) with their `workflow` config. |
 
-**Output:** the created playbook object (same shape as `get_playbook`, including `anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`, ordered `items` with step fields, and a `link_url` that opens the new playbook in the Marcora web app — share it with the user).
+**Output:** the created playbook object (same shape as `get_playbook`, including `anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`, ordered `items` with step fields, and a `link_url` that opens the new playbook in the Marcora web app — share it with the user). With `plan_ids`, `notes` is included when a cycle's forward/self Builds-on link was dropped.
 
 **Example prompts:**
 - "Make me a launch-week playbook"
