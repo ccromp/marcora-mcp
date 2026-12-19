@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (one-person accounts)
+
+### Changed
+
+- **While you are the only person on the account,** `get_relevant_context` searches your own Private items by default, writes and workflows made from Private material stay Private without a Private/Team question, and `invite_user` can show what a new person will see (`preview`). Workflow tools gain an optional `confirm_solo_slack` input. With anyone else on the account or invited, behaviour is unchanged.
+
 ## 2026-12-20 (Context Intelligence on paid plans, style profile writing text, playbook blueprint UUIDs)
 
 ### Skill → v0.8.27
