@@ -1844,6 +1844,7 @@ You must provide either `content` or `instructions` (not both).
 | `content_id` | string | Unique identifier for use with `get_content` and share tools |
 | `title` | string | Document title |
 | `link_url` | string | Direct URL to view in Marcora |
+| `content_revision` | string | Version marker of the saved body. Pass it as `base_revision` on your first `update_content` with `content` |
 | `message` | string | Short confirmation (`"Saved. The body is not repeated here; use get_content to read it back."`). The markdown you passed is not echoed back |
 
 **Output (Quick `instructions` — synchronous):**
@@ -2009,7 +2010,7 @@ Retrieves the full markdown body of a specific document by its `content_id` (UUI
 |---|---|---|
 | `name` | string | Content name |
 | `content` | string | Full document content in markdown format |
-| `content_revision` | string | Version marker of the exact `content` returned. Pass it as `base_revision` to `update_content` when other people are editing the document (optional when only you have it open) |
+| `content_revision` | string | Version marker of the exact `content` returned. Pass it as `base_revision` on your next `update_content` with `content` |
 | `content_id` | string | Content identifier |
 | `stage` | string | `in_progress` or `ready` |
 | `category` | object/null | Content category, or null if not categorized |
@@ -2059,11 +2060,11 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `category_id` | integer | No | Category ID from `list_content_categories` |
 | `project_id` | string (uuid) | No | Project UUID to associate with this content. Replaces any existing project association |
 | `confirm_private_sources` | string | No | Pass only after the user agrees. See *Private material* below |
-| `base_revision` | string | No | The `content_revision` from `get_content`. Needed for a `content` write while other people are editing the document right now; optional when only you have it open (omitted, the version you last saved is used). See *Live documents* below |
+| `base_revision` | string | No | The `content_revision` from `get_content`. Pass it with every `content` write. If omitted, the version this same MCP session last read or saved is used; with neither, the write is refused (409). See *Live documents* below |
 | `confirm_stop_bring_in_edits` | boolean | No | Ask the user first. `true` confirms stopping bring-in-edits on this item so its text can be edited here. Needed only for a `content` write to a document that belongs to a context item brought in from an app with `bring_in_edits` on |
 | `change_summary` | string | No | What changed and why, shown in the document's AI-assistant history. Format as skimmable markdown — a bulleted list (bold lead + detail) for multi-part edits. Recommended on every call; blank/omitted falls back to a generic label. Only recorded when `content` also changes |
 
-> **Live documents.** When other people are editing the document right now, a `content` write without `base_revision` is refused (`live_document_base_required`), so it cannot erase what they are typing. Call `get_content`, then repeat the call with `base_revision` set to its `content_revision`: only your changes are applied to the live text, and any passage someone changed meanwhile is skipped and listed in `skipped`. If the revision is unknown or too old the call is refused with `live_document_stale_base`: call `get_content` again. When nobody else is editing, `base_revision` is optional. If the person has the document open, a small change is applied in place under the agent's name so their view does not move, and a large rewrite is saved as a whole-body write; a `base_revision` that is no longer current is refused (`live_document_stale_base`). When passages were skipped because they were edited meanwhile, the reply carries a `message` and `skipped`. `live_patch_uncertain` (409) means the edit may or may not have been saved: call `get_content` and retry only what is missing.
+> **Live documents.** When other people are editing the document right now, a `content` write without `base_revision` is refused (`live_document_base_required`), so it cannot erase what they are typing. Call `get_content`, then repeat the call with `base_revision` set to its `content_revision`: only your changes are applied to the live text, and any passage someone changed meanwhile is skipped and listed in `skipped`. If the revision is unknown or too old the call is refused with `live_document_stale_base`: call `get_content` again. A `content` write never overwrites blind: when nobody else is editing, it is also checked against the stored text, and refused (`content_base_stale`) if the document changed since your `base_revision`, or (`content_base_required`) if no version is known. Call `get_content` and redo the change. If the person has the document open, a small change is applied in place under the agent's name so their view does not move, and a large rewrite is saved as a whole-body write; a `base_revision` that is no longer current is refused (`live_document_stale_base`). When passages were skipped because they were edited meanwhile, the reply carries a `message` and `skipped`. `live_patch_uncertain` (409) means the edit may or may not have been saved: call `get_content` and retry only what is missing.
 
 > **Private material.** If this session read an item marked `audience: "only_me"`, writing `content` or `name_override` into a team-visible document (or into a private one you also make `team`) returns a confirmation token instead of saving. In addition, if this session read private material to which the user has since lost access (or that changed after the read), `update_content` returns that confirmation token even when the document stays private (consent-only; nothing is shared and the document stays private). Ask the user; only if they agree, repeat the same call with `confirm_private_sources` set to that token.
 
@@ -2080,10 +2081,11 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `link_url` | string | Direct URL to view this content in Marcora |
 | `applied` | integer | Only when other people were editing: how many of your text changes were applied |
 | `skipped` | array | Only when other people were editing: text changes not applied because that passage changed meanwhile (`label`, `reason`) |
-| `content_revision` | string | Present when the edit was applied live to an open document: the new version marker of the saved `content`; use it as `base_revision` on your next write |
+| `content_revision` | string | Present on every `content` write: the version marker of the exact `content` returned; use it as `base_revision` on your next write |
 | `metadata_applied`, `message` | boolean, string | Only when every requested text change was skipped and other fields were passed: `metadata_applied: false`, and those fields were not applied either |
 
 **Errors:**
+- `content_base_required` / `content_base_stale` (409) — no known starting version, or the text changed since it; call `get_content`, redo the change, retry with `base_revision`
 - `live_document_base_required` / `live_document_stale_base` (409) — other people are editing; call `get_content`, then retry with `base_revision`. Also `private_sources_shared_room` and `collab_room_unavailable` (409, try again shortly)
 - `notfound` — `content_id` doesn't match any content document
 - `inputerror` — no mutable field supplied; invalid `category_id`; invalid `project_id`; or the document is a non-editable document type (e.g. a context-item editor document, which is managed by a separate sync flow)
