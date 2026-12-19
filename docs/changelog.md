@@ -2,6 +2,16 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (Context Intelligence on paid plans)
+
+### Removed
+
+- **`trigger_health_audit_scan`:** Marcora now checks your reference library automatically, so there is no manual health check. An app still holding the old tool list gets that message back; refresh or rescan the connector to drop the tool.
+
+### Changed
+
+- **Context Intelligence is part of the paid plans:** teams on Free or in a trial get a readable refusal, document grounding included. The monthly Context Intelligence limit no longer exists.
+
 ## 2026-12-19 (Blueprints links, targeting tree, Featured projects, Drive/Notion publish, suggestions, cancelled runs, playbook deps)
 
 ### Skill → v0.8.26 · plugin → v1.3.26 · server.json → v1.0.28

@@ -1239,38 +1239,6 @@ The updated presented finding object (`id`, `status`, `undone_at`, `undone_by`, 
 
 ---
 
-### `trigger_health_audit_scan`
-
-Start a Context Intelligence **health audit** — a library-wide AI sweep of your team's context/reference items that produces findings (stale content, contradictions, gaps) reviewable via `list_ci_findings`. Use it only when the user **explicitly** asks to check/audit their context health; do **not** trigger one unprompted.
-
-The scan runs in the **background**: the response returns immediately with a `scan_run_id`, and findings land as the scan progresses — check `list_ci_findings` afterwards.
-
-**⚠️ Cost + gating:** the scan uses team Studio Credits — Marcora estimates the cost first and won't start a run the team's balance can't cover. Only one health audit can run at a time, and a cooldown applies after each completed run. **A clean completion clears prior pending `health_audit`, `web_freshness`, and `impact_scan` findings** (preserving `content_grounding` and non-pending statuses).
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `scan_run_id` | string (uuid) \| null | ID of the started scan run |
-| `status` | string | `queued` (or `queued`/`running` if an audit is already in progress) |
-| `message` | string | Human-readable status message |
-
-**Errors:**
-- **`ci_not_eligible` (403)** — Studio Credits or Context Intelligence availability check failed (JSON error body with reason + credit numbers).
-- **A health check is already running** — wait for it to finish.
-- **Health check ran recently** — you can run it again after the cooldown (the message says when).
-
-**Example prompts:**
-- "Run a health check on our context library"
-- "Audit our reference docs for anything stale or contradictory"
-
----
-
 ## Content Grounding
 
 Content grounding checks a **document** against the team's context library: it extracts the document's factual claims and sorts each one into **supported** (the library backs it), **conflict** (the library says something different), or **gap** (the library has nothing on it).
@@ -1341,7 +1309,7 @@ Passing neither is an error.
 - **Content not found. Check the content_id — it must be a document you can open in this team.** (tool error)
 - **This check cannot use the document’s private sources** (an `isError` result) — the document was built from Private sources, which are never sent to an AI app. When they are the caller's own, the message adds a link to check the document privately in Marcora; relay it to the user. (Private-evidence grounding runs stay isolated in the Marcora app.)
 - **You are not authorized to perform this action** (403) — the token's user lacks a Creator or Admin role on the team.
-- **ci_not_eligible** (403) — Studio Credits or Context Intelligence availability check failed. On the current plans (Free, Solo, Team, Enterprise) this typically means the team's Studio Credit balance can't cover the estimate. Teams still on a legacy plan keep that plan's existing requirements (for a legacy plan, the message names the Command plan, an active subscription and available Studio Credits).
+- **ci_not_eligible** — Context Intelligence is part of the paid plans, so a team on Free or in a trial is refused, document grounding included (the message points to pricing). A paid team is refused when its Studio Credit balance can't cover the estimate. Teams still on a legacy plan keep that plan's existing requirements (for a legacy plan, the message names the Command plan, an active subscription and available Studio Credits).
 
 **Example prompts:**
 - "Ground this draft against our context library"
