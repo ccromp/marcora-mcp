@@ -233,6 +233,21 @@ See [docs/tools.md](docs/tools.md) for the complete tool reference.
 - [Support](docs/support.md)
 - [Marcora Website Documentation](https://marcora.ai/mcp)
 
+## AI Processing and Data Flow
+
+Some Marcora tools send your request, with the brand context, documents or text it needs, to AI models that write, rewrite or check the result. Marcora does not run these models itself.
+
+- **Anthropic (Claude)** runs workflows and agent sessions, and reads uploaded images and documents.
+- **OpenAI and Anthropic** write and rewrite content, plans, blueprints and assistant edits.
+- **OpenAI, TypeSafe and Anthropic** check content against your library (grounding).
+- **Google (Gemini)** processes call transcripts and Context Intelligence checks.
+- **Perplexity** answers Live Research questions.
+- **OpenAI, Anthropic, Google and Perplexity** answer AI Search Visibility questions.
+
+Most of these calls go through OpenRouter. Some OpenAI models are hosted on Microsoft Azure.
+
+Marcora's [privacy policy](https://marcora.ai/privacy-policy) and [Security & Trust Center](https://marcora.ai/security) describe how these services handle your data.
+
 ## Security, Privacy & Runtime Disclosures
 
 - **External service & authentication:** This package connects over HTTPS to Marcora's hosted MCP server at `https://mcp.marcora.ai/`. Connecting requires a Marcora account (a permanent Free tier is available at [marcora.ai/pricing](https://marcora.ai/pricing)) authenticated via OAuth 2.1 with PKCE (`/oauth/authorize`, `/oauth/token`, `/oauth/register`, `/oauth/revoke`) or a user-generated Bearer API token from [Integration Settings](https://app.marcora.ai/integration-settings).
