@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (`check_content_grounding` strict `base_revision`)
+
+### Changed
+
+- **`check_content_grounding`:** whole-body replace (`content_id` + `content`) now enforces the same strict `base_revision` rule as `update_content` — pass the `content_revision` from your last `get_content`, `create_content`, or `update_content` reply (or rely on a same-session read). Missing or stale bases return the same 409 refusal without writing or scanning. If a live patch skips any passage (zero-applied or partial apply), the call returns `isError: true` with the skipped details and queues or charges no grounding scan; re-read with `get_content` and retry. `content_id` alone and `content` alone are unchanged. Added optional `base_revision` parameter to the schema — refresh/rescan your connector once released so clients see the new parameter.
+
 ## Unreleased (one-person accounts)
 
 ### Changed

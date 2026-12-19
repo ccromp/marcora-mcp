@@ -1288,7 +1288,7 @@ Run a two-pass grounding scan on a piece of content and get back its claims, fin
 
 - **`content_id` alone** — scan a document that already exists in Marcora.
 - **`content` alone** — hand over markdown; Marcora stores it as a new document and scans it. The new `content_id` comes back in the response.
-- **`content_id` + `content`** — **⚠️ replaces that document's entire body** with the markdown you pass, then re-scans. This is the revise-and-re-ground path.
+- **`content_id` + `content`** — **⚠️ replaces that document's entire body** with the markdown you pass, then re-scans. This is the revise-and-re-ground path; pass `base_revision` from your last `get_content` reply (same strict rule as `update_content`).
 
 Passing neither is an error.
 
@@ -1308,6 +1308,7 @@ Passing neither is an error.
 | `content_id` | string (uuid) | No\* | Existing document to scan. **Pass it alone** to scan the document as it stands — the safe default |
 | `content` | string | No\* | Markdown to ground. Alone, stored as a new document. **With `content_id`, replaces that document's entire body** — pass the full document, never a fragment |
 | `title` | string | No | Only meaningful with `content`. Omit and the title is taken from the first line |
+| `base_revision` | string | No | Used only with `content_id` + `content` (whole-body replace): the `content_revision` from your last `get_content`, `create_content`, or `update_content` reply for this document. Refused (409) without scanning if missing (with no same-session read) or stale. If live passages are skipped, nothing is scanned; re-read with `get_content` and retry |
 
 \* One of `content_id` or `content` is required.
 
@@ -1320,6 +1321,8 @@ Passing neither is an error.
 - **This check cannot use the document’s private sources** (an `isError` result) — the document was built from Private sources, which are never sent to an AI app. When they are the caller's own, the message adds a link to check the document privately in Marcora; relay it to the user. (Private-evidence grounding runs stay isolated in the Marcora app.)
 - **You are not authorized to perform this action** (403) — the token's user lacks a Creator or Admin role on the team.
 - **ci_not_eligible** — Context Intelligence is part of the paid plans, so a team on Free or in a trial is refused, document grounding included (the message points to pricing). A paid team is refused when its Studio Credit balance can't cover the estimate. Teams still on a legacy plan keep that plan's existing requirements (for a legacy plan, the message names the Command plan, an active subscription and available Studio Credits).
+- **`content_base_required` / `content_base_stale` / `live_document_base_required` / `live_document_stale_base`** (409) — on `content_id` + `content`, no matching `base_revision` or same-session read was supplied; nothing was written or scanned. Call `get_content`, redo the change on the latest text, and retry with its `content_revision`.
+- **`grounding_update_skipped`** (409, `isError: true`) — on `content_id` + `content`, a live patch skipped one or more passages (zero-applied or partial apply); no grounding scan was queued or charged. Re-read with `get_content` and retry with its `content_revision`.
 
 **Example prompts:**
 - "Ground this draft against our context library"
