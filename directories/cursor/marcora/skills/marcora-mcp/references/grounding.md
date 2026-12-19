@@ -42,11 +42,11 @@ Read this before calling `check_content_grounding` or `apply_finding_fix`: check
 
 ## E12 — `check_content_grounding` with `content` + `content_id` overwrites the whole document
 
-**Symptom.** You ground "just this paragraph" of an existing document, and the rest of the document is gone.
+**Symptom.** You ground "just this paragraph" of an existing document, and the rest of the document is gone — or the call refuses with a 409 (`content_base_required`, `content_base_stale`, `live_document_base_required`, `live_document_stale_base`, or skipped live passages) without scanning.
 
-**Cause.** `content` combined with `content_id` is a **full-body replacement**, identical to `update_content`. It is not a partial or fragment check. Whatever you pass in `content` becomes the entire document.
+**Cause.** `content` combined with `content_id` is a **full-body replacement**, identical to `update_content` — including the same strict `base_revision` rule. It is not a partial or fragment check. Without a matching `base_revision` (or a recorded read from the same session), nothing is written or scanned. When a live patch skips any passage (zero-applied or partial apply), nothing is scanned so an unchanged or partially updated document is never grounded under stale expectations.
 
-**What to do.** To check part of an existing document, pass **`content_id` alone** — the scan reads the document as it currently stands. Only pass `content` alongside `content_id` when you genuinely intend to replace the document, and then pass the **full revised document**, never an excerpt.
+**What to do.** To check part of an existing document, pass **`content_id` alone** — the scan reads the document as it currently stands. Only pass `content` alongside `content_id` when you genuinely intend to replace the document, and then pass the **full revised document** (never an excerpt) **plus `base_revision`** set to the `content_revision` from your last `get_content`, `create_content`, or `update_content` reply for that document. If the call refuses with a base error or skipped passages, call `get_content` for the latest text, reconcile your changes, and retry with the new `content_revision`.
 
 ---
 
