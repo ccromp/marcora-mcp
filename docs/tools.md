@@ -925,7 +925,7 @@ If the item was edited in Marcora since it was brought in, the call is refused w
 
 Searches the team's context library and returns the passages most relevant to a given prompt, with sources.
 
-**How results are ranked:** each passage is scored on its own and against the whole document it belongs to, and the two scores are blended; weak matches are dropped, so fewer than 10 Reference Library passages can come back. `dimension_option_ids` lean the ranking toward the chosen audience, persona or industry. General search covers the **Reference Library** alone — added Marcora Collections leave general search and never take Reference Library slots.
+**How results are ranked:** each passage is scored on its own and against the whole document it belongs to, and the two scores are blended; weak matches are dropped, so fewer than 10 Reference Library passages can come back. `dimension_option_ids` lean the ranking toward the chosen audience, persona, industry, product or capability options. General search covers the **Reference Library** alone — added Marcora Collections leave general search and never take Reference Library slots.
 
 In default scope (when `only_these_collections` is omitted or `false`), any readable team collection item whose name — or a distinctive word from its name — appears in `prompt` is also surfaced in its own named block (`--- From the "<name>" collection: <desc> ---` for a team collection), up to 3 items and up to 3 passages each, alongside up to 10 library passages. Name matching applies to the caller's readable team collection items and added Marcora Collections (the latter come back in `--- From the "<title>" Marcora Collection: <desc> ---` blocks), and never runs for `only_these_collections: true`, and never includes Calls, collections already passed in `collection_ids`, or items in the current `project_id`. Passing `collection_ids` still searches an entire collection semantically.
 
@@ -963,7 +963,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `project_id` | string (uuid) | No | **Additive** — ALSO searches that project's context alongside the general library (rejected when `only_these_collections: true`) |
 | `collection_ids` | array | No | **Additive** by default — ALSO searches those collections alongside the general library; set `only_these_collections: true` to search ONLY these positive integer collection IDs |
 | `only_these_collections` | boolean | No | Default `false`. When `true`, searches **strictly** the specified `collection_ids` and excludes the general Reference Library (requires non-empty positive integers in `collection_ids`; cannot be combined with `project_id` or `calls`) |
-| `dimension_option_ids` | array | No | Targeting dimension option IDs that bias relevancy toward an audience / persona / industry |
+| `dimension_option_ids` | array | No | Targeting option IDs that bias relevancy toward an audience / persona / industry / product / capability |
 | `context_rag_ids` | array | No | Previously returned chunk IDs to exclude (for pagination) |
 | `include_brand_foundation` | boolean | No | Default `true`: the response includes the team's Brand Foundation. Pass `false` on follow-up calls in the same conversation (and on pages after the first when paginating) so it isn't re-sent each time |
 | `include_only_me` | boolean | No | Default `false`: only Team items are searched. `true` also searches your own Private items, including Private calls, and items and calls filed in private projects you can read, including those created by other project members; never another member's Private items. Default `false` leaves private-project items and calls out |
@@ -1533,14 +1533,14 @@ Returns all content categories available to your team. Categories organize bluep
 
 ### `list_targeting_dimensions`
 
-Returns targeting dimensions and their options for the specified team (`team_id`). Dimensions are categories (e.g. Buying Stage, Persona) with selectable options used to target content generation.
+Returns targeting dimensions and their options for the specified team (`team_id`). Dimensions are categories (e.g. Buying Stage, Persona, Product, Capabilities) with selectable options used to target content generation and to scope or boost context search. Product and capability options form a tree: each option's `parent_option_id` and `path` place it in that tree.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-**Output:** An object with a single `dimensions` key holding an array of dimensions. Each dimension has `id`, `name`, and an `options` array (each option `{ id, name }`). Pass option `id`s as `dimension_option_ids` to `create_content` to target generation.
+**Output:** An object with a single `dimensions` key holding an array of dimensions. Each dimension has `id`, `name`, and an `options` array. Each option has `id`, `name`, `parent_option_id` (the parent option's id, or `null` at the top level and in dimensions that are not a tree), `description` (what the option covers, or `null`) and `path` (the display chain from the top-level option down to this one, joined with ` › `, e.g. `Pipeline Pulse › CRM sync › HubSpot`; equal to `name` at the top level). Options are ordered by sort order, then id. Pass option `id`s as `dimension_option_ids` to `create_content` or `get_relevant_context`, or as `targeting_dimension_ids` on plans and playbooks, to target audiences, stages, products or capabilities.
 
 **Example prompts:**
 - "What targeting dimensions are available?"
@@ -1735,7 +1735,7 @@ Finalize (publish) a previously created blueprint draft into a full, usable blue
 
 ### `list_community_blueprints`
 
-Browse community blueprints available for import as a compact index: `id`, `slug`, `name`, `category`, and `is_featured` (featured first, then newest). Find a blueprint by its name or category here.
+Browse community blueprints available for import as a compact index: `id`, `slug`, `name`, `category`, `is_featured`, and `link_url` (featured first, then newest). Find a blueprint by its name or category here.
 
 Summary, contributor, input instructions, and the full content are not in this list — pass the returned `id` as `blueprint_exchange_id` to this tool to read one in full. Large catalogs come back in pages of up to 150 (max 300); when `next_offset` is not `null`, call again with `offset: next_offset`. Pass `category` to narrow the list.
 
@@ -1754,7 +1754,7 @@ Summary, contributor, input instructions, and the full content are not in this l
 
 | Field | Type | Description |
 |---|---|---|
-| `community_blueprints` | array | Page of community blueprints. Each item carries `id` (uuid — pass to `list_community_blueprints` or `import_community_blueprint`), `slug`, `name`, `category`, and `is_featured` |
+| `community_blueprints` | array | Page of community blueprints. Each item carries `id` (uuid — pass to `list_community_blueprints` or `import_community_blueprint`), `slug`, `name`, `category`, `is_featured`, and `link_url` (opens the blueprint in Marcora) |
 | `total` | integer | Number of blueprints matching the request across all pages |
 | `next_offset` | integer \| null | Offset to pass for the next page, or `null` when this page is the last |
 
@@ -1775,6 +1775,7 @@ Summary, contributor, input instructions, and the full content are not in this l
 | `suggested_content_type` | string | Recommended content category |
 | `is_featured` | boolean | Whether the blueprint is featured |
 | `visibility` | string | Visibility setting |
+| `link_url` | string (uri) | Direct URL to view this community blueprint in Marcora |
 
 **Example prompts:**
 - "Show me community blueprints"
@@ -1855,7 +1856,7 @@ You must provide either `content` or `instructions` (not both).
 | `project_id` | string | No | Project to associate this content with |
 | `category_id` | integer | No | Content category ID from `list_content_categories`; files the document under it. With `instructions` and no `blueprint_uuid`, the category's system prompt introduction also guides the writing. With `content` it is organizational only; with `blueprint_uuid` the blueprint's category is used |
 | `collection_ids` | array | No | Context collection IDs to include |
-| `dimension_option_ids` | array | No | Targeting dimension option IDs |
+| `dimension_option_ids` | array | No | Targeting option IDs (audience, persona, industry, product or capability) from `list_targeting_dimensions` |
 | `use_extended_thinking` | boolean | No | Quick only: whether the model reasons at length before writing. Default `true`; slower and can use more Studio Credits. Pass `false` for a faster run. Ignored with `multi_model` |
 | `confirm_private_sources` | string | No | Pass only after the user agrees. A write that would put **Private** material this session read into a team-visible document — or any write after the user lost access to a private source read in this session (or that source changed after the read) — is refused with a confirmation token; repeat the same call with that token here only once the user has said yes. The token covers only the items it names, for that document and that one write, and expires in 5 minutes |
 
@@ -1870,6 +1871,7 @@ You must provide either `content` or `instructions` (not both).
 | `content_id` | string | Unique identifier for use with `get_content` and share tools |
 | `title` | string | Document title |
 | `link_url` | string | Direct URL to view in Marcora |
+| `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
 | `message` | string | Short confirmation (`"Saved. The body is not repeated here; use get_content to read it back."`). The markdown you passed is not echoed back |
 
 **Output (Quick `instructions` — synchronous):**
@@ -1880,6 +1882,7 @@ You must provide either `content` or `instructions` (not both).
 | `content` | string | Document content in markdown |
 | `content_id` | string | Unique identifier for use with `get_content` and share tools |
 | `link_url` | string | Direct URL to view in Marcora |
+| `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
 | `open_context_questions` | array | Present only when Context Intelligence has an open question on the context the document drew on, computed when the response is built. Shaped like `open_questions` on `get_relevant_context`. Tell the user and offer to resolve it with the Context Intelligence tools |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 
@@ -2041,7 +2044,7 @@ Retrieves the full markdown body of a specific document by its `content_id` (UUI
 | `category` | object/null | Content category, or null if not categorized |
 | `visibility` | string | Visibility setting (e.g. `private`, `team`) |
 | `link_url` | string | Direct URL to view in Marcora |
-| `published_copies` | array | Connected app copies this document is published or linked to (`workflow_id`, `destination_name`, `app`, `external_url`, `label`, `state`, `edited_since_published`, `last_published_at`; empty array if none) |
+| `published_copies` | array | Connected app copies this document is published or linked to (`workflow_id`, `destination_name`, `app`, `external_url`, `label`, `state`, `edited_since_published`, `last_published_at`, plus for Google Docs suggest-edits copies `pending_suggestions` and `edited_since_suggested`; empty array if none). Read from stored records (not the app), reflecting the last Publish panel or `publish_content` status check; acceptance shows after a check once the ~10-minute refresh window expires. Do not update a copy with `pending_suggestions: true` again unless `edited_since_suggested` is true |
 | `running_playbook` | object/null | The running playbook this document belongs to: `name` and `link_url` (opens the cycle on the document's step). The newest cycle if there are several; `null` when there is none or you can't open it |
 
 **Example prompts:**
@@ -2082,7 +2085,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `name_override` | string | No | Custom document name. Setting this locks the name (won't auto-resync from the content's first line on future edits) |
 | `stage` | string | No | `in_progress` or `ready` |
 | `visibility` | string | No | `private` or `team` |
-| `category_id` | integer | No | Category ID from `list_content_categories` |
+| `category_id` | integer \| null | No | Category ID from `list_content_categories`. Omit to leave unchanged; pass `null` to clear the category |
 | `project_id` | string (uuid) | No | Project UUID to associate with this content. Replaces any existing project association |
 | `confirm_private_sources` | string | No | Pass only after the user agrees. See *Private material* below |
 | `base_revision` | string | No | The `content_revision` from `get_content`. Needed only for a `content` write while other people are editing the document right now; ignored otherwise. See *Live documents* below |
@@ -2130,9 +2133,13 @@ Check publish status, publish a content document to a connected app destination,
 
 > **Setup is app-only:** publish destinations are set up in the Marcora app, usually from a document's Publish panel (see `setup_url` in `status`), not over MCP. Collaborators are refused.
 
-> **First-run approval & `publish_unrecorded`:** when a publish is `awaiting_approval`, it waits for a person to approve in Marcora (`link_url`). Do **not** retry or publish again. When a publish reports `publish_unrecorded` (sent to the app but not recorded), do **not** publish again; link the existing copy (`mode: "link"` or in Marcora).
+> **First-run approval & `publish_unrecorded`:** when a publish is `awaiting_approval`, it waits for a person to approve in Marcora (`link_url`). Do **not** retry or publish again. When a publish reports `publish_unrecorded` (sent to the app but not recorded), do **not** publish again; link the existing copy (`mode: "link"` or in Marcora). For Notion, do **not** use `mode: "link"` (not supported): Marcora re-checks its own record of the page, and if it still reports `created_unlinked`, ask the user to check Notion first and pass `new_copy: true` only if they want a new page.
 
-> **Suggest edits (Google Docs):** when a destination's `suggest_edits` is `true`, a publish that updates an existing Google Doc creates suggestions for the Doc owner to accept instead of changing the text (the first create is still direct). Report it as "suggestions created, waiting for the Doc owner to accept", not "updated". `last_run.result_summary` says what the last run did (for example "Suggested edits to …"). The setting is changed in the Marcora app, not over MCP. If `last_run.error_reason` is `publish_unconfirmed`, the app did not confirm the publish: do **not** retry; check the Google Doc.
+> **Suggest edits (Google Docs):** when a destination's `suggest_edits` is `true`, a publish that updates an existing Google Doc creates suggestions for the Doc owner to accept instead of changing the text (the first create is still direct). Report it as "suggestions created, waiting for the Doc owner to accept", not "updated". `last_run.result_summary` says what the last run did (for example "Suggested edits to …"). The setting is changed in the Marcora app, not over MCP. If `last_run.error_reason` is `publish_unconfirmed`, the app did not confirm the publish: do **not** retry; check the Google Doc. While `pending_suggestions` is `true` (suggestions still waiting for acceptance; shows after a status check once the ~10-minute refresh window expires), do not update that copy again unless `edited_since_suggested` is `true`.
+
+> **Google Drive destinations:** a destination for the Google Drive app (`googledrive`) writes a native Google Doc in the folder chosen at setup, and later publishes update that same Doc. A Doc with more than one tab, or a copy in Drive's trash, is not updated: the publish returns `status: "blocked"` (`multi_tab_doc` or `copy_in_trash`; `not_a_google_doc` if the file is no longer a Google Doc), nothing is changed or sent, and a new copy is offered (`new_copy: true`, after asking the user). `mode: "status"` shows the same refusal under the copy's `outside_edit.refusal` (`reason`, `message`, `offer`). An update detaches comments already on the text: Google lists them under "Original content deleted" and they lose their place in the text.
+
+> **Notion destinations:** a destination for Notion (`notion`) creates a new page for each document and keeps that page up to date. Marcora never links an existing Notion page: `mode: "link"` is refused with `link_not_supported` (`isError: true`). If a create is unrecorded, Marcora re-checks its own record of the page; if it still reports `blocked` with `created_unlinked` (`offer: "new_copy"`) or `publish_unrecorded` (`offer: "new_copy"`), do **not** publish again and do **not** use `mode: "link"` — ask the user to check Notion for the page first, and pass `new_copy: true` only if they want a new page.
 
 > **Polling:** after `status: "started"`, poll `publish_content` with `mode: "status"` and read each destination's `last_run` (`status`, `error_reason`, `error_summary`, `can_cancel`) and `link`.
 
@@ -2146,8 +2153,8 @@ Check publish status, publish a content document to a connected app destination,
 | `workflow_id` | string (uuid) | No | Destination workflow UUID (from `mode: "status"`). Required for `publish` and `link`; not accepted for `status` or `update_everywhere` |
 | `confirm_private_document` | boolean | No | Set `true` only after the document owner explicitly confirms publishing a private document to a team destination. Never retry after `private_document_owner_required` |
 | `decision` | string | No | `mode: "publish"` only, after `needs_decision` (`outside_edit`): `skip` or `replace` |
-| `new_copy` | boolean | No | `mode: "publish"` only, after `blocked` (`already_sent` or `created_unlinked`): set `true` only if the user wants a new copy while keeping the old link as history |
-| `reference` | string | No | `mode: "link"` only: the existing external copy's HTTPS URL or copy ID (destination confirmer only) |
+| `new_copy` | boolean | No | `mode: "publish"` only, after `blocked` (`already_sent`, `created_unlinked`, `copy_in_trash`, `multi_tab_doc` or `not_a_google_doc`): set `true` only if the user wants a new copy while keeping the old link as history (for Notion `created_unlinked`, check Notion first) |
+| `reference` | string | No | `mode: "link"` only: the existing external copy's HTTPS URL or copy ID (destination confirmer only; not supported for Notion) |
 
 **Output:**
 
@@ -2168,7 +2175,7 @@ Check publish status, publish a content document to a connected app destination,
 | `offer` | string | `blocked`: suggested follow-up (`new_copy` or `link_existing`) |
 | `message` | string | `blocked`: plain-language explanation |
 | `is_private`, `is_owner` | boolean | `status` mode: privacy and ownership of the document |
-| `published_to` | array | `status` mode: the document's current published copies. Each has `workflow_id`, `name`, `app`, `account` (`name`, `is_you`), `can_publish`, `suggest_edits`, `is_confirmer`, `first_run`, `last_run`, `can_detect_outside_edits`, `can_detect_sent` and a `link` (`publication_id`, `state`, `external_url`, `label`, `last_published_at`, `edited_since_published`, `outside_edit`) |
+| `published_to` | array | `status` mode: the document's current published copies. Each has `workflow_id`, `name`, `app`, `account` (`name`, `is_you`), `can_publish`, `suggest_edits`, `is_confirmer`, `first_run`, `last_run`, `can_detect_outside_edits`, `can_detect_sent` and a `link` (`publication_id`, `state`, `external_url`, `label`, `last_published_at`, `edited_since_published`, `pending_suggestions`, `edited_since_suggested`, `outside_edit`) |
 | `destinations` | array | `status` mode: available destinations. Each has `workflow_id`, `name`, `app`, `account` (`name`, `is_you`), `can_publish`, `suggest_edits`, `is_confirmer`, `first_run`, `last_run`, `can_detect_outside_edits`, `can_detect_sent` and `has_link` |
 | `last_run` | object \| null | Inside `published_to` and `destinations` entries: the latest run for that destination (`id`, `status`, `error_reason`, `error_summary`, `result_summary`, `requested_by` (`name`), `requested_at`, `can_cancel`, `link_url`), or `null` |
 | `setup_url`, `setup_note` | string | `status` mode: where destinations are set up (Marcora app only) |
@@ -2382,7 +2389,7 @@ Returns all projects visible to the current user. Projects organize content into
 | `status` | string | Project status |
 | `visibility` | string | Visibility setting |
 | `members` | array | Project members |
-| `documents` | array | Documents in this project. Each entry carries `content_id`, `name`, `visibility`, `is_ready`, `category`, `purpose`, `is_project_brief`, `in_project_context` and `web_url`. The brief's entry has `is_project_brief: true` and is sorted first |
+| `documents` | array | Documents in this project. Each entry carries `content_id`, `name`, `visibility`, `is_ready`, `category`, `featured`, `purpose` (legacy, kept for compatibility), `is_project_brief`, `in_project_context` and `web_url`. `featured` is `true` when a person marked the document Featured in the Marcora app; agents read it and cannot set it. The brief's entry has `is_project_brief: true` and is sorted first |
 | `project_brief` | object \| null | The project's brief, or `null` when the project has no brief set. See below |
 | `context_items` | array | Context items associated with this project |
 | `created_at` | integer | Unix timestamp of creation |
@@ -2671,7 +2678,7 @@ Create a new content plan in the specified team (`team_id`).
 | `category_id` | integer | No | Content category ID (from `list_content_categories`) |
 | `reference_document_ids` | uuid[] | No | Content UUIDs to associate as reference material |
 | `context_collection_ids` | integer[] | No | Integer collection IDs to pre-attach (from `list_context_collections`) |
-| `targeting_dimension_ids` | integer[] | No | Integer dimension option IDs to pre-attach (from `list_targeting_dimensions`) |
+| `targeting_dimension_ids` | integer[] | No | Integer targeting option IDs (audience, product or capability) to pre-attach (from `list_targeting_dimensions`) |
 | `source` | string | No | `user_added`, `cora_proactive`, `cora_requested`, `workflow`, or `playbook`. Default: `cora_requested`. Immutable after creation |
 | `source_metadata` | object | No | Contextual metadata (JSON). Immutable after creation |
 | `assigned_to` | integer | No | Integer user ID. Defaults to creator. Must be an enabled member of that team |
@@ -2726,7 +2733,7 @@ Partial update of a plan: mutable fields and stage transitions. All fields are o
 | `reference_document_ids` | string[] | No | A non-empty array REPLACES the full set of reference documents while keeping existing cycle step links unless `builds_on_plan_ids` is sent or earlier same-cycle plan UUIDs are included; any other plan or unknown ID is rejected. `[]` is ignored |
 | `builds_on_plan_ids` | string[]/null | No | REPLACES the `plan_uuid`s of earlier same-cycle steps this step builds on while keeping reference documents. Self, later, out-of-cycle, and unknown IDs are rejected. Pass `[]` or `null` to clear step links |
 | `context_collection_ids` | integer[] | No | Replaces the full set of context collections (`[]` clears; `null` is ignored) |
-| `targeting_dimension_ids` | integer[] | No | Replaces the full set of targeting dimensions (`[]` clears; `null` is ignored) |
+| `targeting_dimension_ids` | integer[] | No | Replaces the full set of targeting dimension options, including product and capability options (`[]` clears; `null` is ignored) |
 | `target_stage` | string | No | Trigger a stage transition. Use UNDERSCORE form (e.g. `In_Process`). Allowed: `Suggested`, `Accepted`, `In_Process`, `Complete`, `Dismissed` `Complete` is refused with a 409 on a workflow step (`kind: "workflow"`), which finishes automatically when its workflow run succeeds, and on an open `action` step (complete it from its Marcora conversation, or mark it done in Marcora). A written playbook step that has a document is done only when the document is Ready, so `Complete` sets the document Ready (refused if you cannot edit it). |
 | `attach_content_id` | string (uuid) | No | Playbook content steps: `content_id` of an existing document (from `list_content` or `create_content`) to attach as this step's output. Content steps only (checklist, action, and dismissed steps are refused). The step takes the document's status: `Complete` when the document is Ready, otherwise `In_Process` (including a step that was `Complete`). A step that already has a document requires `replace_attached_content: true` (otherwise 409); the old document is kept. To detach, transition back to `Accepted` |
 | `replace_attached_content` | boolean | No | Set `true` to swap an existing attached document when sending `attach_content_id` (default `false`) |
@@ -2820,14 +2827,14 @@ Fetch one content playbook by id, including its full ordered list of items.
 
 Create a reusable content playbook — an ordered template of content-plan items ("save a repeatable content sequence"). Provide a name and, optionally, the ordered items; each item becomes one content plan when the playbook is instantiated.
 
-**From plans you already ran:** pass `plan_ids` (the plan UUIDs, in order) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into ordered playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `use_cycle_source`, `document_update` and links to earlier plans in the selection carry over. Targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
+**From plans you already ran:** pass `plan_ids` (the plan UUIDs) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `use_cycle_source`, `document_update` and Builds-on links between the chosen plans carry over. Steps are reordered so each plan comes after the plans it builds on (selection order breaks ties). If the chosen plans contain a dependency cycle, cycle members keep their relative selection order, forward/self links inside the cycle are dropped, and each dropped link is reported in `notes`. Targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `plan_ids` | uuid[] | No | Existing plan UUIDs to capture as ordered template items. Use this or `items`, never both; `name` is then optional |
+| `plan_ids` | uuid[] | No | Existing plan UUIDs to capture as template items. Keeps Builds-on links between chosen plans and reorders steps so each comes after those it builds on (selection order breaks ties; cycle members keep selection order, drop forward/self links, and report them in `notes`). Use this or `items`, never both; `name` is then optional |
 | `name` | string | Conditional | Playbook name. Required when authoring from scratch with `items`; optional with `plan_ids` |
 | `description` | string | No | Free-text description |
 | `visibility` | string | No | `team` (default) or `private` |
@@ -2840,7 +2847,7 @@ Create a reusable content playbook — an ordered template of content-plan items
 | `variables` | array | No | Placeholders the person running the playbook fills in once, e.g. `[{ "name": "Product", "required": true }]`; write `{Product}` in item names, descriptions, prompts and action instructions. Up to 30; a name is 1-40 letters, numbers, spaces, dashes or underscores. On update, sending `variables` replaces the whole list |
 | `include_workflow_steps` | boolean | No | Default `false`: `kind: "workflow"` steps are left out of the returned `items` and `builds_on` positions are remapped to the visible items, so older clients keep working. `true` returns them (turned on automatically when you send a `kind: "workflow"` item) with their `workflow` config. |
 
-**Output:** the created playbook object (same shape as `get_playbook`, including `anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`, ordered `items` with step fields, and a `link_url` that opens the new playbook in the Marcora web app — share it with the user).
+**Output:** the created playbook object (same shape as `get_playbook`, including `anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`, ordered `items` with step fields, and a `link_url` that opens the new playbook in the Marcora web app — share it with the user). With `plan_ids`, `notes` is included when a cycle's forward/self Builds-on link was dropped.
 
 **Example prompts:**
 - "Make me a launch-week playbook"
@@ -2902,7 +2909,7 @@ Run a playbook: create one content plan per playbook item, in order, as a batch.
 | `category_id` | integer | No | Apply this content category to the created plans |
 | `topic` | string | No | What this cycle is about (max 4000 chars), e.g. the product, launch or campaign. Stored on the cycle, shown as its topic, and used when the cycle's content is generated |
 | `variables` | object | No | Values for the playbook's variables by name, e.g. `{ "Product": "Acme" }` (up to 500 characters each). Every variable the playbook marks required must be given |
-| `targeting_dimension_ids` | integer[] | No | Run-wide targeting dimension options applied to created content steps for this run (beats template defaults; `[]` clears template defaults for the run; overridden per step by `step_overrides`) |
+| `targeting_dimension_ids` | integer[] | No | Run-wide targeting dimension options (audience, product, capability) applied to created content steps for this run (beats template defaults; `[]` clears template defaults for the run; overridden per step by `step_overrides`) |
 | `context_collection_ids` | integer[] | No | Run-wide context collections applied to created content steps for this run (beats template defaults; `[]` clears template defaults for the run; overridden per step by `step_overrides`) |
 | `step_overrides` | array | No | Per-step overrides (`[{ item_id, owner?, prompt?, blueprint_id?, targeting_dimension_ids?, context_collection_ids?, target_content_id?, target_document_id?, review_mode?, document_update? }]`; precedence: step override > run-wide > template default; nothing saved on template). Any step kind accepts `owner` (`{ user_id }` or `{ name }`; changing owner or setting typed `name` turns `do_on_date` off, while keeping the same member owner keeps it on). Only content steps accept `prompt` (non-blank; `{Variable}` filled; blank prompts refused), `blueprint_id` (UUID, integer, or `null`), `targeting_dimension_ids`, `context_collection_ids`, `target_content_id`/`target_document_id` (UUID or `null` to clear), `review_mode` (`"approval"` \| `"direct"`), or `document_update` (`{ mode?, target_content_id?, review_mode?, instructions? }`; `{Variable}` tokens in `instructions` are filled; passing content-only fields on checklist/action steps is refused). On a workflow step, only `owner` is accepted (never `prompt`, `blueprint_id`, targeting or collections, nor a typed owner `name`); a custom-workflow step's owner stays pinned to the person who made the workflow, and a team-shared setup allows `owner.user_id` only for a teammate who can run it. `step_overrides` never accepts `kind` or `workflow`. |
 | `suggestion_id` | string (uuid) | No | Start a call or workflow playbook suggestion from `list_playbook_suggestions` (call suggestions start uncovered steps; workflow suggestions lock workflow-prefilled variables and allow passing additional variables; replays return the started cycle) |
@@ -3070,7 +3077,7 @@ Position: right after `after_plan_uuid`, or at the end when omitted. `builds_on`
 | `workflow` | object | No | Required for `kind: "workflow"`: `{ workflow_id, inputs? }`. Pick `workflow_id` from `list_playbook_workflow_options`; `inputs` maps each declared workflow input to `{ from: "step", plan_uuid }`, `{ from: "field", name, value? }` or `{ from: "text", value }` (team-shared setups accept `step` inputs only) |
 | `use_cycle_source` | boolean | No | Content steps: inject a live snapshot of the running cycle (omits private steps with a footer count) |
 | `draft_lead_days` | integer | No | Content steps: whole calendar days before `due_date` (0–365; later editing schedule-sensitive fields via `update_plan` turns auto-generate off) |
-| `targeting_dimension_ids` | integer[] | No | Content steps: targeting dimension options for this step (starts empty unless explicitly passed — no cycle inheritance) |
+| `targeting_dimension_ids` | integer[] | No | Content steps: targeting dimension options (audience, product, capability) for this step (starts empty unless explicitly passed — no cycle inheritance) |
 | `context_collection_ids` | integer[] | No | Content steps: context collections for this step (starts empty unless passed — no cycle inheritance) |
 | `action` | object/null | No | Required for `kind: "action"`: `{ instruction }`, a plain sentence or two (up to 12,000 characters, `{Variable}` allowed) |
 | `document_update` | object/null | No | Content steps only: update an existing document instead of creating a new one (`{ mode: "create" \| "update", target_content_id \| target_document_id, review_mode: "approval" \| "direct", instructions }`). Setting `mode: "update"` requires a target UUID (`target_content_id` / `target_document_id`) |
@@ -3480,7 +3487,7 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `workflow_id` | string (uuid) | Yes | UUID of the workflow |
 | `run_id` | string (uuid) | No | If supplied → single-run detail; if omitted → paginated list of runs |
-| `status` | string | No | List-mode filter (e.g. `failed`). Ignored in single mode |
+| `status` | string | No | List-mode filter: `"pending"`, `"running"`, `"succeeded"`, `"failed"`, `"skipped"`, or `"cancelled"`. `"cancelled"` returns runs cancelled by the user and does not overlap `"failed"` (cancelled runs still return `status: "failed"` with `error_reason: "user_cancelled"`). Ignored in single mode |
 | `page` | integer | No | List-mode page number (default 1) |
 | `per_page` | integer | No | List-mode page size (default 20) |
 
