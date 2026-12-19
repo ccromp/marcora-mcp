@@ -9,7 +9,7 @@ Read this before creating a blueprint, or browsing / importing one from the Blue
 **Goal.** Author a reusable AI template for a content type the user produces repeatedly.
 
 **Steps.**
-1. **Check the Blueprint Exchange first.** `marcora:list_community_blueprints` — is there a community template that fits? If yes:
+1. **Check the Blueprint Exchange first.** `marcora:list_community_blueprints` — is there a community template that fits? Also check `marcora:list_blueprints` so you don't add a second copy of something the team has. If a community one fits, show it with its `link_url` so the user can look at it, then:
    - `marcora:list_community_blueprints(blueprint_exchange_id=<id>)` (pass the UUID in the item's `id` field, never its `slug`) — confirm fit.
    - **State your plan**, then `marcora:import_community_blueprint(team_id, blueprint_exchange_id=<id>)`. Done.
 2. **If no community match**, branch on what the user has:
@@ -25,8 +25,8 @@ Read this before creating a blueprint, or browsing / importing one from the Blue
 **Goal.** Pull a community-published blueprint into the user's library.
 
 **Steps.**
-1. `marcora:list_community_blueprints` (optional `category`, `limit` default 150 max 300, `offset`) — returns a compact index of `community_blueprints` (`id`, `slug`, `name`, `category`, `is_featured`), plus `total` and `next_offset` (when `next_offset` is not `null`, call again with `offset=next_offset`).
-2. For summary, contributor info, input instructions, and full sample content on a specific one: `marcora:list_community_blueprints(blueprint_exchange_id=<id>)` using the UUID in the returned `id` field (not `slug`, which is refused with a readable tool error).
+1. `marcora:list_community_blueprints` (optional `category`, `limit` default 150 max 300, `offset`) — returns a compact index of `community_blueprints` (`id`, `slug`, `name`, `category`, `is_featured`, `link_url`), plus `total` and `next_offset` (when `next_offset` is not `null`, call again with `offset=next_offset`).
+2. For summary, contributor info, input instructions, and full sample content on a specific one: `marcora:list_community_blueprints(blueprint_exchange_id=<id>)` using the UUID in the returned `id` field (not `slug`, which is refused with a readable tool error). Give the user each suggestion's `link_url` exactly as returned: it opens that blueprint in the app.
 3. **State your plan** (this clones the blueprint into the user's library).
 4. `marcora:import_community_blueprint(team_id, blueprint_exchange_id=<id>)` (pass the same `id` UUID, not `slug`) — returns the new team-level `uuid` for use with `create_content`.
 

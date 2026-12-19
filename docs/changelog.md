@@ -2,6 +2,22 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## 2026-12-19 (Blueprints links, targeting tree, Featured projects, Drive/Notion publish, suggestions, cancelled runs, playbook deps)
+
+### Skill → v0.8.26 · plugin → v1.3.26 · server.json → v1.0.28
+
+### Changed
+
+- **`create_content`:** synchronous saves (`content`, and Quick `instructions`) return `audience` (`private` or `team`), read from the saved record; report visibility from that field.
+- **`get_content` and `publish_content`:** Google Docs suggest-edits copies return `pending_suggestions` and `edited_since_suggested` (stored read reflecting the last Publish panel or status check once the ~10-minute refresh window expires); do not update a waiting copy again unless `edited_since_suggested` is `true`.
+- **`publish_content`:** Google Drive destinations report `copy_in_trash`, `multi_tab_doc`, and `not_a_google_doc` refusals as `blocked` (and under `outside_edit.refusal` in `status`) and warn that updates detach existing comments. Notion destinations create a page per document and do not support `mode: "link"` (`link_not_supported`); on `created_unlinked` / `publish_unrecorded`, check Notion first before passing `new_copy: true`.
+- **`list_targeting_dimensions` and targeting wording:** shows the product and capabilities tree (`parent_option_id`, `description`, `path`); targeting option descriptions across content, context, plan, and playbook tools cover products and capabilities.
+- **`list_community_blueprints` and skill guidance:** returns `link_url` on list and single-entry reads; skill checks both team and community blueprints and shows returned links.
+- **`list_projects`:** `documents` entries carry `featured` (legacy `purpose` kept for compatibility).
+- **`create_playbook`:** `plan_ids` preserves Builds-on links, reorders dependencies first, and reports cycle drops in `notes`.
+- **`get_workflow_runs`:** `status` filter accepts `"cancelled"` (non-overlapping with `"failed"`; cancelled runs still return `status: "failed"` with `error_reason: "user_cancelled"`).
+- **`update_content`:** `category_id: null` clears the document's category.
+
 ## 2026-12-17 (Style rules tools, rollout-gated)
 
 ### Skill → v0.8.25 · plugin → v1.3.25
