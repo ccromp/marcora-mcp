@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (publish_content Notion guidance)
+
+### Changed
+
+- **`publish_content` Notion destinations:** Notion (`notion`) is a publish destination that creates a new page for each document and keeps that page up to date; linking an existing Notion page is not supported (`mode: "link"` returns `link_not_supported`). Where `publish_content` previously told clients to use `mode: "link"` after `publish_unrecorded` or `created_unlinked`, Notion destinations now instruct clients not to publish again and not to use `mode: "link"`: Marcora re-checks its own record of the page, and if it still reports `created_unlinked`, ask the user to check Notion first and pass `new_copy: true` only for a new page (`offer: "new_copy"`). Google Drive, OneDrive, and Gmail guidance is unchanged. No tool name, parameter, or schema change.
+
 ## Unreleased (publish_content Google Drive refusals)
 
 ### Changed
