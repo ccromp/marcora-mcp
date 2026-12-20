@@ -2,6 +2,20 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (Playbook blueprint UUIDs)
+
+### Fixed
+
+- **`create_playbook` and `update_playbook`:** `items[].blueprint_id` accepts blueprint UUIDs from `list_blueprints` and validates team access; malformed, empty, unknown, cross-team, or another member's private blueprint returns 400 (`null` clears).
+
+## Unreleased (Style profile writing text & document assignment)
+
+### Changed
+
+- **`create_content` and `update_content`:** optional `style_profile_id` assigns a style profile to the document (on `update_content`, `null` resets to project or House style and `""` is ignored, returning `style_profile`; `metadata_applied: false` now covers `style`).
+- **`update_style_profile`:** adds optional `writing_style` and `writing_examples` inputs (max 20,000 chars, variants only; `null` or `""` clears back to House style; House style text stays in `update_brand_foundation`), returning resolved `writing_style` / `writing_examples`, `writing_style_source` / `writing_examples_source` (`"house"` | `"profile"`), and `changes.writing_style` / `changes.writing_examples` (`"set"` | `"cleared"`).
+- **`get_brand_foundation` and `get_relevant_context`:** when Style rules are on for the team, `writing_style` / `writing_examples` resolve for the selected profile or `project_id`, with `writing_style_source` / `writing_examples_source` (`"house"` | `"profile"`).
+
 ## Unreleased (`check_content_grounding` strict `base_revision`)
 
 ### Changed
