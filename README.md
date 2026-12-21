@@ -130,7 +130,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `get_brand_foundation` | Get team's Brand Foundation (company overview, voice, style, examples) and, when Style rules are on, its style profiles |
 | Context & Resources | `update_brand_foundation` | Overwrite one Brand Foundation element |
 | Style | `check_style` | Check text against the team's Style rules and get the safe fixes applied (free; rolling out team by team) |
-| Style | `update_style_profile` | Edit one style profile: rules, terms, and variant Writing Style / Writing Examples (rolling out team by team) |
+| Style | `update_style_profile` | Create a new style profile or edit one existing profile: name (create only), rules, terms, and variant Writing Style / Writing Examples (rolling out team by team) |
 | Context & Resources | `list_context_collections` | List context collections |
 | Context & Resources | `create_context_collection` | Create a new context collection |
 | Context & Resources | `list_marcora_collections` | Browse published Marcora Collections (curated reference collections) |

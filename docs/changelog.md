@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (Create style profiles via `update_style_profile`)
+
+### Changed
+
+- **`update_style_profile`:** can now create a new variant style profile in one call (omit `profile_id` and pass `name`, plus optional `rules`, `set_terms`, `writing_style`, and `writing_examples`; `remove_terms` and `null` rule values are edit-only). Enforces the 10-profile cap (including House style), case-insensitive unique names, House-term conflicts, and editor role (`can_edit_profiles`) with actionable refusal messages. No new tool name; `profile_id` is now conditional rather than always required.
+
 ## Unreleased (Targeting dimensions editing)
 
 ### Added
