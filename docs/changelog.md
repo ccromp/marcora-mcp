@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (Targeting dimensions editing)
+
+### Added
+
+- **`update_targeting_dimensions`:** adds or renames targeting dimensions and adds, renames, describes, or moves targeting options (`action`: `add_dimension`, `rename_dimension`, `add_option`, `update_option`), including the `Product` › `Capabilities` › sub-capability tree. Enforces the same tree rules (at most 3 levels, only `Capabilities` options under a `Product` or another `Capabilities` option, no cycles, descriptions at most 300 characters) and permissions (Admin, Editor, or Creator; curator when the team reference library is curated). Relevancy scoring updates automatically in the background after creating or editing options. Returns `tree_revision` and accepts it optionally to detect concurrent changes. Deletes are done in the Targeting editor in the app. `list_targeting_dimensions` stays read-only.
+
 ## Unreleased (Playbook blueprint UUIDs)
 
 ### Fixed
