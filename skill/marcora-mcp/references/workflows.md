@@ -38,7 +38,7 @@ An **AI message testing** run (set up in the Marcora app) saves its report as a 
 
 - The result is only written when the run ends; while it is still going there is no receipt yet.
 - A partial test (for example, not every trial completed) can end `failed` and still have a report. Check for the receipt first, and say the test did not complete.
-- A cancelled run, or one that stopped before testing finished, has no receipt.
+- A canceled run, or one that stopped before testing finished, has no receipt.
 - A private workflow saves its report as a private document.
 
 ### Reading an AI search visibility result
@@ -46,7 +46,7 @@ An **AI message testing** run (set up in the Marcora app) saves its report as a 
 A finished (`succeeded`) run of an **AI search visibility** workflow (set up in the Marcora app) returns its results in `result_summary` from `get_workflow_runs`, as compact markdown: mention rate and recommended-first rate (each with the change in points since the previous run), how often the company's site is cited, the most-named company, wrong or off-message claims (new and fixed), a by-assistant breakdown, and up to five wrong or off-message claims, pages cited instead of the company, and suggested fixes. It ends with a link to the full report document: read it with `get_content` using the content id shown, and hand over the link as returned.
 
 - Pass `run_id` for one run. In list mode only the newest finished run on the page carries this summary.
-- A run that is still going, failed or was cancelled keeps its normal `result_summary`; say the run is not finished rather than reporting rates.
+- A run that is still going, failed or was canceled keeps its normal `result_summary`; say the run is not finished rather than reporting rates.
 - The summary shows no credit or cost figures.
 
 ### Setting up Competitor watch from a template (external setup tools)
@@ -71,7 +71,7 @@ A finished (`succeeded`) run of an **AI search visibility** workflow (set up in 
 The preview and the saved setup return one `sources` row per source, including `linkedin_posts`, `ads`, `job_postings` and `reddit`. A source Marcora cannot read at the moment shows as Unavailable or Paused; runs skip a paused source and say so.
 
 **Required confirmation & Slack rules for Competitor watch:**
-- **Show the estimate first — never preview and activate in one turn.** Always present the normalized setup summary and `credit_estimate` (explicitly labelled **approximate**) to the user and wait for explicit confirmation of **that** preview before calling `setup_competitor_watch` with `activation: "active"` or `run_now: true`. Never pass a `confirmation_token` from a preview the user has not seen: if anything changed after their last confirmation (even if they said "add X and go ahead" in one message), re-preview and ask again. Missing, expired, invalid, or mismatched tokens are refused (`confirmation_token_required`, `confirmation_token_expired`, `confirmation_token_invalid`, `confirmation_token_mismatch`).
+- **Show the estimate first — never preview and activate in one turn.** Always present the normalized setup summary and `credit_estimate` (explicitly labeled **approximate**) to the user and wait for explicit confirmation of **that** preview before calling `setup_competitor_watch` with `activation: "active"` or `run_now: true`. Never pass a `confirmation_token` from a preview the user has not seen: if anything changed after their last confirmation (even if they said "add X and go ahead" in one message), re-preview and ask again. Missing, expired, invalid, or mismatched tokens are refused (`confirmation_token_required`, `confirmation_token_expired`, `confirmation_token_invalid`, `confirmation_token_mismatch`).
 - **Slack channels.** With `slack_enabled` or `chat_enabled` true and no active Slack connection, `setup_competitor_watch` refuses (`slack_not_connected` or `slack_connection_expired`) with an absolute link in `details.action.href`. Only a **public** channel can be read (`chat_channel`), while the digest (`slack_channel`) can post to a private one.
 - **App-only templates** (such as `icp-buyer-research`) stay Marcora-agent-only and are refused with `app_only_template`. `ai-search-visibility` is one: `list_setup_workflow_templates` returns `setup_mode: "in_app"` and a `setup_url` (`https://app.marcora.ai/workflows/templates/ai-search-visibility`); share the link and do not collect setup answers, preview, create or run it in chat. Once it is set up in the app, read its results with `get_workflow_runs` (see "Reading an AI search visibility result").
 - **`call-import` (automatic call import)** is app-only to set up: the person connects their call app and turns the import on from its setup page, so share the `setup_url` (it saves nothing and imports nothing) and do not set it up, preview or create it in chat. Once one exists and is active, `run_workflow` runs it now and returns a `running` run; `get_workflow_runs` lists its import runs (`result_summary` counts what was imported, skipped as already saved, and filtered out). If the importer paused it, the workflow is inactive and `list_workflows` shows the reason in `_latest_run.error_summary`.
