@@ -2637,17 +2637,23 @@ Checks text against the team's Style rules and returns the issues found plus a v
 
 ### `update_style_profile`
 
-Edits **one** style profile (House style or a variant) in a single all-or-nothing step: set or clear rules, add or replace terms, remove terms, or set/clear `writing_style` and `writing_examples` (variants only; edit House style text via `update_brand_foundation`). Pass at least one of `rules`, `set_terms`, `remove_terms`, `writing_style`, `writing_examples`. **It overwrites what is there: say what will change and confirm with the user first.** Needs Admin, Editor or Creator on a team-wide Library; `can_edit_profiles` on `get_brand_foundation` says whether you can. Run `check_style` on a draft afterwards to see the effect.
+Creates a new style profile (omit `profile_id`, pass `name`) or edits **one** existing style profile (pass `profile_id`; House style or a variant) in a single all-or-nothing step: set or clear rules, add or replace terms, remove terms (`remove_terms`, edit only), or set/clear `writing_style` and `writing_examples` (variants only; edit House style text via `update_brand_foundation`).
+
+- **Create mode** (omit `profile_id`, pass `name`): creates a new variant profile based on House style with any `rules`, `set_terms`, `writing_style`, and `writing_examples` in one call. Teams can have up to **10** profiles (including House style), and names must be unique (ignoring case). At the cap, delete or reuse an existing profile in Marcora first; on a duplicate name, edit the existing profile by `profile_id` or pick another name. `remove_terms` and `null` rule values are edit-only.
+- **Edit mode** (pass `profile_id`, without `name`): pass at least one of `rules`, `set_terms`, `remove_terms`, `writing_style`, `writing_examples`. **It overwrites what is there: say what will change and confirm with the user first.**
+
+Needs Admin, Editor or Creator on a team-wide Library; `can_edit_profiles` on `get_brand_foundation` says whether you can. Run `check_style` on a draft afterwards to see the effect.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-| `profile_id` | string (uuid) | Yes | The profile to edit: a `profile_id` from `style_profiles` in `get_brand_foundation` (the House style entry is allowed) |
-| `rules` | object | No | `{ rule: value }`. A value of `null` clears that rule (on a profile based on House style it then follows House style again); rules you leave out are untouched. Rules: `em_dashes`, `oxford_comma`, `headings`, `spelling`, `numbers`, `percent`, `contractions`, `exclamation_marks`, `ampersands`, `emoji`, `acronyms`, `long_sentences`, each with a fixed set of values |
+| `profile_id` | string (uuid) | Conditional | Edit mode: the profile to edit, from `style_profiles` in `get_brand_foundation` (the House style entry is allowed). Omit `profile_id` and pass `name` to create a new style profile |
+| `name` | string | Conditional | Create mode only (required when `profile_id` is omitted): name for the new style profile, 1–80 characters (unique per team, ignoring case; up to 10 profiles including House style). Cannot be passed with `profile_id` |
+| `rules` | object | No | `{ rule: value }`. In edit mode, a value of `null` clears that rule (on a profile based on House style it then follows House style again) and rules you leave out are untouched. In create mode, omit rules you do not want to set (`null` values are rejected). Rules: `em_dashes`, `oxford_comma`, `headings`, `spelling`, `numbers`, `percent`, `contractions`, `exclamation_marks`, `ampersands`, `emoji`, `acronyms`, `long_sentences`, each with a fixed set of values |
 | `set_terms` | array (max 200) | No | Terms to add or replace, matched by term text: `{ kind, term, replacement_for?, meaning? }`. `kind` is `always` (use exactly this spelling and replace the `replacement_for` forms), `never` (never use it) or `spell_out` (spell the abbreviation out on first use, with `meaning`) |
-| `remove_terms` | array of string (max 200) | No | Terms to remove, by text. A term that is not on the profile is ignored; a term inherited from House style cannot be removed here |
+| `remove_terms` | array of string (max 200) | No | Edit mode only: terms to remove, by text. A term that is not on the profile is ignored; a term inherited from House style cannot be removed here. Rejected in create mode |
 | `writing_style` | string \| null | No | Writing Style text for a variant profile (max 20,000 characters). Pass `null` or `""` to clear back to House style. Refused on House style (edit House style text via `update_brand_foundation`) |
 | `writing_examples` | string \| null | No | Writing Examples text for a variant profile (max 20,000 characters). Pass `null` or `""` to clear back to House style. Refused on House style (edit House style text via `update_brand_foundation`) |
 
@@ -2655,7 +2661,7 @@ Edits **one** style profile (House style or a variant) in a single all-or-nothin
 
 | Field | Type | Description |
 |---|---|---|
-| `style_profile` | object | The edited profile as it now resolves |
+| `style_profile` | object | The created or edited profile as it now resolves |
 | `writing_style` | string | Resolved Writing Style text for this profile (the profile's own override, or House style when inherited) |
 | `writing_examples` | string | Resolved Writing Examples text for this profile (the profile's own override, or House style when inherited) |
 | `writing_style_source` | string | `"house"` or `"profile"` |
@@ -2664,6 +2670,7 @@ Edits **one** style profile (House style or a variant) in a single all-or-nothin
 | `team` | object | `{ id, name }` of the team acted in |
 
 **Example prompts:**
+- "Create a style profile called 'LinkedIn Voice' using UK spelling, no em dashes, and these Writing Style notes"
 - "Switch our house style to British spelling"
 - "Add 'utilize' to our never-use list"
 
