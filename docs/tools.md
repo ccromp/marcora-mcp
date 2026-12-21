@@ -1624,6 +1624,40 @@ Returns targeting dimensions and their options for the specified team (`team_id`
 
 ---
 
+### `update_targeting_dimensions`
+
+Adds or edits targeting dimensions and options for the specified team (`team_id`), including the `Product` › `Capabilities` › sub-capability tree. Requires an **Admin**, **Editor**, or **Creator** role (and curator access when the team reference library is curated). Deletes are not available here — direct the user to the Targeting editor in the app.
+
+**Tree rules:**
+- At most 3 levels (`Product` › `Capabilities` › sub-capability).
+- Only `Capabilities` options can sit under a `Product` option or another `Capabilities` option.
+- No cycles (an option cannot contain itself or one of its descendants).
+- Descriptions are at most 300 characters.
+- Content already tagged with an option keeps its tag ID when the option is renamed or moved.
+- Relevancy scoring updates automatically in the background after creating, renaming, describing, or moving options.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `action` | string | Yes | One of `add_dimension`, `rename_dimension`, `add_option`, `update_option` |
+| `dimension_id` | integer | Conditional | Dimension ID from `list_targeting_dimensions`. Required for `rename_dimension` and `add_option`; optional for `update_option` to move an option into another dimension |
+| `option_id` | integer | Conditional | Option ID from `list_targeting_dimensions`. Required for `update_option` |
+| `name` | string | Conditional | Non-empty dimension or option name. Required for `add_dimension`, `rename_dimension`, and `add_option`; optional for `update_option` |
+| `parent_option_id` | integer \| null | No | Parent option ID in the `Product` › `Capabilities` › sub-capability tree (`add_option` and `update_option`). Pass `null` to place at the top level; omit on `update_option` to leave unchanged |
+| `description` | string \| null | No | What the option covers (at most 300 characters; `add_option` and `update_option`). Pass `null` to clear; omit on `update_option` to leave unchanged |
+| `tree_revision` | string | No | Optional revision token from a previous `update_targeting_dimensions` response. When supplied, a stale tree fails with a conflict error; when omitted, the edit validates against the latest tree under lock |
+
+**Output:** Returns `{ action, dimension, option, tree_revision }`. `dimension` (`{ id, name }`) is populated for dimension actions and `null` otherwise. `option` (`{ id, dimensions_id, name, parent_option_id, description, path }`) is populated for option actions and `null` otherwise. `path` reflects the updated display chain joined with ` › `.
+
+**Example prompts:**
+- "Add a Product called Pipeline Pulse, a CRM sync capability under it, and a HubSpot sub-capability under CRM sync"
+- "Move the CRM sync capability under our Revenue Cloud product"
+- "Add a Buying Stage option called Procurement with a short description"
+
+---
+
 ### `learn_marcora_tools`
 
 Reads Marcora's workflow documentation and tool-picking guide. Call before multi-step Marcora work or whenever you are unsure which tool fits a workflow, what a parameter or status means, or how tools chain.
