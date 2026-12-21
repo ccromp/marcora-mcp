@@ -2,6 +2,20 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (Context item and collection labels, `create_workflow` tags wording)
+
+### Added
+
+- **`update_context_item_label`:** changes how Marcora uses one context item (`company_authoritative`, `reference_material`, `unclassified`, or `automatic` to clear a person-set label so Marcora decides again). Refuses `guidance_only` (set on a collection with `update_collection_label`), refuses items whose label comes from a collection, and keeps calls as reference material.
+- **`get_collection_label`:** reads a team collection's label (`content_category_default`), lists readable items that disagree with it, previews what a new label would change (`preview_label`, including `unlocking_item_count` when previewing `none`), and polls a running update (`operation_id`).
+- **`update_collection_label`:** sets or clears a team collection's label (`company_authoritative`, `reference_material`, `guidance_only`, or `none`, where items keep their current label). Waits up to ~20 seconds and returns `status: "running"` with an `operation_id` if still applying.
+
+### Changed
+
+- **`get_context_item`:** returns `category_label` (how Marcora uses the item, who decided, why, optional `labeled_by`/`labeled_at`/`collection`, and `collections_disagree`).
+- **`list_context_collections`:** returns `content_category_default` on each collection (`company_authoritative`, `reference_material`, `guidance_only`, or `null`).
+- **`create_workflow`:** updated `tags` description to match behavior (blank or whitespace-only entries are dropped; a non-array or missing value stores `[]`).
+
 ## Unreleased (`check_content_grounding` strict `base_revision`)
 
 ### Changed
