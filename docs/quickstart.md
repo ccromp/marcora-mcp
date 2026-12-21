@@ -81,18 +81,18 @@ Gemini Enterprise connects to Marcora through its **Custom MCP Server** data sto
 | Client ID | `d0856bde-fc37-4826-af2f-5f3e99d296a5` |
 | Client Secret | `marcora-public-client` |
 | Scopes | `mcp offline_access` |
-| Enable PKCE Support | **ticked (required)** |
-| Use HTTP Basic Authentication | leave ticked |
+| Enable PKCE Support | **checked (required)** |
+| Use HTTP Basic Authentication | leave checked |
 
 Gemini Enterprise's form asks for a client secret, so Marcora publishes a placeholder. It is not a credential and protects nothing; sign-in is protected by PKCE and an exact redirect address (`https://vertexaisearch.cloud.google.com/oauth-redirect`).
 
-**Tick Enable PKCE Support.** Google marks it optional, but Marcora requires it. Without it, sign-in stops with `code_challenge is required (PKCE S256)`.
+**Check Enable PKCE Support.** Google marks it optional, but Marcora requires it. Without it, sign-in stops with `code_challenge is required (PKCE S256)`.
 
 3. Click **Verify Auth**, finish creating the data store, and wait for it to show **Active**.
 
 **Sign in once, then load the actions**
 
-1. **Sign in to Marcora once before loading actions.** With PKCE ticked, **Reload custom actions** fails ("Failed to reload custom actions") until one person has signed in. Open the Gemini Enterprise assistant, find Marcora in the sources list, choose **Authorize**, sign in to Marcora and approve access.
+1. **Sign in to Marcora once before loading actions.** With PKCE checked, **Reload custom actions** fails ("Failed to reload custom actions") until one person has signed in. Open the Gemini Enterprise assistant, find Marcora in the sources list, choose **Authorize**, sign in to Marcora and approve access.
 2. Back in the console, open the data store's **Actions** tab and choose **Reload custom actions**. Marcora's tools import, within Gemini Enterprise's limit of 100 enabled actions.
 3. Actions are off by default. Enable the ones you want. Start with the read-only ones, such as `get_current_user_info`, `get_brand_foundation` and `get_relevant_context`.
 
@@ -102,7 +102,7 @@ Each user opens the assistant, chooses **Authorize** next to Marcora, signs in w
 
 To disconnect, open [Integration Settings](https://app.marcora.ai/integration-settings) → MCP Server in Marcora and turn off or delete the connection Gemini uses.
 
-**Removing the connection.** Deleting the data store takes two steps. In the app's **Connected data stores** list, choose **Unlink** first. Then open **Data Stores**, and choose **Delete** on the row. Delete stays greyed out while the store is still linked to an app.
+**Removing the connection.** Deleting the data store takes two steps. In the app's **Connected data stores** list, choose **Unlink** first. Then open **Data Stores**, and choose **Delete** on the row. Delete stays grayed out while the store is still linked to an app.
 
 ### Claude Desktop
 
