@@ -210,6 +210,7 @@ Returns all context collections accessible to the current user. Collections orga
 | `item_count` | integer | Number of distinct context items in this collection (whether primary or secondary) |
 | `source` | string | `team` (the team's own collection) or `marcora_collection` (a published Marcora Collection in the user's library). Use `id` with `add_context` / `update_context` for `team` collections only |
 | `marcora_collection_id` | integer \| null | Published Marcora Collection ID when `source` is `marcora_collection`; `null` for a team collection |
+| `content_category_default` | string \| null | Label set on the whole collection (`company_authoritative`: Company fact, `reference_material`: Reference material, `guidance_only`: guidance only, not used as facts or evidence), or `null` when the collection sets no label. See `get_collection_label` and `update_collection_label` |
 | `link_url` | string | Direct URL to view this collection in the Marcora app |
 
 **Example prompts:**
@@ -247,6 +248,71 @@ Create a new context collection to organize your reference materials. Collection
 **Example prompts:**
 - "Create a new collection called 'Q2 Product Research'"
 - "Make a private collection for competitive analysis"
+
+---
+
+### `get_collection_label`
+
+Reads the label of a team collection (`content_category_default`: `company_authoritative`, `reference_material`, `guidance_only`, or `null` when the collection sets no label) and which readable items disagree with it, as the collection's label summary does in the app. Read-only.
+
+Pass `preview_label` to preview what a change would do before calling `update_collection_label` (how many items would take the label and which would keep their own, for example because they are in another collection with a different label or are calls). Previewing `none` returns `unlocking_item_count` — items that keep the label they have now but could then be changed one at a time. Pass `operation_id` (from `update_collection_label`) to check a change that was still applying. Counts cover only the items you can read; previewing requires the same permission as changing the label.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `collection_id` | integer | Yes | Team collection ID (from `list_context_collections`). Not a Marcora Collection or a system collection such as Calls |
+| `preview_label` | string | No | Optional label to preview: `company_authoritative` (Company fact), `reference_material` (Reference material), `guidance_only` (guidance only, not used as facts or evidence), or `none` (clears it; items keep their current label) |
+| `operation_id` | string (uuid) | No | Optional `operation_id` returned by `update_collection_label`, to check whether that change finished |
+
+**Output:**
+
+| Field | Type | Description |
+|---|---|---|
+| `collection_id` | integer | Collection ID |
+| `content_category_default` | string \| null | The collection's label (`company_authoritative`, `reference_material`, `guidance_only`), or `null` when the collection sets no label |
+| `disagree_item_count` | integer | Readable items that do not take the collection's label (in another collection with a different label, or calls) |
+| `disagree_items` | array | Up to 50 disagreeing items (`{ id, name }`) |
+| `disagree_items_truncated` | boolean | Whether `disagree_items` was truncated |
+| `preview` | object | Present only with `preview_label`: `content_category_default`, `total_item_count`, `takes_label_count`, `keeps_own_label_count`, `keeps_own_label[]` (`id`, `name`, `reason`: `other_collection_differs` \| `call_reference`), `keeps_own_label_truncated`, and `unlocking_item_count` (when previewing `none`) |
+| `operation` | object | Present only with `operation_id`: `{ operation_id, status, error? }` (`running`, `completed`, `failed`, `interrupted`, `expired`) |
+
+**Example prompts:**
+- "What label is set on the Competitor Research collection?"
+- "Preview what happens if we mark this collection as guidance only"
+
+---
+
+### `update_collection_label`
+
+Sets or clears the label of a team collection so every item in it is used by Marcora the same way: `company_authoritative` (Company fact), `reference_material` (Reference material), `guidance_only` (guidance only, not used as facts or evidence), or `none` to clear it (items keep the label they have now and can then be changed one at a time with `update_context_item_label`).
+
+An item that is also in another collection with a different label keeps its own, and while a collection sets a label, its items cannot be changed one by one. Call `get_collection_label` with `preview_label` first to show what would change, and confirm before a change affecting many items. Requires an admin, editor, or creator seat (collaborators are refused), and follows the same curator rule as other reference library changes. System collections such as Calls cannot be changed.
+
+Applies in the background and waits up to ~20 seconds; if still running, it returns `status: "running"` and an `operation_id` (poll with `get_collection_label` — do not send the change again).
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `collection_id` | integer | Yes | Team collection ID (from `list_context_collections`). Not a Marcora Collection or a system collection such as Calls |
+| `label` | string | Yes | `company_authoritative`, `reference_material`, `guidance_only`, or `none` (clears it; items keep their current label) |
+
+**Output:**
+
+| Field | Type | Description |
+|---|---|---|
+| `collection_id` | integer | Collection ID |
+| `content_category_default` | string \| null | Requested label (`null` for `none`); final once `status` is `completed` |
+| `operation_id` | string (uuid) | Background operation ID |
+| `status` | string | `completed` (saved) or `running` (check with `get_collection_label` and `operation_id`) |
+| `note` | string | Status summary / next step |
+
+**Example prompts:**
+- "Mark the Brand Guidelines collection as Company fact"
+- "Clear the label on the Old Notes collection"
 
 ---
 
@@ -717,12 +783,41 @@ The IDs you pass here can come from `list_context_items`, `list_projects({ team_
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
 | `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check, up to about 15 minutes old), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in). See `import_app_documents` |
+| `category_label` | object | How Marcora uses this item: `category` (`company_authoritative`, `reference_material`, `guidance_only`, or `null`), `source` (`automatic`, `human`, `collection`, or `unknown`), `reason` (string \| `null`), `labeled_by` (`{ id, name }` \| `null`), `labeled_at` (epoch ms \| `null`), `collection` (`{ id, name }` \| `null`), and `collections_disagree` (boolean). Change it with `update_context_item_label` (or `update_collection_label` when `source` is `collection`) |
 
 **Authorization:** the item must belong to your team. Items in private collections (where you are not the creator) and items in private projects (where you are not a member) return a 404 — same as items that do not exist.
 
 **Example prompts:**
 - "Pull the full content of my brand voice guide"
 - "Show me what's actually in that competitor analysis context item"
+
+---
+
+### `update_context_item_label`
+
+Changes how Marcora uses one context item: `company_authoritative` (Company fact), `reference_material` (Reference material), `unclassified`, or `automatic` to clear a person-set label so Marcora decides again. Read the current label as `category_label` on `get_context_item`. Requires the same permission as editing the item, and content that relies on the item is re-checked afterwards.
+
+`guidance_only` cannot be set here — set it on a whole collection with `update_collection_label`. If the item's label comes from its collection, this call is refused and names the collection: change the collection's label instead. Calls and call-derived summaries are always reference material (the only change allowed is a call set to guidance only going back to `reference_material` or `automatic`). `automatic` is refused when no person set the label.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
+| `context_item_id` | string (uuid) | Yes | Context item ID (from `list_context_items`, `get_context_item`, or `get_relevant_context`) |
+| `label` | string | Yes | `company_authoritative`, `reference_material`, `unclassified`, or `automatic` (clears a person-set label so Marcora labels the item again automatically) |
+
+**Output:**
+
+| Field | Type | Description |
+|---|---|---|
+| `context_item_id` | string (uuid) | Context item ID |
+| `category_label` | object | Updated `category_label` (`category`, `source`, `reason`, `labeled_by`, `labeled_at`, `collection`, `collections_disagree`) |
+| `note` | string | What happens next |
+
+**Example prompts:**
+- "Mark this context item as a Company fact"
+- "Switch this item back to automatic labeling"
 
 ---
 
@@ -3428,7 +3523,7 @@ Create a new workflow template for the specified team (`team_id`). New workflows
 | `steps` | array | Yes | Ordered list of steps. Each should be specific enough that a fresh agent can execute it without follow-up questions. Built-in-only blocks reserved for Marcora templates are rejected |
 | `inputs` | object | No | Declares what the workflow needs (e.g. `topic`, `date_range`) |
 | `allowed_tools` | array | **Yes** | **Required, non-empty.** The tools the runner agent is instructed to use when the workflow runs. A workflow cannot be created without an explicit allowlist. Prefer tight allowlists, especially for scheduled runs |
-| `tags` | string[] | No | Optional tags |
+| `tags` | string[] | No | Free-form labels for organizing workflows. Pass an array of strings; blank or whitespace-only entries are dropped, and a non-array or missing value stores `[]`. Purely descriptive — listing and search do not filter on tags |
 | `schedule_config` | object | No | Omit unless scheduling is requested. **Calendar mode v2 (preferred, DST-safe):** `{ "version": 2, "frequency": "daily"\|"weekly", "time": "HH:MM", "timezone": "<IANA zone>", "days": [0-6] }` — local 24-hour `HH:MM` and local weekdays (`0 = Sunday` … `6 = Saturday`; 1–7 distinct days for `weekly`, omit for `daily`); do not convert to UTC. **Legacy v1 / interval mode:** v1 `{ "frequency": "daily"\|"weekly", "hour": 0-23, "days_of_week": [0-6], "timezone": "<IANA zone>" }` (UTC `hour` and `days_of_week`) and interval mode (no `version: 2` or `hour`, optional `interval_hours`) remain accepted. Always saved Paused |
 | `confirm_solo_slack` | string | No | Only after a result asked the Slack question (`workflow_solo_slack_confirmation`) and you said yes: the value it returned |
 

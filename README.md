@@ -133,10 +133,13 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Style | `update_style_profile` | Create a new style profile or edit one existing profile: name (create only), rules, terms, and variant Writing Style / Writing Examples (rolling out team by team) |
 | Context & Resources | `list_context_collections` | List context collections |
 | Context & Resources | `create_context_collection` | Create a new context collection |
+| Context & Resources | `get_collection_label` | Read a team collection's label, preview a change, or check a running update |
+| Context & Resources | `update_collection_label` | Set or clear how Marcora uses every item in a team collection |
 | Context & Resources | `list_marcora_collections` | Browse published Marcora Collections (curated reference collections) |
 | Context & Resources | `add_marcora_collection` | Add a Marcora Collection to your library |
 | Context & Resources | `add_context` | Add a context item to your library |
 | Context & Resources | `update_context` | Update an existing context item |
+| Context & Resources | `update_context_item_label` | Change how Marcora uses one context item (`company_authoritative`, `reference_material`, `unclassified`, or `automatic`) |
 | Context & Resources | `list_context_items` | List context items in your library (optional semantic `search`) |
 | Context & Resources | `get_context_item` | Get a context item's full markdown content |
 | Context & Resources | `get_relevant_context` | Search context library by prompt (with optional `only_these_collections` filter; with a `project_id`, also returns the project's brief) |
