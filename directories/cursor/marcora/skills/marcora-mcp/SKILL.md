@@ -65,7 +65,7 @@ Also on demand:
 - **Two tools look like they both fit** (documents vs context items, briefs, editing vs the Content Assistant, refreshing web pages, search vs browse, teams) → `references/choosing-tools.md`.
 - **A precise definition** of an object, its relationships or lifecycle states → `references/object-model.md`.
 - **An error or an unexpected result** → `references/errors-and-edge-cases.md`.
-- **A call you are unsure about, or a convention you don't recognise** → `references/pitfalls-and-conventions.md`.
+- **A call you are unsure about, or a convention you don't recognize** → `references/pitfalls-and-conventions.md`.
 
 **Workflow vs. Playbook.** A *playbook* produces a batch of content plans for a human to produce. A *workflow* runs an agent through arbitrary steps in the background. "Save this content sequence as a template" → playbook. "Every Monday, sweep competitor blogs and email me a digest" → workflow.
 

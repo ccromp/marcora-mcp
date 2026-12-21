@@ -1,6 +1,6 @@
 # Pitfalls and conventions
 
-Read this before a call you are unsure about, or when you hit a convention you do not recognise. SKILL.md carries the rules that apply to every call; this is the full list.
+Read this before a call you are unsure about, or when you hit a convention you do not recognize. SKILL.md carries the rules that apply to every call; this is the full list.
 
 ---
 
