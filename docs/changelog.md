@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (Rename style profiles via `update_style_profile`)
+
+### Changed
+
+- **`update_style_profile`:** can now rename an existing variant style profile by passing `name` together with `profile_id` (alone or with other edits in the same all-or-nothing call). Reports the rename in `changes.name` (`{ from, to }`) when the name changes, and refuses House style renames, duplicate names (ignoring case), blank names or names over 80 characters, non-editors, and teams with Style off. Deleting a profile stays app-only.
+
 ## Unreleased ("Bring your brand setup into Marcora" workflow)
 
 ### Changed
