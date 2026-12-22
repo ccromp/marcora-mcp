@@ -154,10 +154,10 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `get_context_item_source_changes` | Show what changed in the app's file since a context item was brought in |
 | Context & Resources | `refresh_context_item_from_source` | Replace a context item's text with the file's current text from its app |
 | Enablement | `find_enablement_documents` | Find and browse curated Enablement Hub documents (always listed; returns `enabled: false` with a message when the team does not have the Hub) |
-| Context Intelligence | `list_ci_findings` | List findings by queue/lifecycle `bucket` (`questions`, `queued`, `applied`, `cleared`) or `status`, or pass `finding_id` to read one finding in full detail |
-| Context Intelligence | `update_ci_finding_status` | Acknowledge, dismiss, resolve, decline, or undecline a finding |
-| Context Intelligence | `answer_finding_question` | Answer an open question finding (`apply`, `edit`, `leave_out`, `library_right`, `this_right`, `both_right`) |
-| Context Intelligence | `undo_finding_fix` | Revert an applied Marcora fix when `can_undo` is true |
+| Context Health | `list_ci_findings` | List findings by queue/lifecycle `bucket` (`questions`, `queued`, `applied`, `cleared`) or `status`, or pass `finding_id` to read one finding in full detail |
+| Context Health | `update_ci_finding_status` | Acknowledge, dismiss, resolve, decline, or undecline a finding |
+| Context Health | `answer_finding_question` | Answer an open question finding (`apply`, `edit`, `leave_out`, `library_right`, `this_right`, `both_right`) |
+| Context Health | `undo_finding_fix` | Revert an applied Marcora fix when `can_undo` is true |
 | Content Grounding | `check_content_grounding` | Check a document's claims against your context library |
 | Content Grounding | `get_grounding_result` | Read a grounding scan's result (poll with `scan_id`) |
 | Content Grounding | `apply_finding_fix` | Apply queued auto-fixes synchronously (`applied[]`) or grounding/legacy fixes async (`jobs[]`) |
@@ -243,7 +243,7 @@ Some Marcora tools send your request, with the brand context, documents or text 
 - **Anthropic (Claude)** runs workflows and agent sessions, and reads uploaded images and documents.
 - **OpenAI and Anthropic** write and rewrite content, plans, blueprints and assistant edits.
 - **OpenAI, TypeSafe and Anthropic** check content against your library (grounding).
-- **Google (Gemini)** processes call transcripts and Context Intelligence checks.
+- **Google (Gemini)** processes call transcripts and Context Health checks.
 - **Perplexity** answers Live Research questions.
 - **OpenAI, Anthropic, Google and Perplexity** answer AI Search Visibility questions.
 

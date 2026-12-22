@@ -1082,7 +1082,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `context_rag_ids` | array (uuid) | All chunk IDs returned. Pass back in `context_rag_ids` to exclude from future searches (pagination) |
 | `brand_foundation` | object | Always present — see below. `elements` is `null` only when `include_brand_foundation: false` was passed |
 | `sources` | array | One entry per parent context item the returned chunks came from — see below |
-| `open_questions` | array | Present only when Context Intelligence has an open question on the context returned (and on Brand Foundation, when it is included), deduplicated by `finding_id`. Each: An open-question object: `finding_id` (uuid), `kind` (`question` or `queued_fix`), `summary`, `conflicts_with` (the other cited items: `{source: "context_item", context_item_id, name}` or `{source: "brand_foundation", core_context_item_id, name}`), `apply_after` (`queued_fix` only, ms epoch) and `link_url` (the Context Intelligence tab). Only findings whose every cited item you can read are shown. Tell the user the passages involved may conflict, and offer to resolve it with `list_ci_findings` then `answer_finding_question` (`question`) or `apply_finding_fix` / `update_ci_finding_status` (`queued_fix`); do not answer for them |
+| `open_questions` | array | Present only when Context Health has an open question on the context returned (and on Brand Foundation, when it is included), deduplicated by `finding_id`. Each: An open-question object: `finding_id` (uuid), `kind` (`question` or `queued_fix`), `summary`, `conflicts_with` (the other cited items: `{source: "context_item", context_item_id, name}` or `{source: "brand_foundation", core_context_item_id, name}`), `apply_after` (`queued_fix` only, ms epoch) and `link_url` (the Context Health tab). Only findings whose every cited item you can read are shown. Tell the user the passages involved may conflict, and offer to resolve it with `list_ci_findings` then `answer_finding_question` (`question`) or `apply_finding_fix` / `update_ci_finding_status` (`queued_fix`); do not answer for them |
 | `open_questions_instruction` | string | Present with `open_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 | `style_profile` | object | Present only when Style rules are on for the team and the Brand Foundation is included: the resolved style profile (for `project_id` when given, otherwise House style) to write by. Absent otherwise. See [Style rules](#style-rules) |
 
@@ -1140,7 +1140,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `last_updated` | string (date) \| null | Date of the item's last update, `YYYY-MM-DD` (`null` if never updated) |
 | `context_rag_ids` | array (uuid) | The chunk IDs in this response that came from this item |
-| `open_question` | object | Present only when this item has an open Context Intelligence question: the most severe one, shaped as in `open_questions` (without this item in `conflicts_with`) |
+| `open_question` | object | Present only when this item has an open Context Health question: the most severe one, shaped as in `open_questions` (without this item in `conflicts_with`) |
 | `open_question_count` | integer | Present only when this item has more than one open question |
 
 **Errors when you pass `project_id`:**
@@ -1161,15 +1161,15 @@ Neither error returns any context or brief.
 
 ---
 
-## Context Intelligence
+## Context Health
 
 > **In ChatGPT** the two tools below appear as `list_context_intelligence_findings` and `update_context_intelligence_finding_status`. Everywhere else the names stay as documented here.
 
-Context Intelligence is Marcora's automated review layer for your reference library. Health-audit, web-freshness, and impact-scan findings follow a **decide → queue → apply / decline → undo** lifecycle: Marcora either raises an open **question** for you to answer (`answer_finding_question`), queues a deterministic **`auto_fix`** (`apply_finding_fix` or `update_ci_finding_status` with `decline`/`undecline`), or lets you revert applied fixes (`undo_finding_fix`).
+Context Health is Marcora's automated review layer for your reference library. Health-audit, web-freshness, and impact-scan findings follow a **decide → queue → apply / decline → undo** lifecycle: Marcora either raises an open **question** for you to answer (`answer_finding_question`), queues a deterministic **`auto_fix`** (`apply_finding_fix` or `update_ci_finding_status` with `decline`/`undecline`), or lets you revert applied fixes (`undo_finding_fix`).
 
 ### `list_ci_findings`
 
-List Context Intelligence findings for your team — issues Marcora's automated scans detected in your reference library or document grounding checks. This is the right **first call** to get finding UUIDs and see what needs action.
+List Context Health findings for your team — issues Marcora's automated scans detected in your reference library or document grounding checks. This is the right **first call** to get finding UUIDs and see what needs action.
 
 When `bucket` is omitted, `list_ci_findings` returns all non-draft findings across library and `content_grounding` scans (respecting `status`, `severity`, and `process_type` filters; undecided library rows stay hidden). Pass `bucket` (`questions`, `queued`, `applied`, or `cleared`) to filter library findings by lifecycle view (`content_grounding` rows are excluded when `bucket` is set). Findings are returned **newest-first** (or next-to-apply for `queued` and most-recently-applied for `applied`), withholding evidence details the caller cannot access.
 
@@ -1239,7 +1239,7 @@ Depending on its state, act with [`answer_finding_question`](#answer_finding_que
 - **Finding not found.** (404/400, tool error `isError: true`) — the UUID is unknown or belongs to another team.
 
 **Example prompts:**
-- "What questions does Context Intelligence need me to answer?"
+- "What questions are waiting in Context Health?"
 - "Show me the queued auto-fixes in our reference library"
 - "What fixes did Marcora apply recently?"
 - "Show me the full details of that finding"
@@ -1249,7 +1249,7 @@ Depending on its state, act with [`answer_finding_question`](#answer_finding_que
 
 ### `update_ci_finding_status`
 
-Update a Context Intelligence finding's status — **acknowledge**, **dismiss**, or mark **resolved** — or **decline** / **undecline** a queued library `auto_fix`. Use it after the user has reviewed a finding (via `list_ci_findings`, with `finding_id` for one finding) and told you their decision.
+Update a Context Health finding's status — **acknowledge**, **dismiss**, or mark **resolved** — or **decline** / **undecline** a queued library `auto_fix`. Use it after the user has reviewed a finding (via `list_ci_findings`, with `finding_id` for one finding) and told you their decision.
 
 Status meanings:
 - `acknowledged` — seen, kept on the radar (shown in the `cleared` bucket with reason `acknowledged`).
@@ -1286,7 +1286,7 @@ The updated presented finding object (including `status`, `declined`, `declined_
 
 ### `answer_finding_question`
 
-Answer an open Context Intelligence question finding (`decision: "ask"`) by UUID, applying the chosen update or clearing the finding.
+Answer an open Context Health question finding (`decision: "ask"`) by UUID, applying the chosen update or clearing the finding.
 
 **Parameters:**
 
@@ -1339,7 +1339,7 @@ The updated presented finding object (`id`, `status`, `undone_at`, `undone_by`, 
 - **Other 409 refusals (`isError: true`)** — `already_undone`, `not_applied`, `not_undoable`, `undo_unsupported`, `history_unavailable`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or a private-source-history refusal when the finding cites private source history on a document.
 
 **Example prompts:**
-- "Undo that Context Intelligence fix we just applied"
+- "Undo that Context Health fix we just applied"
 - "Revert the change Marcora made on finding `<id>`"
 
 ---
@@ -1415,7 +1415,7 @@ Passing neither is an error.
 - **Content not found. Check the content_id — it must be a document you can open in this team.** (tool error)
 - **This check cannot use the document’s private sources** (an `isError` result) — the document was built from Private sources, which are never sent to an AI app. When they are the caller's own, the message adds a link to check the document privately in Marcora; relay it to the user. (Private-evidence grounding runs stay isolated in the Marcora app.)
 - **You are not authorized to perform this action** (403) — the token's user lacks a Creator or Admin role on the team.
-- **ci_not_eligible** — Context Intelligence is part of the paid plans, so a team on Free or in a trial is refused, document grounding included (the message points to pricing). A paid team is refused when its Studio Credit balance can't cover the estimate. Teams still on a legacy plan keep that plan's existing requirements (for a legacy plan, the message names the Command plan, an active subscription and available Studio Credits).
+- **ci_not_eligible** — Context Health is part of the paid plans, so a team on Free or in a trial is refused, document grounding included (the message points to pricing). A paid team is refused when its Studio Credit balance can't cover the estimate. Teams still on a legacy plan keep that plan's existing requirements (for a legacy plan, the message names the Command plan, an active subscription and available Studio Credits).
 - **`content_base_required` / `content_base_stale` / `live_document_base_required` / `live_document_stale_base`** (409) — on `content_id` + `content`, no matching `base_revision` or same-session read was supplied; nothing was written or scanned. Call `get_content`, redo the change on the latest text, and retry with its `content_revision`.
 - **`grounding_update_skipped`** (409, `isError: true`) — on `content_id` + `content`, a live patch skipped one or more passages (zero-applied or partial apply); no grounding scan was queued or charged. Re-read with `get_content` and retry with its `content_revision`.
 
@@ -1464,7 +1464,7 @@ Read the two-pass grounding result of a scan (`supported`, `conflict`, `gap`, `n
 
 ### `apply_finding_fix`
 
-Apply Marcora's recommended fix for one or more findings — queued library `auto_fix` findings, content-grounding findings, or legacy Context Intelligence health-audit findings.
+Apply Marcora's recommended fix for one or more findings — queued library `auto_fix` findings, content-grounding findings, or legacy Context Health health-audit findings.
 
 > **Reference library curators.** When the team limits reference library changes to curators, a fix by someone who is not a curator to the team reference library or Brand Foundation is not applied: it comes back in a new `suggested[]` array (per finding: `finding_id`, `saved: false`, `status: "pending_curator_approval"`, `suggestion_id`, `link_url`, `message`, `suggestion`), never in `applied[]` or `jobs[]`. Do not retry; tell the user it is waiting for curator approval. A fix only curators may make is reported in `errors[]` with a message naming who to ask.
 
@@ -1995,7 +1995,7 @@ You must provide either `content` or `instructions` (not both).
 | `content_id` | string | Unique identifier for use with `get_content` and share tools |
 | `link_url` | string | Direct URL to view in Marcora |
 | `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
-| `open_context_questions` | array | Present only when Context Intelligence has an open question on the context the document drew on, computed when the response is built. Shaped like `open_questions` on `get_relevant_context`. Tell the user and offer to resolve it with the Context Intelligence tools |
+| `open_context_questions` | array | Present only when Context Health has an open question on the context the document drew on, computed when the response is built. Shaped like `open_questions` on `get_relevant_context`. Tell the user and offer to resolve it with the Context Health tools |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 
 **Output (Multi-model or with a blueprint — asynchronous):**
@@ -2052,7 +2052,7 @@ The response always includes `status`, `generation_id`, and `flow_type` (plus `e
 | `target_content_id` | string (uuid) \| null | Present on `document_update` flows: UUID of the target document |
 | `update` | object \| null | Present on `document_update` flows once completed: document update proposal detail (`null` while running; review or approve with `list_document_updates` and `resolve_document_update`, or discard with `resolve_document_update`) |
 | `content` | object \| null | `null` until the run completes (stays `null` for `document_update` flows). Shape depends on `flow_type` (below) |
-| `open_context_questions` | array | Present only on a completed `blueprint` or `document` flow when Context Intelligence has an open question on the context the document drew on. Computed on each read, so a question resolved later drops out. Shaped like `open_questions` on `get_relevant_context` |
+| `open_context_questions` | array | Present only on a completed `blueprint` or `document` flow when Context Health has an open question on the context the document drew on. Computed on each read, so a question resolved later drops out. Shaped like `open_questions` on `get_relevant_context` |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 
 **`content` — document generation** (`flow_type` `blueprint` or `document`; `blueprint_id` appears only with a blueprint):

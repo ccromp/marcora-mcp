@@ -22,7 +22,7 @@ Marcora is built for product marketers and go-to-market teams at B2B SaaS compan
 - **Share and export.** Publish content as a trackable, branded share link or export it to Word.
 - **Automate repeat work.** Turn a multi-step process into a reusable Workflow that runs on demand or on a schedule.
 
-**Context Intelligence** keeps it all current: Marcora checks web-sourced context for freshness, scans for drift as your messaging evolves, and suggests one-click fixes. Through 200+ integrations, the tools where your work already lives become context for your content.
+**Context Health** keeps it all current: Marcora checks web-sourced context for freshness, scans for drift as your messaging evolves, and suggests one-click fixes. Through 200+ integrations, the tools where your work already lives become context for your content.
 
 ## What's in the Plugin
 
@@ -36,7 +36,7 @@ Some Marcora tools send your request, with the brand context, documents or text 
 - **Anthropic (Claude)** runs workflows and agent sessions, and reads uploaded images and documents.
 - **OpenAI and Anthropic** write and rewrite content, plans, blueprints and assistant edits.
 - **OpenAI, TypeSafe and Anthropic** check content against your library (grounding).
-- **Google (Gemini)** processes call transcripts and Context Intelligence checks.
+- **Google (Gemini)** processes call transcripts and Context Health checks.
 - **Perplexity** answers Live Research questions.
 - **OpenAI, Anthropic, Google and Perplexity** answer AI Search Visibility questions.
 
@@ -53,7 +53,7 @@ Marcora's [privacy policy](https://marcora.ai/privacy-policy) and [Security & Tr
 
 **Tip:** In **Auto** mode, Claude's safety check can still stop a Marcora call instead of pausing to ask — when that happens, the call just doesn't run. Name your Marcora team in the request, or switch that chat to **Manual**.
 
-Marcora's free plan is permanent, not a trial. One person gets context access, their own Brand Foundation, and a one-time set of Studio Credits to try content generation, Content Grounding, and Context Intelligence, and reading your context is always free. Paid plans (Solo, Team, and Enterprise) add full library capacity, connected apps, team sharing, and optional monthly Studio Credit subscriptions. [See pricing](https://marcora.ai/pricing).
+Marcora's free plan is permanent, not a trial. One person gets context access, their own Brand Foundation, and a one-time set of Studio Credits to try content generation, Content Grounding, and Context Health, and reading your context is always free. Paid plans (Solo, Team, and Enterprise) add full library capacity, connected apps, team sharing, and optional monthly Studio Credit subscriptions. [See pricing](https://marcora.ai/pricing).
 
 ## Support and Links
 

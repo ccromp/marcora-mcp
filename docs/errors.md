@@ -73,7 +73,7 @@ Neither error returns any context or the project's brief.
 - To make several changes to one document, send them one at a time, or combine them into one `prompt`.
 - Do not retry in a tight loop.
 
-### Grounding and Context Intelligence finding errors
+### Grounding and Context Health finding errors
 
 **Cause:**
 - **`"Finding not found."`** — returned as a tool error (`isError: true`) by `list_ci_findings`, `update_ci_finding_status`, `answer_finding_question`, or `undo_finding_fix` (and per finding in `apply_finding_fix`'s `errors[]`) when the `finding_id` is unknown, belongs to another team, or targets an item you cannot access; `update_ci_finding_status` (`decline`/`undecline`), `answer_finding_question`, `undo_finding_fix`, and queued-lifecycle findings in `apply_finding_fix` also return it when any cited evidence is private or unreadable.
