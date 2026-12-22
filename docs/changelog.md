@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (Context Health rename and "health check" wording)
+
+### Changed
+
+- **Context Intelligence is now Context Health,** and one run of it is called a **"health check"** (replacing "health audit", "health scan", and "library check" in docs, skill references, and user-facing messages). No tool names, parameters, or enum values changed.
+
 ## Unreleased (Custom share domains on share-link tools)
 
 ### Changed
@@ -82,7 +88,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **While you are the only person on the account,** `get_relevant_context` searches your own Private items by default, writes and workflows made from Private material stay Private without a Private/Team question, and `invite_user` can show what a new person will see (`preview`). Workflow tools gain an optional `confirm_solo_slack` input. With anyone else on the account or invited, behaviour is unchanged.
 
-## Unreleased (Context Intelligence on paid plans)
+## Unreleased (Context Health on paid plans)
 
 ### Removed
 
@@ -90,7 +96,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Changed
 
-- **Context Intelligence is part of the paid plans:** teams on Free or in a trial get a readable refusal, document grounding included. The monthly Context Intelligence limit no longer exists.
+- **Context Health is part of the paid plans:** teams on Free or in a trial do not have access to Context Health (including document grounding) and receive a message explaining that a paid plan is required. The monthly Context Health limit no longer exists.
 
 ## 2026-12-19 (Blueprints links, targeting tree, Featured projects, Drive/Notion publish, suggestions, canceled runs, playbook deps)
 
