@@ -215,7 +215,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **Sales Enablement Hub in the tools:** `find_enablement_documents` is now always listed, and ranks by title, category name and meaning (it still matches document text and category descriptions). For a team without the Hub it returns `enabled: false` with `message`, `learn_more_url` and `contact_url` instead of being unavailable. `list_context_items`, `get_context_item` and `get_relevant_context` sources add an `enablement` object (`categories`, `internal_only`, `hub_url`) on items that are published Hub documents.
 - **AI search visibility results:** `result_summary` from `get_workflow_runs` now counts and lists off-message claims alongside wrong claims, and labels them "Wrong or off-message claims".
-- **Workflow schedule summaries (`create_workflow`, `update_workflow`, `get_workflow`):** `schedule.summary` now describes monthly ("Monthly on day 15 at 09:00, America/New_York") and biweekly ("Every two weeks on Monday at 09:00, America/New_York") schedules instead of calling them daily, and says the schedule could not be summarised when the stored configuration is incomplete or unrecognised.
+- **Workflow schedule summaries (`create_workflow`, `update_workflow`, `get_workflow`):** `schedule.summary` now describes monthly ("Monthly on day 15 at 09:00, America/New_York") and biweekly ("Every two weeks on Monday at 09:00, America/New_York") schedules instead of calling them daily, and says the schedule could not be summarized when the stored configuration is incomplete or unrecognized.
 
 ## 2026-12-09 (Open Context Intelligence questions & AI search visibility)
 
