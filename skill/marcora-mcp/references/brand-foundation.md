@@ -44,6 +44,23 @@ Style rules are the team's writing conventions (dashes, spelling, numbers, never
 
 ---
 
+## Recipe H4 — Bring your brand setup into Marcora
+
+Move a brand setup from another AI writing tool into Marcora (Brand Foundation, style profiles, Targeting personas, product tree, and reference library context items).
+
+1. **Read and back up first.** Call `marcora:get_brand_foundation({ team_id })`, `marcora:list_targeting_dimensions({ team_id })`, and (if filing into collections) `marcora:list_context_collections({ team_id })`. Style rules exist only when `style_profile`, `style_profiles`, and `can_edit_profiles` are returned. Before replacing anything, save the current Brand Voice and Writing Style as one context item titled `"Brand setup before import"` via `marcora:add_context({ team_id, name: "Brand setup before import", content: ... })`. If it returns `saved: false`, `status: "pending_curator_approval"`, do not retry — wait for a curator before overwriting Brand Foundation.
+2. **Gather material.** Accept pasted text or attached exports: brand voices/tones, style rules and terms, audiences/personas, products and features, knowledge files (positioning docs, one-pagers, case studies, FAQs), and 3–5 writing examples. If the user asks you to use their browser and your client supports it, open the tool they are leaving while they are signed in and collect those materials.
+3. **Map and check limits.**
+   - **Brand Foundation** (`update_brand_foundation`, full-replace): `brand_voice`, `writing_style`, `writing_examples` (20,000 chars each), `company_overview` (10,000 chars). House style text always goes here, never in `update_style_profile`.
+   - **Style profiles** (`update_style_profile`, only when `can_edit_profiles` is `true` — Admin, Editor, or Creator on a team-wide reference library, curator if curated): edit House rules/terms via its `profile_id`; create variants by omitting `profile_id` and passing `name` (1–80 chars, unique ignoring case; max 10 profiles including House style). `remove_terms` and `null` rule values are edit-only (rejected on create). Dedupe variant `set_terms` against House style terms first (`style_term_conflict`). Variant `writing_style`/`writing_examples` max 20,000 chars.
+   - **Targeting & product tree** (`update_targeting_dimensions`): `add_dimension`, `rename_dimension`, `add_option`, `update_option`. Tree max 3 levels; only `Capabilities` options under `Product` or another `Capabilities` option; no cycles; `description` max 300 chars. Save longer persona/product detail as a context item.
+   - **Knowledge files:** save as context items via `add_context` (optional `collection_id`/`collection_ids`).
+   - **App-only & curated-library limits:** Deleting a style profile or Targeting entry is app-only. On curated teams, non-curators get `pending_curator_approval` (`saved: false`) from `update_brand_foundation` and `add_context` (do not retry; show `link_url`, or offer a project/private collection for immediate use) and `library_curator_only` from `update_style_profile`, `update_targeting_dimensions`, and team `create_context_collection` (relay curator names; do not retry).
+4. **Show plan, wait for OK.** List every piece, its destination, and any flags (detail over 300 chars moved to a context item, House-term duplicates removed, 10-profile cap, role/curator limits). Write nothing until the user says OK.
+5. **Write and report.** Verify the backup context item succeeded, then write Brand Foundation (one element at a time), style profiles (optionally run `check_style` on a short draft to verify), Targeting/product tree (passing each response's `tree_revision` to the next call), and context items. Return everything created/changed with exact `link_url` values, anything awaiting curator approval, and anything skipped and why.
+
+---
+
 ## Linking the user to their Brand Foundation
 
 **Symptom.** You update the user's Brand Foundation, link them to it, and the link 404s — they land on `/home` and the conversation they were in is gone.
