@@ -6,7 +6,7 @@ Read this before reading or changing the team's Brand Foundation (company overvi
 
 ## Recipe H — Read the team's Brand Foundation directly
 
-Most of the time you don't need to call `marcora:get_brand_foundation` — every `create_content` call pulls Brand Foundation in automatically (Layer 1 of the four-layer model).
+When Marcora writes (`create_content` with `instructions`) you don't need to call `marcora:get_brand_foundation`: that path pulls Brand Foundation in automatically (Layer 1 of the four-layer model). `create_content` with `content` saves your markdown verbatim and consults no context, so when you write the piece yourself, read the Brand Foundation first (this tool, or `get_relevant_context`, which includes it).
 
 Call it explicitly when:
 - The user asks "what brand voice does the AI use?"

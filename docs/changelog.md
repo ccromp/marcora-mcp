@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (usage guide corrections)
+
+### Changed
+
+- **Docs and skill wording only; no tool, parameter or behaviour change.** Corrected: attaching an existing document to a project (`update_content`), archiving projects and workflows over MCP, Multi-model credit cost, Enablement availability, the source re-check interval, the Accepted to Suggested plan move, the **Resume** button name, the chat apps the Marcora agent is available in, when Brand Foundation is pulled in, which plans include grounding, and the refusal a Collaborator gets from `produce_plan` and `generate_cycle_content`.
+
 ## Unreleased (Context Health rename and "health check" wording)
 
 ### Changed
