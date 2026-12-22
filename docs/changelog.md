@@ -2,17 +2,18 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased (Create style profiles via `update_style_profile`)
+## 2026-12-22 (Targeting dimensions editing, create style profiles, setup-gate exempt tools)
 
-### Changed
-
-- **`update_style_profile`:** can now create a new variant style profile in one call (omit `profile_id` and pass `name`, plus optional `rules`, `set_terms`, `writing_style`, and `writing_examples`; `remove_terms` and `null` rule values are edit-only). Enforces the 10-profile cap (including House style), case-insensitive unique names, House-term conflicts, and editor role (`can_edit_profiles`) with actionable refusal messages. No new tool name; `profile_id` is now conditional rather than always required.
-
-## Unreleased (Targeting dimensions editing)
+### Skill → v0.8.29
 
 ### Added
 
 - **`update_targeting_dimensions`:** adds or renames targeting dimensions and adds, renames, describes, or moves targeting options (`action`: `add_dimension`, `rename_dimension`, `add_option`, `update_option`), including the `Product` › `Capabilities` › sub-capability tree. Enforces the same tree rules (at most 3 levels, only `Capabilities` options under a `Product` or another `Capabilities` option, no cycles, descriptions at most 300 characters) and permissions (Admin, Editor, or Creator; curator when the team reference library is curated). Relevancy scoring updates automatically in the background after creating or editing options. Returns `tree_revision` and accepts it optionally to detect concurrent changes. Deletes are done in the Targeting editor in the app. `list_targeting_dimensions` stays read-only.
+
+### Changed
+
+- **`update_style_profile`:** can now create a new variant style profile in one call (omit `profile_id` and pass `name`, plus optional `rules`, `set_terms`, `writing_style`, and `writing_examples`; `remove_terms` and `null` rule values are edit-only). Enforces the 10-profile cap (including House style), case-insensitive unique names, House-term conflicts, and editor role (`can_edit_profiles`) with actionable refusal messages. No new tool name; `profile_id` is now conditional rather than always required.
+- **Setup-gate exempt read tools:** `get_current_user_info`, `learn_marcora_tools`, `list_context_collections`, `list_marcora_collections`, `list_community_blueprints`, `list_document_apps`, and `find_app` can be called during initial signup setup before website indexing completes. `get_brand_foundation`, `list_content_categories`, and `list_targeting_dimensions` remain gated.
 
 ## 2026-12-21 (Context item and collection labels, strict `base_revision`, in-place live edits, one-person accounts, US English)
 
