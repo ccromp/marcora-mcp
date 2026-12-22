@@ -2644,7 +2644,7 @@ Creates a new style profile (omit `profile_id`, pass `name`) or edits **one** ex
 - **Create mode** (omit `profile_id`, pass `name`): creates a new variant profile based on House style with any `rules`, `set_terms`, `writing_style`, and `writing_examples` in one call. Teams can have up to **10** profiles (including House style), and names must be unique (ignoring case). At the cap, delete or reuse an existing profile in Marcora first; on a duplicate name, edit the existing profile by `profile_id` or pick another name. `remove_terms` and `null` rule values are edit-only.
 - **Edit mode** (pass `profile_id`): pass at least one of `name`, `rules`, `set_terms`, `remove_terms`, `writing_style`, `writing_examples`. **It overwrites what is there: say what will change and confirm with the user first.** House style cannot be renamed.
 
-Needs Admin, Editor or Creator on a team-wide Library; `can_edit_profiles` on `get_brand_foundation` says whether you can. Run `check_style` on a draft afterwards to see the effect.
+Needs Admin, Editor or Creator on a team-wide Library (and curator access when the team reference library is curated); `can_edit_profiles` on `get_brand_foundation` says whether you can. Run `check_style` on a draft afterwards to see the effect.
 
 **Parameters:**
 
