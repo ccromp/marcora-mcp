@@ -12,7 +12,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Changed
 
-- **`marcora-mcp` skill (`SKILL.md`, `references/brand-foundation.md`):** added Recipe H4 ("Bring your brand setup into Marcora"), a plan-then-confirm workflow for moving Brand Foundation, style profiles, Targeting personas, the product tree, and reference library context items into Marcora with backup, role/curator checks, House-term deduplication, and field-limit handling.
+- **`marcora-mcp` skill (`SKILL.md`, `references/brand-foundation.md`):** added Recipe H4 ("Bring your brand setup into Marcora"), a plan-then-confirm workflow for moving Brand Foundation, style profiles, Targeting personas, the product tree, and reference library context items into Marcora with role/curator checks, House-term deduplication, field-limit handling, and a verified backup saved after approval before overwriting.
 
 ## Unreleased (Context item and collection labels, `create_workflow` tags wording)
 
