@@ -1,6 +1,6 @@
 # Grounding recipe: check, read the result, apply fixes
 
-Read this after `references/grounding.md`, when you run a grounding check end to end: start the scan, poll it, read the findings and apply fixes or health-audit findings.
+Read this after `references/grounding.md`, when you run a grounding check end to end: start the scan, poll it, read the findings and apply fixes or health-check findings.
 
 ---
 

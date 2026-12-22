@@ -1,6 +1,6 @@
 # Ground a document against the library
 
-Read this before calling `check_content_grounding` or `apply_finding_fix`: checking whether a document is accurate or consistent with what the team has already said, or applying health-audit fixes (`learn_marcora_tools({ page: "check-a-documents-grounding" })` / `learn_marcora_tools({ page: "apply-grounding-fixes" })`).
+Read this before calling `check_content_grounding` or `apply_finding_fix`: checking whether a document is accurate or consistent with what the team has already said, or applying health-check fixes (`learn_marcora_tools({ page: "check-a-documents-grounding" })` / `learn_marcora_tools({ page: "apply-grounding-fixes" })`).
 
 ---
 

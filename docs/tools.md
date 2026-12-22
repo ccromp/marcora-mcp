@@ -1165,7 +1165,7 @@ Neither error returns any context or brief.
 
 > **In ChatGPT** the two tools below appear as `list_context_intelligence_findings` and `update_context_intelligence_finding_status`. Everywhere else the names stay as documented here.
 
-Context Health is Marcora's automated review layer for your reference library. Health-audit, web-freshness, and impact-scan findings follow a **decide → queue → apply / decline → undo** lifecycle: Marcora either raises an open **question** for you to answer (`answer_finding_question`), queues a deterministic **`auto_fix`** (`apply_finding_fix` or `update_ci_finding_status` with `decline`/`undecline`), or lets you revert applied fixes (`undo_finding_fix`).
+Context Health is Marcora's automated review layer for your reference library. Health-check, web-freshness, and impact-scan findings follow a **decide → queue → apply / decline → undo** lifecycle: Marcora either raises an open **question** for you to answer (`answer_finding_question`), queues a deterministic **`auto_fix`** (`apply_finding_fix` or `update_ci_finding_status` with `decline`/`undecline`), or lets you revert applied fixes (`undo_finding_fix`).
 
 ### `list_ci_findings`
 
@@ -1464,7 +1464,7 @@ Read the two-pass grounding result of a scan (`supported`, `conflict`, `gap`, `n
 
 ### `apply_finding_fix`
 
-Apply Marcora's recommended fix for one or more findings — queued library `auto_fix` findings, content-grounding findings, or legacy Context Health health-audit findings.
+Apply Marcora's recommended fix for one or more findings — queued library `auto_fix` findings, content-grounding findings, or legacy health-check findings from Context Health.
 
 > **Reference library curators.** When the team limits reference library changes to curators, a fix by someone who is not a curator to the team reference library or Brand Foundation is not applied: it comes back in a new `suggested[]` array (per finding: `finding_id`, `saved: false`, `status: "pending_curator_approval"`, `suggestion_id`, `link_url`, `message`, `suggestion`), never in `applied[]` or `jobs[]`. Do not retry; tell the user it is waiting for curator approval. A fix only curators may make is reported in `errors[]` with a message naming who to ask.
 
