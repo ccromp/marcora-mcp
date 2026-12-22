@@ -2,6 +2,13 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (Custom share domains on share-link tools)
+
+### Changed
+
+- **`create_external_share`:** returns `share_link` on the team's active custom share domain when configured (otherwise `https://app.marcora.ai/s/<token>`). Updated `share_link` output description accordingly; no schema shape change.
+- **`get_share_link_activity`:** returns `share_url` on the team's active custom share domain when configured (list and detail modes), and accepts `share_link` URLs on either `app.marcora.ai` or the team's own share domain (or a bare UUID token). Updated tool and `share_link` input descriptions accordingly; no schema shape change.
+
 ## Unreleased (Rename style profiles via `update_style_profile`)
 
 ### Changed

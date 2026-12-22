@@ -2386,7 +2386,7 @@ Creates a public share link for content, with optional expiration and optional r
 
 | Field | Type | Description |
 |---|---|---|
-| `share_link` | string | Public URL anyone can use to view the content |
+| `share_link` | string | Public share URL (on `app.marcora.ai`, or the team's own share domain when it has one) anyone can use to view the content |
 | `recipient_name` | string \| null | Trimmed recipient name recorded on the link, or `null` if omitted |
 | `recipient_email` | string \| null | Lowercased recipient email recorded on the link, or `null` if omitted |
 
@@ -2411,7 +2411,7 @@ Only team Admins and Creators (`admin` / `creator`) who can open the link's docu
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to inspect |
-| `share_link` | string | No | Pass the share URL (`https://app.marcora.ai/s/<token>`) or UUID token for detail mode; omit for list mode |
+| `share_link` | string | No | Pass a Marcora share link (on `app.marcora.ai` or the team's own share domain) or UUID token for detail mode; omit for list mode |
 | `filter` | string | No | List mode only: `opened` or `not_opened` (cannot combine with `share_link`) |
 | `query` | string | No | List mode only: match content title, max 100 chars; longer values are truncated (cannot combine with `share_link`) |
 | `links_limit` | integer | No | List mode only: links per page, 1–100 (default 25; non-integers are truncated and out-of-range values are clamped to 1–100) |
