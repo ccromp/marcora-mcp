@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased (Context item and collection labels, `create_workflow` tags wording)
+## 2026-12-21 (Context item and collection labels, strict `base_revision`, in-place live edits, one-person accounts, US English)
+
+### Skill → v0.8.28
 
 ### Added
 
@@ -15,18 +17,10 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **`get_context_item`:** returns `category_label` (how Marcora uses the item, who decided, why, optional `labeled_by`/`labeled_at`/`collection`, and `collections_disagree`).
 - **`list_context_collections`:** returns `content_category_default` on each collection (`company_authoritative`, `reference_material`, `guidance_only`, or `null`).
 - **`create_workflow`:** updated `tags` description to match behavior (blank or whitespace-only entries are dropped; a non-array or missing value stores `[]`).
-
-## Unreleased (`check_content_grounding` strict `base_revision`)
-
-### Changed
-
-- **`check_content_grounding`:** whole-body replace (`content_id` + `content`) now enforces the same strict `base_revision` rule as `update_content` — pass the `content_revision` from your last `get_content`, `create_content`, or `update_content` reply (or rely on a same-session read). Missing or stale bases return the same 409 refusal without writing or scanning. If a live patch skips any passage (zero-applied or partial apply), the call returns `isError: true` with the skipped details and queues or charges no grounding scan; re-read with `get_content` and retry. `content_id` alone and `content` alone are unchanged. Added optional `base_revision` parameter to the schema — refresh/rescan your connector once released so clients see the new parameter.
-
-## Unreleased (one-person accounts)
-
-### Changed
-
-- **While you are the only person on the account,** `get_relevant_context` searches your own Private items by default, writes and workflows made from Private material stay Private without a Private/Team question, and `invite_user` can show what a new person will see (`preview`). Workflow tools gain an optional `confirm_solo_slack` input. With anyone else on the account or invited, behaviour is unchanged.
+- **`update_content`:** `content` writes enforce strict `base_revision` (pass `content_revision` from `get_content`, `create_content`, or `update_content`, or rely on a same-session read; missing or stale bases return 409 `content_base_required` / `content_base_stale`) and return `content_revision` on every `content` write. When only the user has the document open, small changes apply in place without moving their view (`live_patch_uncertain` 409 means call `get_content` and retry only what is missing).
+- **`check_content_grounding`:** whole-body replace (`content_id` + `content`) now enforces the same strict `base_revision` rule as `update_content` — pass the `content_revision` from your last `get_content`, `create_content`, or `update_content` reply (or rely on a same-session read). Missing or stale bases return the same 409 refusal without writing or scanning. If a live patch skips any passage (zero-applied or partial apply), the call returns `isError: true` (`grounding_update_skipped`) with the skipped details and queues or charges no grounding scan; re-read with `get_content` and retry. `content_id` alone and `content` alone are unchanged. Added optional `base_revision` parameter to the schema — refresh/rescan your connector once released so clients see the new parameter.
+- **One-person accounts:** while you are the only person on the account, `get_relevant_context` searches your own Private items by default, writes and workflows made from Private material stay Private without a Private/Team question, and `invite_user` can show what a new person will see (`preview`). Workflow tools gain an optional `confirm_solo_slack` input. With anyone else on the account or invited, behavior is unchanged.
+- **Skill and docs:** document `library_curator_only` refusals for `add_context`, `update_context`, and `import_app_documents`; update tool docs, quickstart, and skill references to US English (keeping API/enum literals such as `cancelled` and `user_cancelled` unchanged).
 
 ## 2026-12-20 (Context Intelligence on paid plans, style profile writing text, playbook blueprint UUIDs)
 
