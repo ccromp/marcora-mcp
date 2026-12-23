@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (grounding patterns)
+
+### Added
+
+- **`get_grounding_patterns`:** shows which team facts your content most often contradicts or leaves undocumented. Read-only, no Studio Credits.
+
 ## Unreleased (connected-app document import moved into Marcora)
 
 ### Changed
