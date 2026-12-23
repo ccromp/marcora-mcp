@@ -1173,8 +1173,6 @@ List Context Health findings for your team — issues Marcora's automated scans 
 
 When `bucket` is omitted, `list_ci_findings` returns all non-draft findings across library and `content_grounding` scans (respecting `status`, `severity`, and `process_type` filters; undecided library rows stay hidden). Pass `bucket` (`questions`, `queued`, `applied`, or `cleared`) to filter library findings by lifecycle view (`content_grounding` rows are excluded when `bucket` is set). Findings are returned **newest-first** (or next-to-apply for `queued` and most-recently-applied for `applied`), withholding evidence details the caller cannot access.
 
-**Document issues:** the list also includes open document issues (`document_issue: true`): content that still states a fact your team changed or deleted. They carry `content_id`, `content_title`, `claim_text`, `old_fact`, `current_fact`, `suggested_fix`, `change`, `can_apply`, `can_undo` and `link_url`, list only as `pending`, and are left out when `bucket` or `severity` is set. Pass `finding_id` to read one with its fix state. [`apply_finding_fix`](#apply_finding_fix) fixes them (queued; poll [`get_generation_status`](#get_generation_status)), [`undo_finding_fix`](#undo_finding_fix) reverts a fix, and [`update_ci_finding_status`](#update_ci_finding_status) with `status: "dismissed"` (optional `dismiss_reason` and `note`) dismisses one. No paid plan or Studio Credits are needed for these.
-
 **Read one with `finding_id`:** fetch one finding in full detail, including `suggested_fix`, `decision`, `question`, `fix_ops`, `apply_after`, `applied_at`, `declined`, `can_undo`, `target`, and `link_url`. The list filters are ignored.
 
 Depending on its state, act with [`answer_finding_question`](#answer_finding_question) (open question), [`apply_finding_fix`](#apply_finding_fix) (queued auto-fix or grounding/legacy fix), [`undo_finding_fix`](#undo_finding_fix) (revert an applied fix when `can_undo` is true), or [`update_ci_finding_status`](#update_ci_finding_status) (mark status or decline/undecline).
@@ -1319,8 +1317,6 @@ The updated presented finding object (`id`, `status`, `decision`, `clear_reason`
 ### `undo_finding_fix`
 
 Revert an applied Marcora fix by `finding_id` when `can_undo` is true, restoring the prior context item or Brand Foundation text.
-
-> **Document issues.** Undo reverts every fix the same request applied in that content (`covered_issue_ids`) and is queued: `status: "undo_queued"` carries a `generation_id` to poll with `get_generation_status`. `needs_private_source_confirmation` means nothing was queued: ask the user, then retry with `confirm_private_sources`.
 
 > **Reference library curators.** When the team limits reference library changes to curators, undoing a fix to a team reference library item or Brand Foundation by someone who is not a curator is refused with `library_curator_only`; the message names up to five curators to ask. It comes back as a normal tool error (`isError: true`).
 
