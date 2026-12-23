@@ -147,9 +147,6 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `save_call_instruction` | Save a standing call instruction (`guidance` or `word_fix`) for future calls, or edit/switch on or off an existing one with `instruction_id` |
 | Context & Resources | `remove_call_instruction` | Permanently remove a standing call instruction |
 | Context & Resources | `find_app` | Look up available third-party apps connected to Marcora |
-| Context & Resources | `list_document_apps` | List the document apps (Google Drive, OneDrive and SharePoint, Notion, Confluence) documents can be brought in from, and whether you have connected each |
-| Context & Resources | `browse_app_documents` | List or search the documents in one connected document app |
-| Context & Resources | `import_app_documents` | Bring up to 10 documents from a connected app in as context items that remember their source |
 | Context & Resources | `update_context_item_source` | Turn change-watching and/or "bring in edits" on or off for a context item brought in from an app |
 | Context & Resources | `get_context_item_source_changes` | Show what changed in the app's file since a context item was brought in |
 | Context & Resources | `refresh_context_item_from_source` | Replace a context item's text with the file's current text from its app |

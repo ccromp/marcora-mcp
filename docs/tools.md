@@ -731,7 +731,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | URL to view this context item in the Marcora web app |
 | `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
-| `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in). See `import_app_documents` |
+| `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in) |
 | `audience` | string | Present (`"only_me"`) only on a private source: a Private item, or an item filed in a private project (its other members may read it); other Team items omit it |
 | `call` | object | Call details (`date`, `kind`, `company`, `people`, `visibility`); present only on call items |
 | `match` | string | Present only when a non-empty `search` query is supplied: `title_exact` (exact title), `title_prefix` (title starts with query words), `title_words` (all query words in title), `title_fuzzy` (close title spelling), `meaning` (cosine similarity `>= 0.4`), or `none` (unmatched) |
@@ -782,7 +782,7 @@ The IDs you pass here can come from `list_context_items`, `list_projects({ team_
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
 | `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
-| `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in). See `import_app_documents` |
+| `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in) |
 | `category_label` | object | How Marcora uses this item: `category` (`company_authoritative`, `reference_material`, `guidance_only`, or `null`), `source` (`automatic`, `human`, `collection`, or `unknown`), `reason` (string \| `null`), `labeled_by` (`{ id, name }` \| `null`), `labeled_at` (epoch ms \| `null`), `collection` (`{ id, name }` \| `null`), and `collections_disagree` (boolean). Change it with `update_context_item_label` (or `update_collection_label` when `source` is `collection`) |
 
 **Authorization:** the item must belong to your team. Items in private collections (where you are not the creator) and items in private projects (where you are not a member) return a 404 — same as items that do not exist.
@@ -823,111 +823,7 @@ Changes how Marcora uses one context item: `company_authoritative` (Company fact
 
 ### Documents from connected apps
 
-Six tools bring documents from a user's own connected document apps (Google Drive, OneDrive and SharePoint, Notion and Confluence) in as context items, the same import the Marcora app calls "From your apps". The text is saved as a context item that remembers where it came from, so it can be checked for changes and refreshed later. Flow: `list_document_apps` → `browse_app_documents` → `import_app_documents`; then `update_context_item_source`, `get_context_item_source_changes` and `refresh_context_item_from_source` keep an imported item current. Connecting an app is done by the user in Marcora's Connected Apps settings, never over MCP. Bringing in calls from a call-recording app is a different path: see `add_context` `import_from`.
-
-### `list_document_apps`
-
-Lists the document apps Marcora can bring documents in from as context items, and whether the user has connected each. Read-only, and makes no call to the app.
-
-**When to use it:** first, before browsing or importing. An app shows `available: false` until it is live.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `apps` | array | Connected apps first, then the rest. Each has `slug` (pass as `app` to the other app tools), `name`, `state` (`connected`, `not_connected`, `expired`, `unavailable` or `coming_soon`), `available` (boolean), `supported_types` (kinds of file that can be brought in, when the app lists them) and, for a connected app, `capabilities` |
-| `apps[].capabilities` | object | `tabs` (array of `{value, label}`; pass `value` as `tab` to `browse_app_documents`), `search` (`full_text` or `title_only`), `publish_back` (boolean) and `size_cap_text` (the file size limit as text, `null` when none) |
-
-Call `browse_app_documents` with an app whose `state` is `connected`. An app that is `not_connected` or `expired` needs the user to connect or reconnect it in Marcora's Connected Apps settings; `available: false` (`coming_soon`) cannot be used yet.
-
-**Example prompts:**
-- "Which document apps can I bring files in from?"
-- "Is my Google Drive connected to Marcora?"
-
----
-
-### `browse_app_documents`
-
-Lists or searches the documents in one connected app. One read-only call to the app.
-
-**When to use it:** to find the files to bring in, after `list_document_apps`.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to |
-| `app` | string | Yes | App slug from `list_document_apps` (a connected app) |
-| `tab` | string | No | One of the app's `capabilities.tabs` values. Omit for the app's default tab |
-| `query` | string | No | Search text (full text or title only, per `capabilities.search`). Omit to list |
-| `scope` | object | No | The `open_scope` of a row returned by this tool, passed unchanged, to list that row's children (a folder, library, space or database). Omit for the top level. A scope key the app does not declare is refused |
-| `cursor` | string | No | The `next_cursor` of the previous page |
-| `page_size` | integer | No | Rows per page, 1 to 50. Default 25 |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `app` | string | The app slug |
-| `tab` | string | The tab that was listed |
-| `files` | array | The rows. Each has `id` (pass in `file_ids` to `import_app_documents`), `name`, `kind` (the app's row kind, for example folder, file, shared_drive, page, database, database_row, space), `type_label`, `pickable` (can be chosen for import at all), `openable` (has children; pass `open_scope` as `scope` to list them), `open_scope`, `supported` (can be brought in), `unsupported_reason` (`type_not_supported` or `too_large`), `parent_title` (a location path, for example "Marketing › Launches"), `item_count`, `has_children`, `excerpt` (search results only, shortened), `modified_at` (epoch milliseconds), `size_bytes`, `owner_name`, `web_url` and `already_imported` |
-| `files[].already_imported` | object \| null | Names the context item (`context_item_id`, `name`, `collection_id`) when the caller can already read one brought in from that file |
-| `next_cursor` | string \| null | Pass as `cursor` for the next page; `null` at the end |
-| `may_be_incomplete` | boolean | The app could not search everything; results may be missing |
-
-Rows with `pickable: true` and `supported: true` can be brought in. Errors name the app (not connected, reconnect, busy, admin approval needed).
-
-**Example prompts:**
-- "Find the Q3 launch brief in my Google Drive"
-- "Show me what's in the Marketing folder in Notion"
-
----
-
-### `import_app_documents`
-
-Brings up to 10 documents from a connected app in as context items. The text is saved as a context item that remembers its source, so `get_context_item_source_changes` and `refresh_context_item_from_source` can check and update it later. Writes new context items; may use Studio Credits for files that need text extraction (PDF, Word, slides).
-
-**When to use it:** after `browse_app_documents`, once the user has chosen the files.
-
-**Parameters:**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `team_id` | integer | Yes | Team id to scope this call to |
-| `app` | string | Yes | App slug from `list_document_apps` (a connected app) |
-| `file_ids` | array (string) | Yes | File ids from `browse_app_documents`, 1 to 10, each at most once |
-| `collection_id` | integer | No | Collection to file the items in (from `list_context_collections`). Omit this and `project_id` for the Reference Library. Not with `project_id` |
-| `project_id` | string (uuid) | No | Project to attach the items to (from `list_projects`). Not with `collection_id` |
-| `audience` | string | No | `team` (default) or `only_me` |
-| `watch` | boolean | No | Let Marcora check the app for changes to each file. Default `true` |
-| `bring_in_edits` | boolean | No | Bring in edits made in the app by themselves: one-way, and only while nobody has edited the item in Marcora; edits made in Marcora never go to the app. Needs `watch`. Default `false` |
-| `import_again` | boolean | No | Bring in a file again even if it was already brought in. Default `false` |
-| `confirm_share` | boolean | No | Confirm sharing an Only me document with the team. If the placement would share an Only me document with the team, the call is refused until `confirm_share: true` (ask the user first) |
-
-**Output:**
-
-| Field | Type | Description |
-|---|---|---|
-| `app` | string | The app slug |
-| `results` | array | One row per file: `file_id`, `outcome` (`imported`, `duplicate`, `unsupported`, `too_large`, `no_access`, `not_found`, `failed` or `not_attempted`), `context_item_id`, `name` and `reason_code` |
-| `imported_count` | integer | How many files were brought in |
-| `not_attempted_file_ids` | array | Files not started before the time limit or an error; send just those again |
-| `stopped` | object | Present when the call stopped early: `code` and `message` |
-| `next_step` | string | Present when some files were not attempted: what to call next |
-
-Each file has its own `outcome`; one failing file does not undo the others. A file already brought in comes back as `duplicate` (with the existing `context_item_id`) unless `import_again: true`. Files are brought in one after another within a time limit. Open a new item with `get_context_item`.
-
-**Example prompts:**
-- "Bring the launch brief and the pricing page from Notion into my Reference Library"
-- "Import these three Drive files into my Product Launch project, visible only to me"
-
----
+Three tools keep context items that were brought in from a user's own connected document apps (Google Drive, OneDrive and SharePoint, Notion and Confluence) current: `update_context_item_source`, `get_context_item_source_changes` and `refresh_context_item_from_source`. Bringing new documents in from connected apps ("From your apps") is done in Marcora or by asking the Marcora agent, not through an external MCP client. Connecting an app is done by the user in Marcora's Connected Apps settings, never over MCP. Bringing in calls from a call-recording app is a different path: see `add_context` `import_from`.
 
 ### `update_context_item_source`
 
@@ -942,7 +838,7 @@ Turns change-watching and/or "bring in edits" on or off for a context item that 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to |
-| `context_item_id` | string (uuid) | Yes | The context item (from `list_context_items`, `get_context_item` or `import_app_documents`) |
+| `context_item_id` | string (uuid) | Yes | The context item (from `list_context_items` or `get_context_item`) |
 | `watch` | boolean | No | `true` to watch the file for changes, `false` to stop. Omit to leave it as it is |
 | `bring_in_edits` | boolean | No | `true` to bring in edits made in the app by themselves, `false` to stop. Needs watching on (refused with `bring_in_edits_needs_watch` otherwise). Omit to leave it as it is. Pass at least one of `watch` and `bring_in_edits` |
 
