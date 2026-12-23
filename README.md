@@ -160,7 +160,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Content Grounding | `apply_finding_fix` | Apply queued auto-fixes synchronously (`applied[]`) or grounding/legacy fixes async (`jobs[]`) |
 | Reference | `list_content_categories` | List content categories |
 | Reference | `list_targeting_dimensions` | List targeting dimensions and options |
-| Reference | `update_targeting_dimensions` | Add or rename targeting dimensions; add, rename, describe, or move targeting options; accept or dismiss capability suggestions |
+| Reference | `update_targeting_dimensions` | Add or rename targeting dimensions, and add, rename, describe, or move targeting options |
 | Reference | `learn_marcora_tools` | Search/read Marcora Documentation pages (`{}`, `page`, `query`) or compact `topic` sections |
 | Blueprints | `list_blueprints` | List all blueprints, or pass `blueprint_uuid` to read one blueprint's full details |
 | Blueprints | `create_blueprint` | Create a reusable content template |
