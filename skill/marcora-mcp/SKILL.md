@@ -81,6 +81,7 @@ Outside MCP clients cannot start or continue a Marcora agent thread. Before atte
 - **Workflow team notes** — adding or listing workflow team notes. *(Withdrawing a note happens in the Marcora web app.)*
 - **Legacy workflow document-update history** — reading legacy per-workflow document-update history. *(Unified document-update review — `list_document_updates`, `resolve_document_update` — works over external MCP; ChatGPT sees plan updates only.)*
 - **Running playbook `action` steps** — external MCP clients can create and read `kind: "action"` playbook steps, while running the step itself executes through the owner's Marcora agent using their connected apps.
+- **Bringing in documents from connected document apps** — browsing or importing documents from Google Drive, OneDrive and SharePoint, Notion, or Confluence. *(Users can also open **"From your apps"** in the Marcora web app. External MCP clients keep `update_context_item_source`, `get_context_item_source_changes`, and `refresh_context_item_from_source` to manage items already imported, and `add_context` `import_from` for calls.)*
 
 Some actions also have **web-app-only finishers** (even a chat-app Marcora agent returns a web app link for these): confirming a deletion or archive request, finishing ICP buyer research setup, setting up AI search visibility and starting its runs, setting up publish destinations (`publish_content` `setup_url`), turning on or editing a custom workflow schedule (**Resume**), and withdrawing a workflow note.
 
