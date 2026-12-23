@@ -8,6 +8,13 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **Connected-app document import moved into Marcora:** `list_document_apps`, `browse_app_documents`, and `import_app_documents` are no longer available to external MCP clients. To bring documents in from connected apps, open **"From your apps"** in Marcora or ask the Marcora agent. Direct calls from a cached tool list return a readable tool error with the same direction. The three source-management tools (`update_context_item_source`, `get_context_item_source_changes`, `refresh_context_item_from_source`) remain unchanged for external clients.
 
+## Unreleased (capability suggestions)
+
+### Changed
+
+- **`list_targeting_dimensions`:** returns `pending_suggestions` (capability and product additions, and moves, waiting for review) for people who may review them.
+- **`update_targeting_dimensions`:** new actions `accept_suggestions` and `dismiss_suggestions` with `suggestion_ids`.
+
 ## Unreleased (usage guide corrections)
 
 ### Changed
