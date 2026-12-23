@@ -4,7 +4,7 @@ description: "Use this skill BEFORE calling any Marcora MCP tool (create_content
 license: MIT
 metadata:
   mcp-server: marcora
-  version: 0.8.29
+  version: 0.8.30
 ---
 
 # Marcora AI Workflows
@@ -54,7 +54,7 @@ The Marcora MCP server is hosted; the user's MCP client connects directly. You d
 | Read or change Brand Foundation (company overview, brand voice, writing style, writing examples) | `get_brand_foundation`, `update_brand_foundation` | `references/brand-foundation.md` |
 | Check a draft against the team's style rules, read, create, rename or change a style profile, or give a project its own style profile (only once Style rules are on for the team) | `check_style`, `update_style_profile`, `get_brand_foundation` | `references/brand-foundation.md` |
 | Bring a brand setup into Marcora from another AI writing tool (Brand Foundation, style profiles, Targeting personas, product tree, and reference library context items, with plan-then-confirm and backup before overwriting) | `get_brand_foundation`, `list_targeting_dimensions`, `add_context`, `update_brand_foundation`, `update_style_profile`, `update_targeting_dimensions` | `references/brand-foundation.md` |
-| Check a document's claims against the library ("is this accurate?", "does it contradict anything?"), answer Context Health questions, apply fixes, or undo an applied fix | `check_content_grounding`, `list_ci_findings`, `answer_finding_question`, `apply_finding_fix`, `undo_finding_fix` | `references/grounding.md`, then `references/grounding-recipe.md` to run a check end to end |
+| Check a document's claims against the library ("is this accurate?", "does it contradict anything?"), see what content keeps getting wrong, answer Context Health questions, apply fixes, or undo an applied fix | `check_content_grounding`, `get_grounding_patterns`, `list_ci_findings`, `answer_finding_question`, `apply_finding_fix`, `undo_finding_fix` | `references/grounding.md`, then `references/grounding-recipe.md` to run a check end to end |
 | Make something reusable, recurring or scheduled ("every Monday…", "automate this", "an agent that does X"); build, activate or run a workflow; or set up Competitor watch from a template | `create_workflow`, `list_setup_workflow_templates`, `preview_competitor_watch_setup`, `setup_competitor_watch` | `references/workflows.md` |
 | Plan content (a launch calendar, ideas on the plans board), produce a plan, save / run a reusable sequence of content (playbook), or follow a running playbook cycle (what is due, add or attach a step, complete a step, generate all its content) | `create_plan`, `produce_plan`, playbook and cycle tools | `references/plans-and-playbooks.md` |
 | Review, approve, edit, or discard proposed updates to existing documents (from update-mode plans, playbook steps, or workflows) | `list_document_updates`, `resolve_document_update` | `references/plans-and-playbooks.md` |
