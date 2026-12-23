@@ -1246,13 +1246,14 @@ Content grounding checks a **document** against the team's context library: it e
 
 This closes the loop for agent-driven writing — **draft → ground → review → apply → re-ground** — without leaving the conversation.
 
-Three tools:
+Four tools:
 
 | Tool | What it does |
 |---|---|
 | `check_content_grounding` | Runs a scan on new or existing content |
 | `get_grounding_result` | Reads a scan's result |
 | `apply_finding_fix` | Applies a finding's recommended fix |
+| `get_grounding_patterns` | Shows what grounding checks keep finding across your content |
 
 **Two things to get right:**
 
@@ -1412,6 +1413,30 @@ You never compose the fix yourself. Every finding already stores its recommended
 - "Fix the pricing conflict it found"
 - "Apply all three of those recommendations"
 - "Add that gap to our positioning doc instead"
+
+---
+
+### `get_grounding_patterns`
+
+See which team facts your content most often contradicts or leaves undocumented, and whether those claims get corrected. It is the same view as Patterns under Content > Context grounding in Marcora. Read-only: it starts no checks and uses no Studio Credits.
+
+**When to use:** the user asks what their content keeps getting wrong, which facts are misquoted most, what the library is missing, or whether flagged claims are being fixed. To check one document, use `check_content_grounding` instead.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | integer | Yes | Team id to scope this call to |
+| `days` | integer | No | `7`, `30` (default) or `90`. Do not pass it with `from`/`to` |
+| `from`, `to` | integer | No | Period in epoch milliseconds, passed together, at most 90 days |
+| `found_by` | string | No | `all` (default), `change`, `share`, `export`, `hub` or `manual` |
+| `written_by` | string | No | A job function from `filters.job_functions` of an earlier call |
+
+**Output:** `totals`, `coverage` (documents checked, credits used), `contradicted` patterns (source, count, trend against the previous equal period, outcomes, claim versions, up to five example documents), `not_documented` gaps, and `filters`. Examples carry a `content_id` for `get_content`.
+
+**Privacy:** author names are never returned. A job function with fewer than three creators is grouped as Other, and Other below three is hidden. Private documents are counted only, never quoted.
+
+**Example prompts:**
+- "What does our content keep getting wrong?"
+- "Which claims are we making that nothing in the library backs up?"
 
 ---
 
