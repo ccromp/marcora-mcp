@@ -2,6 +2,13 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (capability suggestions)
+
+### Changed
+
+- **`list_targeting_dimensions`:** returns `pending_suggestions` (capability and product additions, and moves, waiting for review) for people who may review them.
+- **`update_targeting_dimensions`:** new actions `accept_suggestions` and `dismiss_suggestions` with `suggestion_ids`.
+
 ## Unreleased (usage guide corrections)
 
 ### Changed
