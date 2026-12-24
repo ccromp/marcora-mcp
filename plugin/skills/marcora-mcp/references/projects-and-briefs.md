@@ -30,7 +30,7 @@ Read this before creating a project, setting or editing a project brief, renamin
 1. If you don't already know the project's UUID: `marcora:list_projects` to resolve it from the name.
 2. If the user said "the doc I just made" and you don't already know the Content UUID: `marcora:list_content` and disambiguate with the user.
 3. **State your plan** ("I'll set the brief on \[project] to '\[doc title]'.").
-4. `marcora:update_project(team_id, project_id, project_brief_id=<content_uuid>)`. If the document is already in this project, it becomes the brief; if it is in no project, it is attached and becomes the brief. A document in another project is refused: check with the user that it should leave that project, move it with `marcora:update_content(team_id, content_id, project_id=…)`, then repeat this call.
+4. `marcora:update_project(team_id, project_id, project_brief_id=<content_uuid>)`. If the document is already in this project, it becomes the brief; if it is in no project, it is attached and becomes the brief. A document in another project is refused: check with the user that it should leave that project, move it with `marcora:update_content(team_id, content_id, project_id=…)`, then repeat this call. Inside the Marcora agent and workflow runs `update_content` isn't available: ask the user to move it in the Marcora app.
 
 **Validation.** None required after the call — the tool returns `success: true` with the updated project record.
 
@@ -113,7 +113,7 @@ The brief is the project's authoritative statement of premise, scope and the str
 - A Team project's brief can't be set to Private or Project-level (`update_content` is refused). To limit who reads it, make the project Private instead: that limits the brief to the project's members.
 - Only a document's **author** can turn their own Private document into a Team project's brief, because that lets the whole team read it. On a team with other members, `update_project(project_brief_id=…)` with your user's own Private document is refused until the user agrees. Tell the user the document is Private and that making it the brief lets the whole team read it, ask whether to go ahead, then set the document to `team` with `update_content` and call `update_project` again. If someone else wrote the document, the refusal names the author: ask them. (Someone working alone on an account has nobody to share with, and the call just succeeds.)
 - Two refusals can't be cleared with tools: making a Private project Team while its brief is a Private document (the user does that in the Marcora app, where a dialog asks them), and adding a member to a Private project whose brief draws on its author's unreleased private material (the author confirms in the Marcora app, or adds the person from the Members tab there). Relay the refusal's sentence to the user.
-- Inside the Marcora agent and workflow runs `update_content` isn't available, so for the document refusal above the user makes the change in the app.
+- Inside the Marcora agent and workflow runs `update_content` isn't available, so for both document refusals above the user makes the change in the app.
 
 ---
 
