@@ -3374,13 +3374,13 @@ Approves and applies, or discards (rejects), a suggested document update by `upd
 
 Workflows are reusable, multi-step automations that Marcora runs on demand or on a schedule. Build them with `create_workflow`, set them Active or Turned off and edit them with `update_workflow`, trigger them with `run_workflow`, and inspect run history with `get_workflow_runs`.
 
-> **Two switches, two vocabularies.** A workflow is **Active** or **Turned off** (or Archived); the `status` value for Turned off stays `inactive`. Its schedule, if it has one, is **On** or **Paused**. A scheduled run needs both: the workflow Active **and** the schedule On. A manual run needs only Active. New workflows are saved Turned off by default and every schedule is saved Paused; no MCP tool can turn a schedule On — the user does that in the Marcora app with **Resume**. When describing a workflow as Active, always say whether its schedule is On, Paused, or absent. The companion **`marcora-mcp`** skill documents authoring patterns (step design, scheduling, deduplication, runner-summary conventions) in its Workflows chapter.
+> **Two switches, two vocabularies.** A workflow is **Active** or **Turned off** (or Archived); the `status` value for Turned off stays `inactive`. Its schedule, if it has one, is **On** or **Paused**. A scheduled run needs both: the workflow Active **and** the schedule On. A manual run needs only Active. New workflows are saved Turned off by default and `create_workflow` saves every schedule Paused; `create_workflow` and `update_workflow` cannot turn a schedule On; for a custom workflow the user does that in the Marcora app with **Resume**. Saving a [template workflow's setup](#changing-a-saved-workflows-setup) can turn its schedule On. When describing a workflow as Active, always say whether its schedule is On, Paused, or absent. The companion **`marcora-mcp`** skill documents authoring patterns (step design, scheduling, deduplication, runner-summary conventions) in its Workflows chapter.
 
 ### `list_workflows`
 
 List workflows for the specified team (`team_id`). Supports an optional status filter and a name substring search. Call this before `create_workflow` to check for duplicate names.
 
-**Read one with `workflow_id`:** returns one workflow template: its name, description, status (Active / Turned off), ordered steps, declared inputs, `allowed_tools` and tags, plus its triggers (including the schedule, if any), its latest run, and a `run_state` sentence saying what will and won't run. Read the workflow this way before `update_workflow` to see the current values (steps, inputs and `allowed_tools` are replaced outright when updated) and before reporting whether it runs automatically.
+**Read one with `workflow_id`:** returns one workflow template: its name, description, status (Active / Turned off), ordered steps, declared inputs, `allowed_tools` and tags, plus its triggers (including the schedule, if any), its latest run, and a `run_state` sentence saying what will and won't run. A workflow set up from a template also returns `setup` to someone who may view it (see [Changing a saved workflow's setup](#changing-a-saved-workflows-setup)). Read the workflow this way before `update_workflow` to see the current values (steps, inputs and `allowed_tools` are replaced outright when updated) and before reporting whether it runs automatically.
 
 **Parameters:**
 
@@ -3418,6 +3418,7 @@ List workflows for the specified team (`team_id`). Supports an optional status f
 | `workflow.inputs` | object | Declared input schema |
 | `workflow.allowed_tools` | array | Tool allowlist for the runner |
 | `workflow._triggers` | array | Raw schedule/trigger configs |
+| `workflow.setup` | object | Template workflows only: `revision`, `template_key`, `version_id`, `audience`, `runs_as`, `editable_in_chat`, `not_editable_reason`, `setup_url`, and, when editable, `fields`, `field_values`, `slack_channels` |
 | `workflow.schedule` | object | Present only when the workflow has a schedule: `trigger_id`, `is_enabled` (`true` = On, `false` = Paused), `summary` (plain language: local time and timezone for v2, UTC for legacy v1), `schedule_config` |
 | `workflow.run_state` | string | One sentence stating what will and won't run, across both switches. Follow it when describing the workflow |
 | `workflow._latest_run` | object/null | Most recent run (carries its own `link_url`), or null if never run. For a call import the importer paused, `error_summary` holds the reason |
@@ -3465,11 +3466,11 @@ Create a new workflow template for the specified team (`team_id`). New workflows
 
 ### `update_workflow`
 
-Partial update of a workflow — only the keys you send mutate; unspecified keys are preserved. Read the workflow first with `list_workflows` and its `workflow_id`, then send the minimal diff. Who can update it: for a workflow set up from a template, the owner or a team admin if it is shared with the team, only the owner if it is private, and it changes through its setup (a direct edit returns `setup_required`); for any other workflow, only its creator (`created_by_user_id`).
+Partial update of a workflow — only the keys you send mutate; unspecified keys are preserved. Read the workflow first with `list_workflows` and its `workflow_id`, then send the minimal diff. Who can update it: for a workflow set up from a template, the owner or a team admin if it is shared with the team, only the owner if it is private, and it changes through its setup (a direct edit returns `setup_required`; see [Changing a saved workflow's setup](#changing-a-saved-workflows-setup)); for any other workflow, only its creator (`created_by_user_id`).
 
 > **Status:** `{ workflow_id, status: "active" }` sets it Active; `{ workflow_id, status: "inactive" }` sets it Turned off (its schedule is kept exactly as it was); `{ workflow_id, status: "archived" }` soft-deletes. Any other value is refused and nothing is saved — there is no `paused` workflow status. Setting a workflow Active does not turn its schedule On.
 
-> **Do NOT send `schedule_config`** — it is silently ignored and the call still returns success. Editing a schedule and turning it On or Paused happen in the Marcora app.
+> **Do NOT send `schedule_config`** — it is silently ignored and the call still returns success. For a custom workflow, editing a schedule and turning it On or Paused happen in the Marcora app. A template workflow's schedule is part of its setup.
 
 > **Built-in-only blocks:** Sending `steps` containing built-in-only blocks reserved for Marcora templates at any nesting depth is rejected (template-backed workflows continue returning `setup_required` on raw `steps` edits). Edits that omit `steps` (such as renaming or changing `status`) are unaffected.
 
@@ -3655,11 +3656,33 @@ Read-only. Lists the caller's Slack connections and channels for digest posting 
 
 ---
 
+### Changing a saved workflow's setup
+
+*(MCP clients other than ChatGPT. Requires Admin or Creator role.)*
+
+A workflow set up from a template is changed with `preview_competitor_watch_setup` and `setup_competitor_watch` plus its `workflow_id`. Despite their names, these edit any saved template workflow that can also be set up from chat.
+
+1. Read it with `list_workflows` and `workflow_id`; note `setup.revision`.
+2. Preview with `workflow_id` and only what changes. `field_values` replaces each named setting whole (`null` clears it); `entry_changes` adds, updates or removes list entries and keeps the rest.
+3. Show the person `edit.changes`, `edit.notice` and, when present, the approximate `credit_estimate`.
+4. Save with `workflow_id`, `expected_revision`, the same changes and, when required, the preview's `confirmation_token`.
+
+- A token is required for any save to an Active workflow (a rename included) and for turning one on.
+- An edit never starts a run. Leave `activation` out to keep the current state.
+- A Paused schedule stays Paused while the workflow stays Active. A newly added schedule is saved On, and turning a Turned off workflow back on switches its schedule On.
+- If someone other than the current runner saves, the workflow runs as them from the next run, with their connected apps. The owner does not change.
+- Who the workflow is for and its template version cannot change here.
+- Templates set up only in the app (ICP buyer research, AI message testing, AI search visibility, call import, publish destinations) are edited on their setup page.
+- ChatGPT cannot edit a setup.
+- The Marcora agent makes the same changes with its own template tools.
+
+---
+
 ### `preview_competitor_watch_setup`
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only (writes nothing). Validates Competitor watch setup `field_values`, resolves source readiness (Website, News, Calls, Slack chat, YouTube, LinkedIn posts, Ads, Job postings, Reddit) with absolute connect links for any app needing connection, computes an approximate Studio Credit estimate (`credit_estimate` alongside `available_credits`), and issues a ~1-hour server-signed `confirmation_token` bound to user, team, template, normalized inputs, and `credit_estimate` (`null` when `field_errors` is non-empty).
+Read-only (writes nothing). Validates Competitor watch setup `field_values`, resolves source readiness (Website, News, Calls, Slack chat, YouTube, LinkedIn posts, Ads, Job postings, Reddit) with absolute connect links for any app needing connection, computes an approximate Studio Credit estimate (`credit_estimate` alongside `available_credits`), and issues a ~1-hour server-signed `confirmation_token` bound to user, team, template, normalized inputs, and `credit_estimate` (`null` when `field_errors` is non-empty). With `workflow_id`, it previews a [change to a saved template workflow](#changing-a-saved-workflows-setup) instead.
 
 > **Required confirmation flow:** present the setup summary and `credit_estimate` (explicitly labeled **approximate**) to the user and wait for explicit confirmation of **this** preview before calling `setup_competitor_watch` with `activation: "active"` or `run_now: true`. Never pass a `confirmation_token` from a preview the user has not yet seen (do not preview and activate in the same turn).
 
@@ -3670,10 +3693,12 @@ Read-only (writes nothing). Validates Competitor watch setup `field_values`, res
 | `team_id` | integer | Yes | Team id to scope this call to |
 | `template_key` | string | No | Template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
 | `version_id` | string (uuid) | No | Optional template version UUID (defaults to latest published version) |
+| `workflow_id` | string (uuid) | No | Edit this saved workflow instead of creating one; `field_values` then holds only what changes |
+| `entry_changes` | object | No | Edit only: `remove`, `update` and `add` entries of a list such as `competitors` |
 | `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
 | `field_values` | object | No | Competitor watch setup values (`competitors[]`, optional `schedule` (omit it for "Only when I run it", the default), `digest_enabled`, `slack_enabled`, `slack_channel`, `calls_enabled`, `calls_toolkit`, `chat_enabled`, `chat_channel`, `news_enabled`, `youtube_enabled`, `youtube_transcripts_enabled`, `linkedin_posts_enabled`, `ads_enabled`, `ads_platforms`, `job_postings_enabled`, `reddit_enabled` (off by default), `battlecard_enabled`, `meaningful_change_bar`, among others; `list_setup_workflow_templates` lists every field). Each competitor can also carry `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`. The team's own website is a field error. With Reddit on, a competitor with no `reddit_terms` (or `[]`) gets its quoted name and aliases |
 
-**Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note }`. Each `sources[].message` names the competitors a run will skip for a missing LinkedIn page or YouTube channel; Meta ads without a `facebook_url` are looked up by company name. `normalized_values.calls_enabled` is `false` when no call app is ready.
+**Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note }`. An edit also returns `edit`: `workflow_id`, `revision`, `changes`, `status`, `schedule`, `runs_as`, `notice`. `credit_estimate` is returned for Competitor watch. Each `sources[].message` names the competitors a run will skip for a missing LinkedIn page or YouTube channel; Meta ads without a `facebook_url` are looked up by company name. `normalized_values.calls_enabled` is `false` when no call app is ready.
 
 **Example prompts:**
 - "Preview a weekly Competitor watch for Acme and Globex and estimate credits"
@@ -3684,7 +3709,7 @@ Read-only (writes nothing). Validates Competitor watch setup `field_values`, res
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Creates and optionally activates (`activation: "active"` sets workflow status Active; a schedule runs only if `field_values.schedule` was passed, otherwise it runs only when run) and/or queues an initial first-look run (`run_now: true`, requires `activation: "active"`) for a Competitor watch workflow in the target team. Always call `preview_competitor_watch_setup` first, show the normalized summary and approximate `credit_estimate`, and pass `confirmation_token` from that user-confirmed preview when setting `activation: "active"` or `run_now: true`. If any inputs changed after confirmation, re-preview and ask again. Turned off drafts (`activation: "inactive"` or omitted, with `run_now: false`) need no `confirmation_token`. Refuses with `slack_not_connected` or `slack_connection_expired` (with `details.action.href`) when `slack_enabled` or `chat_enabled` is true without an active Slack connection; only a public channel can be read (`chat_channel`), while `slack_channel` can be private.
+Creates and optionally activates (`activation: "active"` sets workflow status Active; a schedule runs only if `field_values.schedule` was passed, otherwise it runs only when run) and/or queues an initial first-look run (`run_now: true`, requires `activation: "active"`) for a Competitor watch workflow in the target team. Always call `preview_competitor_watch_setup` first, show the normalized summary and approximate `credit_estimate`, and pass `confirmation_token` from that user-confirmed preview when setting `activation: "active"` or `run_now: true`. If any inputs changed after confirmation, re-preview and ask again. Turned off drafts (`activation: "inactive"` or omitted, with `run_now: false`) need no `confirmation_token`. Refuses with `slack_not_connected` or `slack_connection_expired` (with `details.action.href`) when `slack_enabled` or `chat_enabled` is true without an active Slack connection; only a public channel can be read (`chat_channel`), while `slack_channel` can be private. With `workflow_id`, it saves a [change to a saved template workflow](#changing-a-saved-workflows-setup) instead, and the token rules in that section apply.
 
 **Parameters:**
 
@@ -3694,6 +3719,9 @@ Creates and optionally activates (`activation: "active"` sets workflow status Ac
 | `template_key` | string | No | Template UUID or slug (defaults to `competitor-watch`; app-only templates refused) |
 | `version_id` | string (uuid) | No | Optional template version UUID (defaults to latest published version) |
 | `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
+| `workflow_id` | string (uuid) | No | Edit this saved workflow instead of creating one |
+| `expected_revision` | integer | For an edit | `setup.revision` from `list_workflows`; a stale one is refused |
+| `entry_changes` | object | No | Edit only: `remove`, `update` and `add` entries of a list such as `competitors` |
 | `name` | string | No | Optional workflow name, defaulting to the template name. Leading and trailing spaces are trimmed; 120 characters at most |
 | `field_values` | object | No | Competitor watch setup values, the same shape as `preview_competitor_watch_setup`; send what was previewed. Invalid values are refused (`invalid_fields` with `details.field_errors`) |
 | `activation` | string | No | `"active"` (workflow Active; a schedule runs only if `field_values.schedule` was passed) or `"inactive"` (default) |
@@ -3702,7 +3730,7 @@ Creates and optionally activates (`activation: "active"` sets workflow status Ac
 | `request_key` | string (uuid) | No | Optional UUID idempotency key for safe retries with identical inputs |
 | `confirm_solo_slack` | string | No | Only after a result asked the Slack question (`workflow_solo_slack_confirmation`) and you said yes: the value it returned |
 
-**Output:** `{ workflow, workflow_url, setup, trigger, triggers, initial_run_id, run_now, estimate, team }`. `run_now` carries `{ state, reason }` (`queued` \| `unavailable` \| `not_requested`). Present `workflow_url` verbatim.
+**Output:** `{ workflow, workflow_url, setup, trigger, triggers, initial_run_id, run_now, estimate, team }`, plus `edit` (what changed, and who it now runs as) for an edit. `run_now` carries `{ state, reason }` (`queued` \| `unavailable` \| `not_requested`). Present `workflow_url` verbatim.
 
 **Example prompts:**
 - "Go ahead and activate that Competitor watch and run the first look now"

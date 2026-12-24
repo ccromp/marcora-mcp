@@ -2,6 +2,18 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (change a saved workflow's setup from chat)
+
+### Added
+
+- **Edit a template workflow's setup:** `preview_competitor_watch_setup` and `setup_competitor_watch` accept `workflow_id` plus only what changes (`field_values`, `entry_changes`); a save needs `expected_revision`. Changing an Active workflow, or turning one on, needs the confirmation token from a preview of the same changes. An edit never starts a run. Not available in ChatGPT.
+- **`list_workflows`:** reading a template workflow by id now returns its saved `setup`.
+
+### Changed
+
+- **`setup_competitor_watch`** is now marked as able to overwrite (`destructiveHint: true`), except in ChatGPT, where editing is not offered.
+- **`update_workflow`** points template workflows to the setup tools.
+
 ## Unreleased (grounding patterns)
 
 ### Added

@@ -134,6 +134,19 @@ Neither error returns any context or the project's brief.
 - Add credits or upgrade through the link in the message, then retry.
 - Check what's left with `get_current_user_info` (`teams[].ai_credits_available`).
 
+### Changing a saved workflow's setup (`revision_conflict`, `unknown_entry`, `setup_required`, `unsupported_in_chatgpt`)
+
+**Cause** (all from `preview_competitor_watch_setup` / `setup_competitor_watch` with `workflow_id`; nothing is saved):
+- `revision_conflict`: the setup changed since you read it, or your change was already saved.
+- `unknown_entry`: `entry_changes` names an `item_key` that is not saved.
+- `access_denied`: only the owner or a team admin can change a team-shared workflow, and only the owner a private one.
+- `app_only_template`: the template is set up only in the app. `setup_required`: the workflow has no template setup to change (or, from `update_workflow`, it has one and must be changed through it).
+- `invalid_request`: for example a missing `expected_revision`, a changed `audience`, `run_now: true`, the same list in both `field_values` and `entry_changes`, or `expected_revision` / `entry_changes` without `workflow_id`.
+- `confirmation_token_*`: saving to an Active workflow, or turning one on, needs the token from a preview of the same changes.
+- `unsupported_in_chatgpt`: ChatGPT cannot edit a setup.
+
+**Solutions:** read the setup again with `list_workflows`, preview again and confirm with the person; for app-only templates, share the setup page link (`details.setup_url`).
+
 ### Competitor watch setup errors (`confirmation_token_*`, `slack_*`, `app_only_template`, `unsafe_url`)
 
 **Cause:**

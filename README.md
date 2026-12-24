@@ -217,8 +217,8 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Workflows | `list_setup_workflow_templates` | List published workflow templates eligible for external MCP setup (app-only templates such as AI search visibility are listed with an in-app setup link), or pass `template_key` to get setup fields, channel options, the optional schedule field, capabilities, and prerequisites for Competitor watch or an eligible template |
 | Workflows | `suggest_competitor_watch_pages` | Suggest public competitor pages, company name aliases, and a YouTube channel for a competitor website URL |
 | Workflows | `list_workflow_slack_channels` | List Slack connections and channels, or probe read-history permission for a `channel_id` |
-| Workflows | `preview_competitor_watch_setup` | Validate Competitor watch setup values, resolve source readiness, compute approximate `credit_estimate`, and issue `confirmation_token` |
-| Workflows | `setup_competitor_watch` | Create and optionally activate or run a Competitor watch workflow (requires preview `confirmation_token` for `active` / `run_now`) |
+| Workflows | `preview_competitor_watch_setup` | Validate Competitor watch setup values, resolve source readiness, compute approximate `credit_estimate`, and issue `confirmation_token`; with `workflow_id`, preview a change to a saved template workflow |
+| Workflows | `setup_competitor_watch` | Create and optionally activate or run a Competitor watch workflow (requires preview `confirmation_token` for `active` / `run_now`); with `workflow_id`, save a change to a saved template workflow (not in ChatGPT) |
 
 See [docs/tools.md](docs/tools.md) for the complete tool reference.
 
