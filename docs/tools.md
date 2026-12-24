@@ -2084,7 +2084,7 @@ Retrieves the full markdown body of a specific document by its `content_id` (UUI
 | `category` | object/null | Content category, or null if not categorized |
 | `visibility` | string | Visibility setting (e.g. `private`, `team`) |
 | `link_url` | string | Direct URL to view in Marcora |
-| `published_copies` | array | Connected app copies this document is published or linked to (`workflow_id`, `destination_name`, `app`, `external_url`, `label`, `state`, `edited_since_published`, `last_published_at`, plus for Google Docs suggest-edits copies `pending_suggestions` and `edited_since_suggested`; empty array if none). Read from stored records (not the app), reflecting the last Publish panel or `publish_content` status check; acceptance shows after a check once the ~10-minute refresh window expires. Do not update a copy with `pending_suggestions: true` again unless `edited_since_suggested` is true |
+| `published_copies` | array | Connected app copies this document is published or linked to (`workflow_id`, `destination_name`, `app`, `external_url`, `label`, `state`, `edited_since_published`, `last_published_at`, plus `file_name` on a linked existing file (`label` null: its name when linked, or null if none was saved), plus for Google Docs suggest-edits copies `pending_suggestions` and `edited_since_suggested`; empty array if none). Read from stored records (not the app), reflecting the last Publish panel or `publish_content` status check; acceptance shows after a check once the ~10-minute refresh window expires. Do not update a copy with `pending_suggestions: true` again unless `edited_since_suggested` is true |
 | `running_playbook` | object/null | The running playbook this document belongs to: `name` and `link_url` (opens the cycle on the document's step). The newest cycle if there are several; `null` when there is none or you can't open it |
 
 **Example prompts:**
@@ -2185,6 +2185,8 @@ Check publish status, publish a content document to a connected app destination,
 > **Notion destinations:** a destination for Notion (`notion`) creates a new page for each document and keeps that page up to date. Marcora never links an existing Notion page: `mode: "link"` is refused with `link_not_supported` (`isError: true`). If a create is unrecorded, Marcora re-checks its own record of the page; if it still reports `blocked` with `created_unlinked` (`offer: "new_copy"`) or `publish_unrecorded` (`offer: "new_copy"`), do **not** publish again and do **not** use `mode: "link"` — ask the user to check Notion for the page first, and pass `new_copy: true` only if they want a new page.
 
 > **Polling:** after `status: "started"`, poll `publish_content` with `mode: "status"` and read each destination's `last_run` (`status`, `error_reason`, `error_summary`, `can_cancel`) and `link`.
+
+> **Linked files:** a copy that links an existing file has `link.label: null` and `link.file_name`, its name when it was linked (null if none was saved).
 
 **Parameters:**
 

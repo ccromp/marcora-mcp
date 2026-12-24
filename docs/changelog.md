@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (linked file names)
+
+### Added
+
+- **`get_content` and `publish_content`:** a copy that links an existing file now carries `file_name`, its name when it was linked (`published_copies[].file_name`, and `published_to[].link.file_name` in `status`). Null if no name was saved. Copies Marcora created are unchanged.
+
 ## Unreleased (project brief from another project)
 
 ### Changed
