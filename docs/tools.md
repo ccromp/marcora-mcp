@@ -3669,7 +3669,8 @@ A workflow set up from a template is changed with `preview_competitor_watch_setu
 
 - A token is required for any save to an Active workflow (a rename included) and for turning one on.
 - An edit never starts a run. Leave `activation` out to keep the current state.
-- A Paused schedule stays Paused while the workflow stays Active. A newly added schedule is saved On, and turning a Turned off workflow back on switches its schedule On.
+- While the workflow stays Active, a Paused schedule stays Paused and a newly added schedule is saved On.
+- A setup save that leaves the workflow Turned off (turning it off this way, or any edit while it is off) Pauses its schedule, and `update_workflow` with `status: "active"` leaves it Paused. Turning it on through the setup save (`activation: "active"`) switches the schedule On, including one that was Paused.
 - If someone other than the current runner saves, the workflow runs as them from the next run, with their connected apps. The owner does not change.
 - Who the workflow is for and its template version cannot change here.
 - Templates set up only in the app (ICP buyer research, AI message testing, AI search visibility, call import, publish destinations) are edited on their setup page.
