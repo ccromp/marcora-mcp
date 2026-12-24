@@ -3374,7 +3374,7 @@ Approves and applies, or discards (rejects), a suggested document update by `upd
 
 Workflows are reusable, multi-step automations that Marcora runs on demand or on a schedule. Build them with `create_workflow`, set them Active or Turned off and edit them with `update_workflow`, trigger them with `run_workflow`, and inspect run history with `get_workflow_runs`.
 
-> **Two switches, two vocabularies.** A workflow is **Active** or **Turned off** (or Archived); the `status` value for Turned off stays `inactive`. Its schedule, if it has one, is **On** or **Paused**. A scheduled run needs both: the workflow Active **and** the schedule On. A manual run needs only Active. New workflows are saved Turned off by default and `create_workflow` saves every schedule Paused; `create_workflow` and `update_workflow` cannot turn a schedule On; for a custom workflow the user does that in the Marcora app with **Resume**. Saving a [template workflow's setup](#changing-a-saved-workflows-setup) can turn its schedule On. When describing a workflow as Active, always say whether its schedule is On, Paused, or absent. The companion **`marcora-mcp`** skill documents authoring patterns (step design, scheduling, deduplication, runner-summary conventions) in its Workflows chapter.
+> **Two switches, two vocabularies.** A workflow is **Active** or **Turned off** (or Archived); the `status` value for Turned off stays `inactive`. Its schedule, if it has one, is **On** or **Paused**. A scheduled run needs both: the workflow Active **and** the schedule On. A manual run needs only Active. New workflows are saved Turned off by default and `create_workflow` saves every schedule Paused; `create_workflow` and `update_workflow` cannot turn a schedule On; for a custom workflow the user does that in the Marcora app with **Resume**. Saving a [template workflow's setup](#changing-a-saved-workflows-setup) can turn its schedule On or Pause it. When describing a workflow as Active, always say whether its schedule is On, Paused, or absent. The companion **`marcora-mcp`** skill documents authoring patterns (step design, scheduling, deduplication, runner-summary conventions) in its Workflows chapter.
 
 ### `list_workflows`
 
@@ -3667,7 +3667,8 @@ A workflow set up from a template is changed with `preview_competitor_watch_setu
 3. Show the person `edit.changes`, `edit.notice` and, when present, the approximate `credit_estimate`.
 4. Save with `workflow_id`, `expected_revision`, the same changes and, when required, the preview's `confirmation_token`.
 
-- A token is required for any save to an Active workflow (a rename included) and for turning one on.
+- A token is required for any save to an Active workflow (a rename included) and for turning one on. Turning one off with no other change needs none.
+- `edit.notice`, when set, says in plain words that the save changes who the workflow runs as, Pauses its schedule or switches it On. Show it to the person. A preview says what depends on whether the save turns the workflow on or off; the save says what changed.
 - An edit never starts a run. Leave `activation` out to keep the current state.
 - While the workflow stays Active, a Paused schedule stays Paused and a newly added schedule is saved On.
 - A setup save that leaves the workflow Turned off (turning it off this way, or any edit while it is off) Pauses its schedule, and `update_workflow` with `status: "active"` leaves it Paused. Turning it on through the setup save (`activation: "active"`) switches the schedule On, including one that was Paused.

@@ -88,7 +88,7 @@ A workflow set up from a template is changed through its **setup**, not with `up
    - `field_values` holds the settings that change. Each one is replaced whole, and `null` clears it.
    - `entry_changes` changes a list and keeps the rest: `{"competitors": {"remove": [item_key], "update": [{item_key, ...changed keys}], "add": [full entries]}}`. Send a list in `field_values` or in `entry_changes`, never both.
    - Run `suggest_competitor_watch_pages` before adding a competitor. Never send `meta_page_id`, `meta_page_dismissed` or `linkedin_page_confirmed`; answers already saved are kept unless that page address changes.
-3. **Show the person what would happen:** `edit.changes`, `edit.notice` when set, the schedule, and the `credit_estimate` when present (labeled **approximate**). Preview writes nothing.
+3. **Show the person what would happen:** `edit.changes`, `edit.notice` when set (who it runs as, and whether the save Pauses the schedule or switches it On), the schedule, and the `credit_estimate` when present (labeled **approximate**). Preview writes nothing.
 4. **Save** after they agree: `setup_competitor_watch` with `workflow_id`, `expected_revision` (the `setup.revision` you read), the same changes and, when needed, the `confirmation_token` from that preview.
 
 **What to know:**
