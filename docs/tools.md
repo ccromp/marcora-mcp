@@ -2507,7 +2507,7 @@ Update mutable fields on an existing project (name, visibility, status, project 
 | `name` | string | No | New project name. Must be non-empty when provided. |
 | `visibility` | string | No | New visibility setting. `team` makes it visible to all team members; `private` restricts to the creator and explicit project members. |
 | `status` | string | No | New project status. `active` for ongoing work; `archived` to hide from the active list while preserving content. Setting to `active` requires available active-project usage. |
-| `project_brief_id` | string (uuid) | No | UUID of an existing content item to set as this project's brief. If the content isn't already attached to the project, this tool will attach it AND set it as the brief in one call. |
+| `project_brief_id` | string (uuid) | No | UUID of an existing content item to set as this project's brief. A document in no project is attached to this one and set as the brief; one already in this project just becomes the brief. One in another project is refused: move it here first with `update_content` (`project_id`). |
 | `style_profile_id` | string (uuid \| null) | No | A `profile_id` from `style_profiles` in `get_brand_foundation` to assign to this project, or `null` to clear it (the project then follows House style); an empty string is ignored. Needs Admin, Editor or Creator and membership of the project. A `profile_id` is refused with 404 `style_disabled` while Style rules are off for the team, or with 409 `style_schema_unavailable` when assignment is not available yet. Omit to leave unchanged |
 
 **Output:**

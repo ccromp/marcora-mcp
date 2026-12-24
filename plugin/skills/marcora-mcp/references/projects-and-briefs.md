@@ -30,7 +30,7 @@ Read this before creating a project, setting or editing a project brief, renamin
 1. If you don't already know the project's UUID: `marcora:list_projects` to resolve it from the name.
 2. If the user said "the doc I just made" and you don't already know the Content UUID: `marcora:list_content` and disambiguate with the user.
 3. **State your plan** ("I'll set the brief on \[project] to '\[doc title]'.").
-4. `marcora:update_project(team_id, project_id, project_brief_id=<content_uuid>)`. **The tool handles BOTH cases automatically:** if the content is already in the project's documents → pins it as the brief; if not → attaches it AND sets it as the brief in one call.
+4. `marcora:update_project(team_id, project_id, project_brief_id=<content_uuid>)`. If the document is already in this project, it becomes the brief; if it is in no project, it is attached and becomes the brief. A document in another project is refused: check with the user that it should leave that project, move it with `marcora:update_content(team_id, content_id, project_id=…)`, then repeat this call.
 
 **Validation.** None required after the call — the tool returns `success: true` with the updated project record.
 

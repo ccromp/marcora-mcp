@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (project brief from another project)
+
+### Changed
+
+- **`update_project`:** a document that belongs to another project can no longer be set as the brief. Move it to this project first (`update_content` with `project_id`). A document in no project is still attached for you.
+
 ## Unreleased (change a saved workflow's setup from chat)
 
 ### Added
