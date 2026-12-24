@@ -96,7 +96,7 @@ Don't show the user a UUID like `7b2c4f...` as an identifier. Surface the human-
 
 **Cause.** External MCP clients do not expose the interactive Marcora agent tools, and ChatGPT and Slack's AI each hide specific tool sets (`references/choosing-tools.md`). (MCP clients other than ChatGPT can list setup templates and set up Competitor watch via `list_setup_workflow_templates`, `preview_competitor_watch_setup`, and `setup_competitor_watch`, while saving a workflow as a template and app-only templates stay agent-only.)
 
-**What to do.** Tell the user the Marcora agent can handle it — in the **Marcora app** or in **Slack, Microsoft Teams, or Google Chat** (and in Slack, distinguish Slack's own AI from the Marcora agent in Slack). If the task includes a web-app-only finisher (confirming a deletion/archive on the **Review changes** card, finishing ICP buyer research setup, setting up a publish destination, turning a workflow schedule On with **Resume**, or withdrawing a workflow note), mention that the Marcora agent will provide a link to finish that step in the Marcora web app.
+**What to do.** Tell the user the Marcora agent can handle it — in the **Marcora app** or in **Slack, Microsoft Teams, or Google Chat** (and in Slack, distinguish Slack's own AI from the Marcora agent in Slack). If the task includes a web-app-only finisher (confirming a deletion/archive on the **Review changes** card, finishing ICP buyer research setup, setting up a publish destination, resuming a Paused schedule on an Active workflow with **Resume**, or withdrawing a workflow note), mention that the Marcora agent will provide a link to finish that step in the Marcora web app.
 
 ---
 
