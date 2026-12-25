@@ -1327,7 +1327,7 @@ Passing neither is an error.
 
 ### `get_grounding_result`
 
-Read the two-pass grounding result of a scan (`supported`, `conflict`, `gap`, `note`). The poll companion to `check_content_grounding`. It never starts a scan, never browses, and never charges credits. Conflicts come only from what the document was built from (pass 1); other collections can support a claim or add a note (pass 2), each claim and finding reports `claim_subject` (`team | company | general | unknown`) and (on conflicts) `conflict_scope` (`team_facts | company_material`), and recorded research (`web_research`, `connected_app`) appears as a source. Reads shared scans only; isolated private-evidence grounding runs in the Marcora app are excluded.
+Read the two-pass grounding result of a scan (`supported`, `conflict`, `gap`, `note`). The poll companion to `check_content_grounding`. It never starts a scan, never browses, and never charges credits. Conflicts come only from what the document was built from (pass 1); other collections can support a claim or add a note (pass 2), each claim and finding reports `claim_subject` (`team | company | general | unknown`) and (on conflicts) `conflict_scope` (`team_facts | company_material`), and recorded research (`web_research`, `connected_app`) appears as a source. For your own Private document built on private sources, it reads your private grounding run, visible to you only. Other documents read shared scans, and nobody can read another person's private run.
 
 **When to use:** `check_content_grounding` returned `running`, or you want to re-read a document's last grounding result without paying for a new scan.
 
