@@ -50,9 +50,9 @@ Roles: **creator** (a full team member who can create and edit content), **admin
 
 > **Who can invite whom.** You must be an **admin** on `team_id` to invite an admin or a creator (admins can invite any role). A **creator** can invite collaborators only. `viewer` and `collaborator` team roles cannot invite anyone (including collaborator invites).
 
-> **`project_id` is verified as a writable project in `team_id` for all invite roles.** Required for a **collaborator** — it's the project they'll collaborate on, and an existing active teammate is added straight to that project (`outcome: "added_to_project"`), or fails if they are already on it or have a pending invite. Optional for a **creator/admin** (`project_id` adds them to that project on acceptance; `link_url` does not carry it, so after a `not_sent` answer add them to the project once they have joined); for `admin`/`creator`, an email that is already an active teammate or already has a pending invite always fails cleanly (never adds them directly to a project).
+> **`project_id` is verified as a writable project in `team_id` for all invite roles.** Required for a **collaborator** — it's the project they'll collaborate on, and someone already on the team is added straight to that project (`outcome: "added_to_project"`), or the call fails if they are already on it. If they have a pending invitation, someone on your company domain is emailed again, now for this project; anyone else is `not_sent`, with the link. Optional for a **creator/admin** (`project_id` adds them to that project on acceptance; `link_url` does not carry it, so after a `not_sent` answer add them to the project once they have joined); for `admin`/`creator`, an email that is already on the team or already has a pending invite always fails cleanly (never adds them directly to a project).
 
-**Before the first invitation**, call with `preview: true`: nothing is sent, and `what_they_will_see` says what the new person will be able to see, so the assistant can tell you first. `needs_click` says whether you will have to send it yourself.
+**Before the first invitation**, call with `preview: true`: nothing is sent, and `what_they_will_see` says what the new person will be able to see, so the assistant can tell you first. `needs_click` says whether you will have to send it yourself, and `message` says what the real call will do, including when it would be refused because the person is already on the team or project, or already has a pending invitation.
 
 **Parameters:**
 
@@ -81,7 +81,7 @@ Roles: **creator** (a full team member who can create and edit content), **admin
 | `invitation_id` | integer \| null | ID of the created/reused invitation, when one was sent |
 | `team` | object | `{ id, name }` — the team this invitation applied to |
 
-> **Errors.** A collaborator with no `project_id` returns a 400. Inviting from a `viewer` or `collaborator` team role, or inviting a `creator`/`admin` without an `admin` role, returns a 403. A `project_id` that is not writable in `team_id` is rejected. Inviting an `admin`/`creator` who is already an active teammate, adding a `collaborator` already on the project, or inviting an email with an existing pending invitation returns a clear error.
+> **Errors.** A collaborator with no `project_id` returns a 400. Inviting from a `viewer` or `collaborator` team role, or inviting a `creator`/`admin` without an `admin` role, returns a 403. A `project_id` that is not writable in `team_id` is rejected. Inviting an `admin`/`creator` who is already on the team or already has a pending invitation, or adding a `collaborator` already on the project, returns a clear error.
 
 **Example prompts:**
 - "Invite jordan@acme.com to team 12 as a creator"
