@@ -8,7 +8,7 @@ Read this before calling `check_content_grounding` or `apply_finding_fix`: check
 
 **Goal.** Check whether a document's factual claims hold up against the team's own context library in two passes, and fix the ones that don't.
 
-**Preconditions.** A paid plan: teams on Free, in a trial or with an ended trial are refused, and of plans no longer sold only active Command and Business include grounding. Available Studio Credits (Marcora estimates the cost first and won't start a scan the team's balance can't cover). A Creator or Admin role on the team to run a scan (a collaborator gets a 403 from both `check_content_grounding` and `get_grounding_result`). A document to check — either already in Marcora, or markdown you're holding.
+**Preconditions.** A paid plan: teams on Free, in a trial or with an ended trial are refused, and of plans no longer sold only active Command and Business include grounding. Available Studio Credits (Marcora estimates the cost first and won't start a scan the team's balance can't cover). A Creator or Admin role on the team to run a scan (a contributor gets a 403 from both `check_content_grounding` and `get_grounding_result`). A document to check — either already in Marcora, or markdown you're holding.
 
 **When to reach for it.** After drafting anything factual, or when the user asks "is this accurate", "does this contradict anything we've said", "check this against our context". It is the natural second beat after Workflow 1.
 

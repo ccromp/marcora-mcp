@@ -10,7 +10,7 @@ Read this before calling `create_content`, or when following up on a generation 
 
 **The default: you write it.** When the user asks you to write, draft or create something (and, optionally, to save it to Marcora), write it yourself from the team's context, then save it with `content`. Marcora's own writer (`instructions`) is for three cases only: **(a)** the user asks Marcora to write or generate it, **(b)** a Blueprint is used (the user names one or asks for a template), or **(c)** a plan is being fulfilled. Do not go looking for a blueprint on every request, and do not hand a plain "write X" to the generator.
 
-**Preconditions.** Creating documents requires an **Admin** or **Creator** role on the team (Collaborators and Viewers are refused with `"Only Admins and Creators can create documents."`). If the user mentioned an initiative and you don't already know the project, fetch it first.
+**Preconditions.** Creating documents requires an **Admin** or **Creator** role on the team (Contributors and Viewers are refused with `"Only Admins and Creators can create documents."`). If the user mentioned an initiative and you don't already know the project, fetch it first.
 
 **Steps — you write it (the default).**
 1. If the user mentioned an initiative and you don't already know it: `marcora:list_projects`. If they want the piece scoped to it, keep the `project_id`.
