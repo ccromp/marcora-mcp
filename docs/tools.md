@@ -480,7 +480,7 @@ Looks up the apps Marcora offers to connect (for example Gong or Fathom), by nam
 | `total_matches` | integer | How many apps matched before the limit |
 | `message` | string | Plain text about the result |
 
-`connection_state` is the user's own: `connected`, `not_connected` (never completed; a connection that was started but not finished reads this way), or `expired` (it worked before and needs renewing). `brings_in_calls` is `true` when `add_context` `import_from` can bring in that app's calls. `connect_link` opens the Integrations page on that app; nothing connects until the user acts. Present it exactly as returned.
+`connection_state` is the user's own: `connected`, `not_connected` (never completed; a connection that was started but not finished reads this way), or `expired` (it worked before and needs renewing). `brings_in_calls` is `true` when `add_context` `import_from` can bring in that app's calls. `connect_link` opens that app in Marcora, and nothing connects until the user acts. Present it exactly as returned.
 
 **Example prompts:**
 - "Can Marcora connect to Gong?"
