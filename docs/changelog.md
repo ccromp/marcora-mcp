@@ -2,6 +2,16 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased (invitations an AI may send)
+
+### Changed
+
+- **`invite_user`** emails an invitation at once only to someone on your own company email domain. For anyone else, or when your own address is unconfirmed or with a shared provider such as Gmail, nothing is created or sent: the answer is `outcome: "not_sent"` with `needs_click: true` and a `link_url` that opens Marcora's invite box filled in, for you to click Send. `preview` returns `needs_click` too. Inputs are unchanged.
+
+### Removed
+
+- **`invite_user`:** `invite_link` and `invite_token` are no longer returned. The invitation reaches the person by email only. Refresh the Marcora connector to load the new definition.
+
 ## Unreleased (linked file names)
 
 ### Added

@@ -42,15 +42,17 @@ Returns profile, enabled team memberships (`teams[]`), Studio Credits, subscript
 
 ### `invite_user`
 
-Invite someone to the specified Marcora team (`team_id`) by email. An invitation email is sent automatically, and the response also returns the exact invite link so you can share it directly (e.g. paste it to the person in Slack).
+Invite someone to the specified Marcora team (`team_id`) by email.
 
-Roles: **creator** (a full team member who can create and edit content), **admin** (a team administrator), and **collaborator** (a project-scoped member who only works inside one project). Brand-new invitees get a sign-up link; people who already have a Marcora account and still belong to an active team get an invitation page link (a page that accepts the invitation) and also see the invitation in-app after they log in; people who have an account but no active team (e.g. a removed teammate) get a sign-up link to rejoin with their existing account.
+**Who gets the email at once, and when you click.** An AI can send an invitation by itself only to someone on your own company email domain (exactly the same domain as your confirmed address). For anyone else, nothing is created or sent: the answer is `outcome: "not_sent"` with a `link_url` that opens Marcora's invite box filled in, and the invitation goes out when you click Send. The same applies when your own address is not confirmed, or is with a shared provider such as Gmail. Adding someone who is already on the team to a project needs no click.
+
+Roles: **creator** (a full team member who can create and edit content), **admin** (a team administrator), and **collaborator** (a project-scoped member who only works inside one project). The invitation itself reaches the person only by email: no answer contains an invitation link or token.
 
 > **Who can invite whom.** You must be an **admin** on `team_id` to invite an admin or a creator (admins can invite any role). A **creator** can invite collaborators only. `viewer` and `collaborator` team roles cannot invite anyone (including collaborator invites).
 
-> **`project_id` is verified as a writable project in `team_id` for all invite roles.** Required for a **collaborator** — it's the project they'll collaborate on, and an existing active teammate is added straight to that project (`outcome: "added_to_project"`, `invite_link: null`), or fails if they are already on it or have a pending invite. Optional for a **creator/admin** (`project_id` adds them to that project on acceptance and deep-links their invite); for `admin`/`creator`, an email that is already an active teammate or already has a pending invite always fails cleanly (never adds them directly to a project).
+> **`project_id` is verified as a writable project in `team_id` for all invite roles.** Required for a **collaborator** — it's the project they'll collaborate on, and an existing active teammate is added straight to that project (`outcome: "added_to_project"`), or fails if they are already on it or have a pending invite. Optional for a **creator/admin** (`project_id` adds them to that project on acceptance; `link_url` does not carry it, so after a `not_sent` answer add them to the project once they have joined); for `admin`/`creator`, an email that is already an active teammate or already has a pending invite always fails cleanly (never adds them directly to a project).
 
-**Before the first invitation**, call with `preview: true`: nothing is sent, and `what_they_will_see` says what the new person will be able to see, so the assistant can tell you first.
+**Before the first invitation**, call with `preview: true`: nothing is sent, and `what_they_will_see` says what the new person will be able to see, so the assistant can tell you first. `needs_click` says whether you will have to send it yourself.
 
 **Parameters:**
 
@@ -67,16 +69,16 @@ Roles: **creator** (a full team member who can create and edit content), **admin
 | Field | Type | Description |
 |---|---|---|
 | `what_they_will_see` | object | From `preview`, and from the first invitation on a one-person account: `first_person`, `role`, `reference_items_count`, `shared_documents`, `private_documents_count`, `workflows_needing_choice` (not listed for ChatGPT), `project` |
-| `outcome` | string | `preview` (nothing sent), `invited` (an invitation email was sent) or `added_to_project` (an existing teammate invited as `collaborator` was added straight to the project) |
+| `outcome` | string | `preview` (nothing sent), `invited` (an invitation email was sent), `not_sent` (nothing was created or sent: open `link_url` and click Send) or `added_to_project` (an existing teammate invited as `collaborator` was added straight to the project) |
 | `emailed` | boolean | True when an invitation email was sent |
-| `invite_link` | string \| null | The exact link to share directly. New users, and existing users with no active team, get the sign-up link (with the project deep-link when a project was given; returning users rejoin with their existing account). Existing users who still belong to an active team get an invitation page link (with `project_id` when a project was given). `null` when no invitation was sent |
+| `needs_click` | boolean | True when you have to send the invitation yourself from `link_url`. In a preview, says what the real call will do |
+| `link_url` | string \| null | Only with `not_sent`: opens Marcora's invite box with the details filled in. It is for you, not for the invited person |
 | `message` | string | Human-readable summary of what happened |
 | `email` | string | The invited email address |
 | `role` | string | `admin`, `creator`, or `collaborator` |
 | `project_id` | string \| null | Project the invitee was added to / pointed at, if any |
-| `existing_user` | boolean \| null | True if the email already had a Marcora account. Such a user gets an invitation page link if they still belong to an active team, or the sign-up link to rejoin if they have none (e.g. a removed teammate). False for a brand-new user (sign-up link) |
+| `existing_user` | boolean \| null | True if the email already had a Marcora account, false for a brand-new user. `null` when nothing was sent |
 | `invitation_id` | integer \| null | ID of the created/reused invitation, when one was sent |
-| `invite_token` | string \| null | Invitation token, when one was sent |
 | `team` | object | `{ id, name }` — the team this invitation applied to |
 
 > **Errors.** A collaborator with no `project_id` returns a 400. Inviting from a `viewer` or `collaborator` team role, or inviting a `creator`/`admin` without an `admin` role, returns a 403. A `project_id` that is not writable in `team_id` is rejected. Inviting an `admin`/`creator` who is already an active teammate, adding a `collaborator` already on the project, or inviting an email with an existing pending invitation returns a clear error.
@@ -84,7 +86,7 @@ Roles: **creator** (a full team member who can create and edit content), **admin
 **Example prompts:**
 - "Invite jordan@acme.com to team 12 as a creator"
 - "Add sam@acme.com as a collaborator on the Website Update project"
-- "Invite priya@acme.com as an admin and give me the sign-up link to send her"
+- "Invite priya@acme.com as an admin, and tell me if I need to send it myself"
 
 ---
 
