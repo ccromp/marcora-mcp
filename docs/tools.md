@@ -25,7 +25,7 @@ Returns profile, enabled team memberships (`teams[]`), Studio Credits, subscript
 | `teams` | array | Enabled teams the caller belongs to |
 | `teams[].team_id` | integer | Numeric team id to pass as `team_id` on team-scoped tools |
 | `teams[].team_name` | string | Team name |
-| `teams[].your_role` | string | Caller's role in this team: `admin`, `creator`, `collaborator`, or `viewer` |
+| `teams[].your_role` | string | Caller's role in this team: `admin`, `creator`, `collaborator` (Contributor), or `viewer` |
 | `teams[].subscription_status` | string \| null | Current subscription status |
 | `teams[].plan_name` | string \| null | Subscription plan display name |
 | `teams[].plan_slug` | string \| null | Subscription plan identifier |
@@ -46,11 +46,11 @@ Invite someone to the specified Marcora team (`team_id`) by email.
 
 **Who gets the email at once, and when you click.** An AI can send an invitation by itself only to someone on your own company email domain (exactly the same domain as your confirmed address). For anyone else, nothing is created or sent: the answer is `outcome: "not_sent"` with a `link_url` that opens Marcora's invite box filled in, and the invitation goes out when you click Send. The same applies when your own address is not confirmed, or is with a shared provider such as Gmail. Adding someone who is already on the team to a project needs no click.
 
-Roles: **creator** (a full team member who can create and edit content), **admin** (a team administrator), and **collaborator** (a project-scoped member who only works inside one project). The invitation itself reaches the person only by email: no answer contains an invitation link or token.
+Roles: **creator** (a full team member who can create and edit content), **admin** (a team administrator), and **Contributor** (API value `collaborator`, a project-scoped member who only works inside one project). The invitation itself reaches the person only by email: no answer contains an invitation link or token.
 
-> **Who can invite whom.** You must be an **admin** on `team_id` to invite an admin or a creator (admins can invite any role). A **creator** can invite collaborators only. `viewer` and `collaborator` team roles cannot invite anyone (including collaborator invites).
+> **Who can invite whom.** You must be an **admin** on `team_id` to invite an admin or a creator (admins can invite any role). A **creator** can invite Contributors (`collaborator`) only. `viewer` and `collaborator` (Contributor) team roles cannot invite anyone (including Contributor invites).
 
-> **`project_id` is verified as a writable project in `team_id` for all invite roles.** Required for a **collaborator** — it's the project they'll collaborate on, and someone already on the team is added straight to that project (`outcome: "added_to_project"`), or the call fails if they are already on it. If they have a pending invitation, someone on your company domain is emailed again, now for this project; anyone else is `not_sent`, with the link. Optional for a **creator/admin** (`project_id` adds them to that project on acceptance; `link_url` does not carry it, so after a `not_sent` answer add them to the project once they have joined); for `admin`/`creator`, an email that is already on the team or already has a pending invite always fails cleanly (never adds them directly to a project).
+> **`project_id` is verified as a writable project in `team_id` for all invite roles.** Required for a **Contributor** (`collaborator`) — it's the project they'll collaborate on, and someone already on the team is added straight to that project (`outcome: "added_to_project"`), or the call fails if they are already on it. If they have a pending invitation, someone on your company domain is emailed again, now for this project; anyone else is `not_sent`, with the link. Optional for a **creator/admin** (`project_id` adds them to that project on acceptance; `link_url` does not carry it, so after a `not_sent` answer add them to the project once they have joined); for `admin`/`creator`, an email that is already on the team or already has a pending invite always fails cleanly (never adds them directly to a project).
 
 **Before the first invitation**, call with `preview: true`: nothing is sent, and `what_they_will_see` says what the new person will be able to see, so the assistant can tell you first. `needs_click` says whether you will have to send it yourself, and `message` says what the real call will do, including when it would be refused because the person is already on the team or project, or already has a pending invitation.
 
@@ -60,8 +60,8 @@ Roles: **creator** (a full team member who can create and edit content), **admin
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to |
 | `email` | string | Yes | Email address of the person to invite (validated with the same rules as in-app invites) |
-| `role` | string | Yes | `admin`, `creator`, or `collaborator` |
-| `project_id` | string | Conditional | Project UUID (from `list_projects`). Required for `collaborator`; optional for `creator`/`admin` |
+| `role` | string | Yes | `admin`, `creator`, or `collaborator` (pass `collaborator` for Contributor) |
+| `project_id` | string | Conditional | Project UUID (from `list_projects`). Required for Contributor (`collaborator`); optional for `creator`/`admin` |
 | `preview` | boolean | No | `true` sends nothing and returns `what_they_will_see` |
 
 **Output:**
@@ -69,23 +69,23 @@ Roles: **creator** (a full team member who can create and edit content), **admin
 | Field | Type | Description |
 |---|---|---|
 | `what_they_will_see` | object | From `preview`, and from the first invitation on a one-person account: `first_person`, `role`, `reference_items_count`, `shared_documents`, `private_documents_count`, `workflows_needing_choice` (not listed for ChatGPT), `project` |
-| `outcome` | string | `preview` (nothing sent), `invited` (an invitation email was sent), `not_sent` (nothing was created or sent: open `link_url` and click Send) or `added_to_project` (an existing teammate invited as `collaborator` was added straight to the project) |
+| `outcome` | string | `preview` (nothing sent), `invited` (an invitation email was sent), `not_sent` (nothing was created or sent: open `link_url` and click Send) or `added_to_project` (an existing teammate invited as Contributor/`collaborator` was added straight to the project) |
 | `emailed` | boolean | True when an invitation email was sent |
 | `needs_click` | boolean | True when you have to send the invitation yourself from `link_url`. In a preview, says what the real call will do |
 | `link_url` | string \| null | Only with `not_sent`: opens Marcora's invite box with the details filled in. It is for you, not for the invited person |
 | `message` | string | Human-readable summary of what happened |
 | `email` | string | The invited email address |
-| `role` | string | `admin`, `creator`, or `collaborator` |
+| `role` | string | `admin`, `creator`, or `collaborator` (Contributor) |
 | `project_id` | string \| null | Project the invitee was added to / pointed at, if any |
 | `existing_user` | boolean \| null | True if the email already had a Marcora account, false for a brand-new user. `null` when nothing was sent |
 | `invitation_id` | integer \| null | ID of the created/reused invitation, when one was sent |
 | `team` | object | `{ id, name }` — the team this invitation applied to |
 
-> **Errors.** A collaborator with no `project_id` returns a 400. Inviting from a `viewer` or `collaborator` team role, or inviting a `creator`/`admin` without an `admin` role, returns a 403. A `project_id` that is not writable in `team_id` is rejected. Inviting an `admin`/`creator` who is already on the team or already has a pending invitation, or adding a `collaborator` already on the project, returns a clear error.
+> **Errors.** A Contributor (`collaborator`) with no `project_id` returns a 400. Inviting from a `viewer` or `collaborator` (Contributor) team role, or inviting a `creator`/`admin` without an `admin` role, returns a 403. A `project_id` that is not writable in `team_id` is rejected. Inviting an `admin`/`creator` who is already on the team or already has a pending invitation, or adding a Contributor (`collaborator`) already on the project, returns a clear error.
 
 **Example prompts:**
 - "Invite jordan@acme.com to team 12 as a creator"
-- "Add sam@acme.com as a collaborator on the Website Update project"
+- "Add sam@acme.com as a Contributor on the Website Update project"
 - "Invite priya@acme.com as an admin, and tell me if I need to send it myself"
 
 ---
@@ -290,7 +290,7 @@ Pass `preview_label` to preview what a change would do before calling `update_co
 
 Sets or clears the label of a team collection so every item in it is used by Marcora the same way: `company_authoritative` (Company fact), `reference_material` (Reference material), `guidance_only` (guidance only, not used as facts or evidence), or `none` to clear it (items keep the label they have now and can then be changed one at a time with `update_context_item_label`).
 
-An item that is also in another collection with a different label keeps its own, and while a collection sets a label, its items cannot be changed one by one. Call `get_collection_label` with `preview_label` first to show what would change, and confirm before a change affecting many items. Requires an admin, editor, or creator seat (collaborators are refused), and follows the same curator rule as other reference library changes. System collections such as Calls cannot be changed.
+An item that is also in another collection with a different label keeps its own, and while a collection sets a label, its items cannot be changed one by one. Call `get_collection_label` with `preview_label` first to show what would change, and confirm before a change affecting many items. Requires an admin, editor, or creator seat (Contributors are refused), and follows the same curator rule as other reference library changes. System collections such as Calls cannot be changed.
 
 Applies in the background and waits up to ~20 seconds; if still running, it returns `status: "running"` and an `operation_id` (poll with `get_collection_label` — do not send the change again).
 
@@ -368,12 +368,12 @@ Add a new context item to your reference library or to one or more context colle
 
 You can supply the body in one of these ways:
 
-- **`content_id`** — use a document that is **already in Marcora** as a reference (the app's "Use as reference"). It creates a **linked** context item: the same document, not a copy, so edits in either place show in both, and making the document Private again cuts the link and leaves a standalone version behind. Never paste an existing document's text through `content` to add it, including after a refusal. `name` is not needed (the item takes the document's title), `audience` accepts only `"team"`, and the call fields do not apply. If the document is Private or not yet Ready, the first call changes nothing and returns `{ status: "confirmation_required", changes, confirm_reference, message }`: ask the user that as one question, and only after an explicit yes repeat the same call with `confirm_reference` set to the returned value (valid 30 minutes, for that document and placement). Collaborators cannot use this.
+- **`content_id`** — use a document that is **already in Marcora** as a reference (the app's "Use as reference"). It creates a **linked** context item: the same document, not a copy, so edits in either place show in both, and making the document Private again cuts the link and leaves a standalone version behind. Never paste an existing document's text through `content` to add it, including after a refusal. `name` is not needed (the item takes the document's title), `audience` accepts only `"team"`, and the call fields do not apply. If the document is Private or not yet Ready, the first call changes nothing and returns `{ status: "confirmation_required", changes, confirm_reference, message }`: ask the user that as one question, and only after an explicit yes repeat the same call with `confirm_reference` set to the returned value (valid 30 minutes, for that document and placement). Contributors cannot use this.
 - **`content`** — paste Markdown or HTML directly (full documents or fragments). Pass HTML as-is with no conversion first: the server cleans it to Markdown before saving (headings including font-size headings, bold/italic, links, lists, and tables kept; fonts, colors, classes, and scripts dropped; images stripped; stray styling tags removed from Markdown; clean Markdown stored unchanged; code never touched). Content that is empty after cleaning or over 2,000,000 characters is refused with nothing saved. Best for short or hand-authored material. Creates a `manual` item (or a call transcript when saved as a call).
 - **`import_url`** — pass a public URL to import **once**. The backend fetches it and converts it to clean markdown server-side using AI main-content extraction (it isolates the primary page or article body and drops navigation and boilerplate), then stores that markdown as a **static snapshot**. The item is **not** refreshable. Use for one-off imports — a presigned-link export (e.g. a Google Doc, or a connected-app sandbox), a competitor's blog post, or anything you'd otherwise have to pull into your own conversation just to forward. The call waits for the import, up to about 25 seconds. If the page loads in that time, it returns the new item's `id` with `import_status: "ready"` (the body is not in this response; `get_context_item` returns it). If the page can't be read, it returns an error and nothing is added; the error says why (undecoded/binary bodies are rejected before saving as `<domain>: This page has too little readable text to save as a context item. Nothing was added.`, and DNS or unreachable-domain failures return `<domain>: This site could not be reached. Check the URL and try again. Nothing was added.`). If the import is still running after 25 seconds, it returns `import_status: "processing"` and the content lands a moment later: poll `get_context_item` until `import_status` is `"ready"`. A failure after that point shows up as an in-app notification, and no item is saved.
 - **`connected_webpage_url`** — pass a URL to track as a live **web page**. The backend fetches the page, stores it as a `webpage` context item, and **remembers the URL** so it can be re-pulled later (via `update_context` `refresh_webpage`, or the refresh button in the Marcora web app). Use this for the customer's own pages and any page you want to keep current. If the same URL is already tracked, the existing item is **updated in place** (no duplicate) and its stored content is **overwritten** with the fresh fetch. The call waits up to about 25 seconds for the page, the same way `import_url` does: `import_status: "ready"` on success, an error on failure (nothing is added for a new URL, and a tracked URL keeps its saved copy), or `"processing"` if it is still running. Because of that overwrite, `add_context` is marked as a destructive tool.
 
-- **`import_from`** — bring in calls from a call-recording app the user has connected: `{ toolkit, call_ids }`, where `toolkit` is `fathom`, `gong`, `fireflies`, `googlemeet` or `wispr_flow_mcp` and `call_ids` is 1 to 10 of that app's own call ids (found with the app's own list or search tool, then passed in this one call). Marcora fetches and cleans each transcript itself through the user's own connection, so no transcript text is passed or returned. It takes the place of `content_id`, `content`, `import_url` and `connected_webpage_url`, and is used without `as_call`, `call_date`, `call_kind` or `call_company`. `audience`, `project_id` and `collection_id` work as for calls (Private and filed in Calls unless you say otherwise; a Collaborator must pass `project_id`; choose one of `project_id` or `collection_id`); `name` is ignored because each call keeps its own title.
+- **`import_from`** — bring in calls from a call-recording app the user has connected: `{ toolkit, call_ids }`, where `toolkit` is `fathom`, `gong`, `fireflies`, `googlemeet` or `wispr_flow_mcp` and `call_ids` is 1 to 10 of that app's own call ids (found with the app's own list or search tool, then passed in this one call). Marcora fetches and cleans each transcript itself through the user's own connection, so no transcript text is passed or returned. It takes the place of `content_id`, `content`, `import_url` and `connected_webpage_url`, and is used without `as_call`, `call_date`, `call_kind` or `call_company`. `audience`, `project_id` and `collection_id` work as for calls (Private and filed in Calls unless you say otherwise; a Contributor must pass `project_id`; choose one of `project_id` or `collection_id`); `name` is ignored because each call keeps its own title.
 
 Google Meet imports use saved transcript Docs in Google Drive only (there is no native conference-record listing and no Google Meet connection is needed): pass doc:{document_id} (bare IDs reject the batch with "Google Meet imports use saved transcript Docs: pass doc:{document_id}"). Importing by ID requires your own active Google Docs connection in the same team; listing calls and creating, enabling, or running automatic-import rules also require Google Drive and discover transcript Docs and shortcuts to them by document creation window (Gemini notes excluded; dates in document names accept 1–2 digit months and days). A Doc must be dated, timestamped (or carry Meet's "Meeting ended after hh:mm:ss" line), and speaker-labeled. Meet supplies no participant emails and does not support attendance filters; automatic Meet imports stay Private. For Wispr Flow, use a meeting ID from search: recorded meetings only, not dictation or scratchpad. Wispr attendee search uses calendar invitees; narrow a search that reaches 1,000 matches.
 
@@ -381,7 +381,7 @@ Providing zero, or more than one, of `content_id` / `content` / `import_url` / `
 
 To check whether an app is connected, or to get its Connect link before importing, use [`find_app`](#find_app).
 
-> **Web pages require Admin or Creator role.** `connected_webpage_url` is rejected for Collaborators, matching the in-app *Add web page* rule. `content` and `import_url` remain available to Collaborators.
+> **Web pages require Admin or Creator role.** `connected_webpage_url` is rejected for Contributors, matching the in-app *Add web page* rule. `content` and `import_url` remain available to Contributors.
 >
 > **Connected Apps imports require a Creator or Admin seat.** `import_from` requires a Creator or Admin seat on the team (*"Integrations are only available with a creator license. Please contact your admin to upgrade your role."*), while `find_app` works for any active team role.
 >
@@ -405,7 +405,7 @@ To check whether an app is connected, or to get its Connect link before importin
 | `call_kind` | string | No | Calls only: `customer`, `external`, `team_meeting`, `one_on_one`, or `recorded`. Omit to work it out from who spoke |
 | `call_company` | string \| null | No | Calls only: the other company on the call (`null` for none). Omit to take the company from the transcript |
 | `import_from` | object | Conditional | `{ toolkit, call_ids }`: `toolkit` is `fathom`, `gong`, `fireflies`, `googlemeet` or `wispr_flow_mcp`; `call_ids` is 1 to 10 of the app's own call ids, each once. Takes the place of the other four body inputs |
-| `content_id` | string (uuid) | Conditional | An existing document to use as reference, by its `content_id` (from `list_content` or `get_content`). Creates the same linked item as the app's "Use as reference" button: one document, no copy. The item takes the document's title. `audience`: only `team`. A Private document is shared with the team, and one not yet Ready is marked Ready, only after you confirm with `confirm_reference`. Collaborators cannot do this |
+| `content_id` | string (uuid) | Conditional | An existing document to use as reference, by its `content_id` (from `list_content` or `get_content`). Creates the same linked item as the app's "Use as reference" button: one document, no copy. The item takes the document's title. `audience`: only `team`. A Private document is shared with the team, and one not yet Ready is marked Ready, only after you confirm with `confirm_reference`. Contributors cannot do this |
 | `confirm_reference` | string | No | Only with `content_id`, and only after the user has explicitly said yes to the question in a `confirmation_required` result: the `confirm_reference` value that result returned. Repeat the same call with it (valid 30 minutes, for that document and placement) |
 
 > **Placement rule:** a context item is either in the **Reference Library** (`collection_ids: []`, `collection_id: null`) or in **one or more collections** (`collection_ids`, `collections`, with `collection_id` set to the primary collection) — never both. Private collections and call transcripts stay single-collection and cannot be combined with other collections, and Library source collections are added as secondary collections only via Library authoring. Calls can't be filed in the Reference Library: a call goes to `Calls` by default, or to another collection or a project.
@@ -1351,7 +1351,7 @@ Read the two-pass grounding result of a scan (`supported`, `conflict`, `gap`, `n
 **Errors:**
 - **Provide 'scan_id' or 'content_id'** (400) — neither was supplied.
 - **Not a valid UUID** (400) — malformed `scan_id` or `content_id`.
-- **You are not authorized to perform this action** (403) — the token's user has a collaborator role (collaborators can't read grounding results).
+- **You are not authorized to perform this action** (403) — the token's user has a Contributor role (`collaborator`; Contributors can't read grounding results).
 - **Grounding result not found.** (tool error) — no accessible grounding scan or document result for that `scan_id` or `content_id` in your team.
 - **scan_id and content_id refer to different content** (400) — pass `scan_id` alone.
 
@@ -2176,7 +2176,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 
 Check publish status, publish a content document to a connected app destination, update all linked copies, or link an existing external copy (`mode`: `status`, `publish`, `update_everywhere`, or `link`).
 
-> **Setup is app-only:** publish destinations are set up in the Marcora app, usually from a document's Publish panel (see `setup_url` in `status`), not over MCP. Collaborators are refused.
+> **Setup is app-only:** publish destinations are set up in the Marcora app, usually from a document's Publish panel (see `setup_url` in `status`), not over MCP. Contributors are refused.
 
 > **First-run approval & `publish_unrecorded`:** when a publish is `awaiting_approval`, it waits for a person to approve in Marcora (`link_url`). Do **not** retry or publish again. When a publish reports `publish_unrecorded` (sent to the app but not recorded), do **not** publish again; link the existing copy (`mode: "link"` or in Marcora). For Notion, do **not** use `mode: "link"` (not supported): Marcora re-checks its own record of the page, and if it still reports `created_unlinked`, ask the user to check Notion first and pass `new_copy: true` only if they want a new page.
 
@@ -2237,7 +2237,7 @@ All timestamps in the output are ISO 8601 strings.
 **Errors.** In `status`, `publish` and `link` modes, a refusal comes back as an `isError` result; the machine code is `structuredContent.reason` (not an HTTP status):
 - `private_document_needs_confirmation`: the document is private. Ask its owner to confirm, then repeat with `confirm_private_document: true`.
 - `private_document_owner_required`: only the document owner can confirm publishing a private document. Do not retry.
-- `access_denied`: Collaborators and callers without access are refused.
+- `access_denied`: Contributors and callers without access are refused.
 - Invalid or missing parameters for the chosen `mode` come back as a plain `isError` message.
 
 In `update_everywhere` mode, the same private-document refusals are not top-level errors: they are reported per destination in `failed[]` (`workflow_id`, `error`, and `reason` set to `private_document_needs_confirmation` or `private_document_owner_required`), and the call itself succeeds, so check `failed[]`. Parameter errors and `access_denied` still return an `isError` result.
@@ -2817,7 +2817,7 @@ Partial update of a plan: mutable fields and stage transitions. All fields are o
 
 ### `produce_plan`
 
-Produce (generate) the actual content a plan describes — or draft/redraft a document update proposal when `step.document_update.mode === "update"` — the MCP equivalent of the **Generate** button on the plans board. Requires an **Admin** or **Creator** role (Collaborators are refused with `"You are not authorized to perform this action."`). The plan must be in the `Accepted` stage (transition a `Suggested` plan first with `update_plan` `target_stage: "Accepted"`). Consumes team Studio Credits (charged at completion at the model's cost; typically Quick 1–2; Multi-model costs more and varies with the piece, often 3 to 10; starting needs 1 for Quick, 5 for Multi-model, otherwise `insufficient_credits` 402 and nothing is generated) and takes 1–5 minutes; confirm with the user before producing a plan they didn't explicitly ask to produce. The plan's `prompt`, targeting dimensions, context collections, and project association are used as generation inputs — set them via `update_plan` before producing.
+Produce (generate) the actual content a plan describes — or draft/redraft a document update proposal when `step.document_update.mode === "update"` — the MCP equivalent of the **Generate** button on the plans board. Requires an **Admin** or **Creator** role (Contributors are refused with `"You are not authorized to perform this action."`). The plan must be in the `Accepted` stage (transition a `Suggested` plan first with `update_plan` `target_stage: "Accepted"`). Consumes team Studio Credits (charged at completion at the model's cost; typically Quick 1–2; Multi-model costs more and varies with the piece, often 3 to 10; starting needs 1 for Quick, 5 for Multi-model, otherwise `insufficient_credits` 402 and nothing is generated) and takes 1–5 minutes; confirm with the user before producing a plan they didn't explicitly ask to produce. The plan's `prompt`, targeting dimensions, context collections, and project association are used as generation inputs — set them via `update_plan` before producing.
 
 **Both paths are asynchronous** — the call returns immediately with a `generation_id`; poll `get_generation_status`. For new-document plans, completion links the produced content and moves the plan to `In_Process` (then `Complete` once its document is Ready). For update-mode plans (`flow_type: "document_update"`), completion surfaces `update` (review/approve with `list_document_updates` and `resolve_document_update`, unless `review_mode: "direct"`).
 

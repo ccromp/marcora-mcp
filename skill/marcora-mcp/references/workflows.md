@@ -51,7 +51,7 @@ A finished (`succeeded`) run of an **AI search visibility** workflow (set up in 
 
 ### Setting up Competitor watch from a template (external setup tools)
 
-*(Available to external MCP clients; hidden from the in-app Marcora agent — which has its own template tools — and not offered in ChatGPT by default. Requires an **Admin** or **Creator** role; Collaborators are refused.)*
+*(Available to external MCP clients; hidden from the in-app Marcora agent — which has its own template tools — and not offered in ChatGPT by default. Requires an **Admin** or **Creator** role; Contributors are refused.)*
 
 - **`list_setup_workflow_templates`** — Read-only. Lists published workflow templates eligible for external MCP setup (`scope`: `all` | `global` | `team` | `private`, `category`, `search`, `cursor`, `limit`). `publish-to-app` is excluded. App-only templates (`icp-buyer-research`, `message-testing` when the team has it, `ai-search-visibility`, and `call-import`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
 - **`list_setup_workflow_templates`** — Read-only. Returns setup `fields` schema, channel options, `capabilities`, the optional `schedule` field (no schedule unless the person asks for one, so it runs only when run), and current `prerequisites` / `prerequisite_state` with absolute connect links. `template_key` (UUID or URL-safe slug, never an integer id) defaults to `competitor-watch`; optional `version_id` defaults to the latest published version. App-only templates (`icp-buyer-research`, `message-testing`, `ai-search-visibility`, `call-import`) return `setup_mode: "in_app"` and a `setup_url`: share the link, never set them up in chat.

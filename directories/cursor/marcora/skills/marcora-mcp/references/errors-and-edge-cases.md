@@ -84,11 +84,11 @@ Don't show the user a UUID like `7b2c4f...` as an identifier. Surface the human-
 
 ---
 
-## E21 — Role-gated workspace actions (`Admin` / `Creator` vs. Collaborator)
+## E21 — Role-gated workspace actions (`Admin` / `Creator` vs. Contributor)
 
-**Symptom.** A Collaborator gets a 403 access-denied or `creator_license_required` error on document creation (`create_content`, `create_blueprint_draft` — `"Only Admins and Creators can create documents."`; `produce_plan`, `generate_cycle_content` — `"You are not authorized to perform this action."`), `add_context(team_id, connected_webpage_url=…)`, `update_context(team_id, context_item_id, refresh_webpage=true)`, `update_ci_finding_status`, `answer_finding_question`, `apply_finding_fix`, `undo_finding_fix`, `get_share_link_activity`, or `add_context(team_id, import_from=…)`.
+**Symptom.** A Contributor gets a 403 access-denied or `creator_license_required` error on document creation (`create_content`, `create_blueprint_draft` — `"Only Admins and Creators can create documents."`; `produce_plan`, `generate_cycle_content` — `"You are not authorized to perform this action."`), `add_context(team_id, connected_webpage_url=…)`, `update_context(team_id, context_item_id, refresh_webpage=true)`, `update_ci_finding_status`, `answer_finding_question`, `apply_finding_fix`, `undo_finding_fix`, `get_share_link_activity`, or `add_context(team_id, import_from=…)`.
 
-**Cause.** Creating new documents, workspace-level context management, grounding/CI fixes, share-link analytics, and connected-app call imports require an active `Admin` or `Creator` role (`create_project` `team_visibility: "team"` makes a project visible to team Admins, Creators, and Viewers). (`find_app` works for any active team role.) Collaborators can read and update project-scoped content (`get_content`, `update_content`) in their projects.
+**Cause.** Creating new documents, workspace-level context management, grounding/CI fixes, share-link analytics, and connected-app call imports require an active `Admin` or `Creator` role (`create_project` `team_visibility: "team"` makes a project visible to team Admins, Creators, and Viewers). (`find_app` works for any active team role.) Contributors can read and update project-scoped content (`get_content`, `update_content`) in their projects.
 
 **What to do.** Check `marcora:get_current_user_info` (`teams[].your_role`), explain that an Admin or Creator role is required, and suggest asking a workspace Admin to upgrade their role if needed.
 

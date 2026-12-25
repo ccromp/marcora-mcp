@@ -126,7 +126,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Category | Tool | Description |
 |---|---|---|
 | Account | `get_current_user_info` | Get profile, enabled `teams[]`, roles, subscription plans, credits, and member rosters |
-| Account | `invite_user` | Invite a teammate or project collaborator to a team by email |
+| Account | `invite_user` | Invite a teammate or project Contributor to a team by email |
 | Context & Resources | `get_brand_foundation` | Get team's Brand Foundation (company overview, voice, style, examples) and, when Style rules are on, its style profiles |
 | Context & Resources | `update_brand_foundation` | Overwrite one Brand Foundation element |
 | Style | `check_style` | Check text against the team's Style rules and get the safe fixes applied (free; rolling out team by team) |
