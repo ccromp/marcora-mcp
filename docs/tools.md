@@ -3371,8 +3371,8 @@ Lists pending or historical document update proposals (across content plans, pla
 
 Approves and applies, or discards (rejects), a suggested document update by `update_id` (interactive conversations only; background workflow or playbook action runs are refused). Always call `list_document_updates` with `update_id` first, inspect the diff, and confirm with the user unless they asked you to apply or discard it.
 
-- **`decision: "approve"`** applies the reviewed draft to the target document (or confirms a `no_changes` plan update as done). Pass the proposal's `base_hash` as `expected_base_hash` so newer edits are not overwritten.
-- **`decision: "discard"`** discards (rejects) a pending, conflict, or `no_changes` proposal without changing the target document. Confirm before discarding. Re-run `produce_plan` with `redraft: true` on a plan update for a fresh proposal; workflow-sourced updates do not support redraft.
+- **`decision: "approve"`** applies the reviewed draft to the target document (or confirms a `no_changes` plan update as done). Pass the proposal's `base_hash` as `expected_base_hash` so newer edits are not overwritten. For a battlecard update that adds to the team Reference Library, only a Reference Library curator can approve it (even if someone else manages the watch); if approval returns `private_sources_confirmation_required`, ask the user and repeat with `confirm_private_sources` (only the source owner can release private material).
+- **`decision: "discard"`** discards (rejects) a pending, conflict, or `no_changes` proposal without changing the target document. Confirm before discarding. Re-run `produce_plan` with `redraft: true` on a plan update for a fresh proposal; workflow-sourced updates do not support redraft. For a battlecard update that adds to the team Reference Library, a Reference Library curator or the watch's manager can discard it (the caller must still be able to view the watch and open any existing target document).
 
 **Parameters:**
 
@@ -3383,7 +3383,7 @@ Approves and applies, or discards (rejects), a suggested document update by `upd
 | `decision` | string | Yes | `"approve"` or `"discard"`. No default |
 | `expected_base_hash` | string or null | Approve only | 64-character SHA-256 `base_hash` from `list_document_updates` (pass `null` only for workflow create-mode proposals where `base_hash` is `null`). Required to approve; not used to discard |
 | `edited_body` | string | No | Approve only: optional edited markdown body replacing `proposed_body` on plan updates before saving (refused on workflow updates and with `"discard"`) |
-| `confirm_private_sources` | string | No | Approve only. Pass only after the user agrees. One-time token from a prior `private_sources_confirmation_required` refusal; repeat the call with that token only once the user confirms sharing private sources with the target's audience |
+| `confirm_private_sources` | string | No | Approve only. Pass only after the user agrees. One-time token from a prior `private_sources_confirmation_required` refusal; repeat the call with that token only once the user confirms sharing private sources with the target's audience. Also carries the confirmation token when approving a battlecard that adds to the team Reference Library (only the source owner can release private material) |
 
 **Output:** `source_kind`, `update_id`, `state`, `target_content_id` (existing target document UUID, or `null` when creating a new workflow document), `content_id` (applied or newly created document UUID; `null` on discard), `link_url` (`null` on discard), and `plan_stage` (when applicable).
 
