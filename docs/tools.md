@@ -827,27 +827,44 @@ Three tools keep context items that were brought in from a user's own connected 
 
 ### `update_context_item_source`
 
-Turns change-watching and/or "bring in edits" on or off for a context item that was brought in from a connected app (`source` on `get_context_item` / `list_context_items` is non-null). Pass `watch`, `bring_in_edits`, or both. With `bring_in_edits` on, edits made in the app come into the item by themselves unless someone has edited it in Marcora; edits made in Marcora never go to the app. It needs watching on, and turning watching off turns it off too. Changes only Marcora's own setting; no call to the app. Turning watching off also clears the item's `changed` flag.
+Turns change-watching and/or "bring in edits" on or off for a context item that was brought in from a connected app (`source` on `get_context_item` / `list_context_items` is non-null), or turns "bring in edits" on or off for every document you brought in from one connected app on this team. Pass `context_item_id` with `watch`, `bring_in_edits`, or both for one document; or pass `app` (slug from `list_document_apps`) with `bring_in_edits` alone for a whole app. With `bring_in_edits` on, edits made in the app come into the item by themselves unless someone has edited it in Marcora; edits made in Marcora never go to the app. It needs watching on, and turning watching off turns it off too. Turning `bring_in_edits` off leaves change-watching on: Marcora still checks for changes and asks before bringing them in. Changes only Marcora's own setting; no call to the app. Turning watching off also clears the item's `changed` flag.
 
-> **Reference library curators.** When the team limits reference library changes to curators, changing the source settings of a team reference library item by someone who is not a curator is refused with `library_curator_only`; the message names up to five curators to ask. It comes back as a normal tool error (`isError: true`).
+> **Reference library curators.** When the team limits reference library changes to curators, changing the source settings of a team reference library item by someone who is not a curator is refused with `library_curator_only`; the message names up to five curators to ask. It comes back as a normal tool error (`isError: true`). In whole-app mode, those items are skipped and counted under `skipped` and `reasons`.
 
-**Who can use it:** only the person who brought the item in; anyone else is refused.
+**Who can use it:** only the person who brought the item in; anyone else is refused (whole-app mode touches only documents the caller brought in).
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to |
-| `context_item_id` | string (uuid) | Yes | The context item (from `list_context_items` or `get_context_item`) |
-| `watch` | boolean | No | `true` to watch the file for changes, `false` to stop. Omit to leave it as it is |
-| `bring_in_edits` | boolean | No | `true` to bring in edits made in the app by themselves, `false` to stop. Needs watching on (refused with `bring_in_edits_needs_watch` otherwise). Omit to leave it as it is. Pass at least one of `watch` and `bring_in_edits` |
+| `context_item_id` | string (uuid) | One of `context_item_id` or `app` | The context item (from `list_context_items` or `get_context_item`). Do not combine with `app` |
+| `app` | string | One of `context_item_id` or `app` | App slug from `list_document_apps` to update all documents you brought in from that app on this team. Pass with `bring_in_edits` only; do not combine with `context_item_id` or `watch` |
+| `watch` | boolean | No | Single-document mode only: `true` to watch the file for changes, `false` to stop. Omit to leave it as it is |
+| `bring_in_edits` | boolean | Yes with `app`; optional with `context_item_id` | `true` to bring in edits made in the app by themselves, `false` to stop (leaves watching on). With `context_item_id`, needs watching on (refused with `bring_in_edits_needs_watch` otherwise) and at least one of `watch` and `bring_in_edits` must be passed |
 
 **Output:**
+
+Single-document mode:
 
 | Field | Type | Description |
 |---|---|---|
 | `context_item_id` | string | The context item |
 | `source` | object | The item's updated `source` (same fields as on `get_context_item`) |
+| `message` | string | Present when `bring_in_edits` is turned off while watching stays on: notes that Marcora still checks for changes and asks first |
+
+Whole-app mode:
+
+| Field | Type | Description |
+|---|---|---|
+| `app` | string | Connected app slug |
+| `bring_in_edits` | boolean | Requested `bring_in_edits` setting |
+| `changed` | integer | Documents updated |
+| `unchanged` | integer | Documents already in that state |
+| `paused` | integer | Documents kept paused because they were edited in Marcora |
+| `skipped` | integer | Documents skipped (for example `library_curator_only` or no longer accessible) |
+| `reasons` | array | Counts per skip or pause reason (`{ reason, count }`) |
+| `message` | string | Summary of what changed; when `bring_in_edits` is turned off, notes that Marcora still checks watched documents for changes and asks first |
 
 **Example prompts:**
 - "Stop watching the pricing page for changes"
@@ -2086,6 +2103,8 @@ Retrieves the full markdown body of a specific document by its `content_id` (UUI
 | `link_url` | string | Direct URL to view in Marcora |
 | `published_copies` | array | Connected app copies this document is published or linked to (`workflow_id`, `destination_name`, `app`, `external_url`, `label`, `state`, `edited_since_published`, `last_published_at`, plus `file_name` on a linked existing file (`label` null: its name when linked, or null if none was saved), plus for Google Docs suggest-edits copies `pending_suggestions` and `edited_since_suggested`; empty array if none). Read from stored records (not the app), reflecting the last Publish panel or `publish_content` status check; acceptance shows after a check once the ~10-minute refresh window expires. Do not update a copy with `pending_suggestions: true` again unless `edited_since_suggested` is true |
 | `running_playbook` | object/null | The running playbook this document belongs to: `name` and `link_url` (opens the cycle on the document's step). The newest cycle if there are several; `null` when there is none or you can't open it |
+| `waiting_draft` | object | Present only when the document is a draft waiting for approval in Marcora: `{ status: "waiting_for_approval", core_doc, approval_url }`. No tool can approve a draft |
+| `message` | string | Present when the document is a draft waiting for approval in Marcora, pointing to `approval_url` |
 
 **Example prompts:**
 - "Summarize what my latest case study says about pricing"
@@ -2104,6 +2123,8 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 > **Edit lock:** if another user is editing the document in Marcora and the document is not in a live shared editing session, the save is refused with `403` and the message "Another user is currently editing this document." Nothing is changed; tell the user and retry later. In a live shared editing session the rule is different: see *Live documents* below. Setting `stage: "in_progress"` on a document that belongs to a plan moves that plan back to `In_Process` (document update steps are not affected).
 
 > **Items that bring in app edits:** a context item brought in from a connected app can have `bring_in_edits` on, and its linked document then refuses `content` writes (409 `bring_in_edits_confirm_required`) until the item has been edited in Marcora, because editing it here stops app edits coming in until someone refreshes it from the app. Ask the user first, then repeat the call with `confirm_stop_bring_in_edits: true`. Metadata-only updates are not affected.
+
+> **Waiting drafts:** a draft waiting for approval in Marcora can still be opened by id and edited here. Editing it leaves it waiting for approval and returns `waiting_draft` (`status: "waiting_for_approval"`, `core_doc`, `approval_url`) and `message`. No tool can approve a draft.
 
 > **Images:** put a Markdown link to a public `https` URL on its own line, not inside a table: `![alt](https://…)`. Don't use base64 or `data:` images (the editor drops them). Marcora links to the image; it does not copy or host it. The new body replaces the old one, so keep the existing image links.
 
@@ -3700,9 +3721,10 @@ Read-only (writes nothing). Validates Competitor watch setup `field_values`, res
 | `workflow_id` | string (uuid) | No | Edit this saved workflow instead of creating one; `field_values` then holds only what changes |
 | `entry_changes` | object | No | Edit only: `remove`, `update` and `add` entries of a list such as `competitors` |
 | `audience` | string | No | Optional workflow audience (`team` or `private`); must match `field_values.audience` if both are sent |
+| `add_battlecards_to_library` | boolean | No | Default `false` (never inferred from `update_mode: "direct"`). When `true` on a new team Competitor watch, makes approved battlecards Ready and adds them to the team Reference Library, enforces plan limits (Free: 1 build, up to 3 competitors, no weekly repeat; a schedule on a non-weekly plan is ignored), and forces `activation: "active"` with `run_now: true`. Refused for private watches and edits |
 | `field_values` | object | No | Competitor watch setup values (`competitors[]`, optional `schedule` (omit it for "Only when I run it", the default), `digest_enabled`, `slack_enabled`, `slack_channel`, `calls_enabled`, `calls_toolkit`, `chat_enabled`, `chat_channel`, `news_enabled`, `youtube_enabled`, `youtube_transcripts_enabled`, `linkedin_posts_enabled`, `ads_enabled`, `ads_platforms`, `job_postings_enabled`, `reddit_enabled` (off by default), `battlecard_enabled`, `meaningful_change_bar`, among others; `list_setup_workflow_templates` lists every field). Each competitor can also carry `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`. The team's own website is a field error. With Reddit on, a competitor with no `reddit_terms` (or `[]`) gets its quoted name and aliases |
 
-**Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note }`. An edit also returns `edit`: `workflow_id`, `revision`, `changes`, `status`, `schedule`, `runs_as`, `notice`. `credit_estimate` is returned for Competitor watch. Each `sources[].message` names the competitors a run will skip for a missing LinkedIn page or YouTube channel; Meta ads without a `facebook_url` are looked up by company name. `normalized_values.calls_enabled` is `false` when no call app is ready.
+**Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note }`. With `add_battlecards_to_library: true`, also returns `battlecards_to_library` (`enabled`, `update_mode`, `plan_name`, `max_competitors`, `weekly_runs_allowed`, `schedule_ignored`, `run_now_forced`, optional `blueprint_to_import`). An edit also returns `edit`: `workflow_id`, `revision`, `changes`, `status`, `schedule`, `runs_as`, `notice`. `credit_estimate` is returned for Competitor watch. Each `sources[].message` names the competitors a run will skip for a missing LinkedIn page or YouTube channel; Meta ads without a `facebook_url` are looked up by company name. `normalized_values.calls_enabled` is `false` when no call app is ready.
 
 **Example prompts:**
 - "Preview a weekly Competitor watch for Acme and Globex and estimate credits"
@@ -3730,11 +3752,12 @@ Creates and optionally activates (`activation: "active"` sets workflow status Ac
 | `field_values` | object | No | Competitor watch setup values, the same shape as `preview_competitor_watch_setup`; send what was previewed. Invalid values are refused (`invalid_fields` with `details.field_errors`) |
 | `activation` | string | No | `"active"` (workflow Active; a schedule runs only if `field_values.schedule` was passed) or `"inactive"` (default) |
 | `run_now` | boolean | No | Queue an immediate first-look run when `activation: "active"` (default `false`) |
-| `confirmation_token` | string | No | Short-lived (~1h) token from `preview_competitor_watch_setup`; required for `activation: "active"` or `run_now: true` |
+| `confirmation_token` | string | No | Short-lived (~1h) token from `preview_competitor_watch_setup`; required for `activation: "active"`, `run_now: true`, or `add_battlecards_to_library: true` (binds `add_battlecards_to_library`) |
+| `add_battlecards_to_library` | boolean | No | Default `false` (never inferred from `update_mode: "direct"`). When `true` on a new team Competitor watch, makes approved battlecards Ready and adds them to the team Reference Library, enforces plan limits (Free: 1 build, up to 3 competitors, no weekly repeat; a schedule on a non-weekly plan is ignored), and forces `activation: "active"` with `run_now: true`. Refused for private watches, edits, `activation: "inactive"`, or `run_now: false` |
 | `request_key` | string (uuid) | No | Optional UUID idempotency key for safe retries with identical inputs |
 | `confirm_solo_slack` | string | No | Only after a result asked the Slack question (`workflow_solo_slack_confirmation`) and you said yes: the value it returned |
 
-**Output:** `{ workflow, workflow_url, setup, trigger, triggers, initial_run_id, run_now, estimate, team }`, plus `edit` (what changed, and who it now runs as) for an edit. `run_now` carries `{ state, reason }` (`queued` \| `unavailable` \| `not_requested`). Present `workflow_url` verbatim.
+**Output:** `{ workflow, workflow_url, setup, trigger, triggers, initial_run_id, run_now, estimate, team }`, plus `battlecards_to_library` (`enabled`, `update_mode`, `schedule_ignored`) when `add_battlecards_to_library: true`, plus `edit` (what changed, and who it now runs as) for an edit. `run_now` carries `{ state, reason }` (`queued` \| `unavailable` \| `not_requested`). Present `workflow_url` verbatim.
 
 **Example prompts:**
 - "Go ahead and activate that Competitor watch and run the first look now"
