@@ -1698,7 +1698,7 @@ Get all blueprints in your team's library as a flat list. Each blueprint include
 
 ### `create_blueprint`
 
-Create a reusable blueprint template for generating content at scale. Blueprints define the structure and AI instructions for a document type.
+Create a reusable blueprint template for generating content at scale. Blueprints define the structure and AI instructions for a document type. Requires an Admin or Creator role (Contributors are refused with `"Only Admins and Creators can create blueprints."`).
 
 **Asynchronous.** Returns immediately with `status: "processing"`, `generation_id`, `blueprint_uuid`, `name`, and `link_url` while AI analyzes and builds the blueprint in the background (typically 1–3 minutes). Poll `get_generation_status` with `generation_id` (or read it with `list_blueprints` and `blueprint_uuid`) until `status` is `"completed"` (or `"failed"`). Once completed, `get_generation_status`'s `content` object (`flow_type: "blueprint_item"`) and `list_blueprints` return the generated `summary`, `blueprint_dna`, `reference_content`, `input_instructions`, `source_content`, `category`, `team_visibility`, and `created_at`, and `blueprint_uuid` is ready to use with `create_content`.
 
@@ -1765,7 +1765,7 @@ Create an AI-assisted blueprint draft from a prompt. This creates a draft you ca
 
 ### `finalize_blueprint_draft`
 
-Finalize (publish) a previously created blueprint draft into a full, usable blueprint. This is the final step in the draft workflow: `create_blueprint_draft` → review → `finalize_blueprint_draft`.
+Finalize (publish) a previously created blueprint draft into a full, usable blueprint. This is the final step in the draft workflow: `create_blueprint_draft` → review → `finalize_blueprint_draft`. Requires an Admin or Creator role (Contributors are refused with `"Only Admins and Creators can create blueprints."`).
 
 **Asynchronous.** Returns immediately with `status: "processing"`, `generation_id`, `blueprint_uuid`, `name`, and `link_url` while AI analyzes and finalizes the blueprint in the background (typically 1–3 minutes). Poll `get_generation_status` with `generation_id` (or read it with `list_blueprints` and `blueprint_uuid`) until `status` is `"completed"` (or `"failed"`). Once completed, `get_generation_status`'s `content` object (`flow_type: "blueprint_item"`) and `list_blueprints` return the finalized `summary`, `blueprint_dna`, `reference_content`, `input_instructions`, `source_content`, `category`, `team_visibility`, and `created_at`, and `blueprint_uuid` is ready to use with `create_content`.
 
@@ -1851,7 +1851,7 @@ Summary, contributor, input instructions, and the full content are not in this l
 
 ### `import_community_blueprint`
 
-Import a blueprint from the Marcora community exchange into your team's library. Once imported, use it like any of your own blueprints to generate content.
+Import a blueprint from the Marcora community exchange into your team's library. Once imported, use it like any of your own blueprints to generate content. Requires an Admin or Creator role (Contributors are refused with `"Only Admins and Creators can create blueprints."`).
 
 **Parameters:**
 
@@ -3475,7 +3475,7 @@ List workflows for the specified team (`team_id`). Supports an optional status f
 
 ### `create_workflow`
 
-Create a new workflow template for the specified team (`team_id`). New workflows are saved **Turned off** by default (an allowed `status` of `active` or `inactive` passed by a caller is kept; `archived` is refused with an input error, because a workflow cannot be created archived: create it, then archive it with `update_workflow`), and any schedule is saved **Paused** — set the workflow Active with `update_workflow` once the user asks for it. Check `list_workflows` with a `search` filter for duplicate names first.
+Create a new workflow template for the specified team (`team_id`). Requires an Admin or Creator role (Contributors are refused with `"Only Admins and Creators can create workflows."`). New workflows are saved **Turned off** by default (an allowed `status` of `active` or `inactive` passed by a caller is kept; `archived` is refused with an input error, because a workflow cannot be created archived: create it, then archive it with `update_workflow`), and any schedule is saved **Paused** — set the workflow Active with `update_workflow` once the user asks for it. Check `list_workflows` with a `search` filter for duplicate names first.
 
 > **Scheduling:** include `schedule_config` ONLY if the user explicitly wants the workflow scheduled. Otherwise omit it and the workflow runs on demand via `run_workflow`.
 
@@ -3619,7 +3619,7 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 
 *(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
 
-Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). Competitor watch, AI search visibility, and ICP & buyer research are listed with `setup_mode: "in_app"`, a plain `setup_url`, and `setup_link_tool` pointing to their read-only link tool (`get_competitor_watch_setup_link`, `get_ai_search_visibility_setup_link`, `get_icp_research_setup_link`). Other app-only templates (such as `message-testing` when your team has it and `call-import`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here.
+Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). Competitor watch, AI search visibility, and ICP & buyer research are listed with `setup_mode: "in_app"`, a plain `setup_url`, and `setup_link_tool` pointing to their read-only link tool (`get_competitor_watch_setup_link`, `get_ai_search_visibility_setup_link`, `get_icp_research_setup_link`). Other app-only templates (such as `message-testing` when your team has it and `call-import`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here. For callers in more than one enabled team, `setup_url` wraps through `/team-access?switch=<team_id>&returnTo=…` so it opens in the requested team — share it verbatim.
 
 **Read one with `template_key`:** returns the setup `fields` schema, channel options, `capabilities`, and current `prerequisites` / `prerequisite_state` (with absolute links). Templates with a setup-link tool or app-only page return `setup_mode: "in_app"` and a `setup_url` (plus `setup_link_tool` when supported): share the link; never create them in chat.
 
