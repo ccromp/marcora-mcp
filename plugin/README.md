@@ -16,7 +16,7 @@ Marcora is built for product marketers and go-to-market teams at B2B SaaS compan
 
 - **Ask about your own business.** Get answers on positioning, personas, and competitors from your Reference Library, with cited sources.
 - **Create on-brand content.** Draft blog posts, emails, and launch messaging freeform or from proven Blueprints (reusable content templates), tailored to a persona, industry, or buying stage.
-- **Launch coordinated campaigns.** Generate a matching blog post, email, and in-app message from a single multi-format Blueprint.
+- **Launch coordinated campaigns.** Generate a matching blog post, email, and in-app message using one Blueprint per document, set up as steps in a Playbook.
 - **Organize launches and campaigns.** Group the work into Projects with auto-generated briefs, and turn content sequences that worked into reusable Playbooks.
 - **Check the facts.** Content Grounding tests a document's claims against your Reference Library and suggests fixes you can apply.
 - **Share and export.** Publish content as a trackable, branded share link or export it to Word.
