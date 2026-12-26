@@ -214,11 +214,14 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Workflows | `update_workflow` | Update, activate, or archive a workflow |
 | Workflows | `run_workflow` | Run a workflow now |
 | Workflows | `get_workflow_runs` | Inspect workflow run history |
-| Workflows | `list_setup_workflow_templates` | List published workflow templates eligible for external MCP setup (app-only templates such as AI search visibility are listed with an in-app setup link), or pass `template_key` to get setup fields, channel options, the optional schedule field, capabilities, and prerequisites for Competitor watch or an eligible template |
+| Workflows | `list_setup_workflow_templates` | List published workflow templates eligible for external MCP setup (with `setup_url` and `setup_link_tool` where supported), or pass `template_key` to get setup fields, capabilities, and prerequisites |
+| Workflows | `get_competitor_watch_setup_link` | Build a read-only prefilled link to open the Competitor watch setup page (1–10 competitors) |
+| Workflows | `get_ai_search_visibility_setup_link` | Build a read-only prefilled link to open the AI search visibility setup page (company and up to 15 competitors) |
+| Workflows | `get_icp_research_setup_link` | Build a read-only prefilled link to open the ICP & buyer research setup page with supported setup choices |
 | Workflows | `suggest_competitor_watch_pages` | Suggest public competitor pages, company name aliases, and a YouTube channel for a competitor website URL |
 | Workflows | `list_workflow_slack_channels` | List Slack connections and channels, or probe read-history permission for a `channel_id` |
-| Workflows | `preview_competitor_watch_setup` | Validate Competitor watch setup values, resolve source readiness, compute approximate `credit_estimate`, and issue `confirmation_token`; with `workflow_id`, preview a change to a saved template workflow |
-| Workflows | `setup_competitor_watch` | Create and optionally activate or run a Competitor watch workflow (requires preview `confirmation_token` for `active` / `run_now`); with `workflow_id`, save a change to a saved template workflow (not in ChatGPT) |
+| Workflows | `preview_competitor_watch_setup` | Edit-only outside ChatGPT: preview changes to an existing saved Competitor watch (`workflow_id`), resolve source readiness, compute approximate `credit_estimate`, and issue `confirmation_token` |
+| Workflows | `setup_competitor_watch` | Edit-only outside ChatGPT: save changes to an existing saved Competitor watch (`workflow_id`, `expected_revision`); creating a new one uses `get_competitor_watch_setup_link` |
 
 See [docs/tools.md](docs/tools.md) for the complete tool reference.
 
