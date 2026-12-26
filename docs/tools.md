@@ -3744,7 +3744,7 @@ Read-only (writes nothing, fetches nothing, starts nothing, and charges nothing)
 
 *(MCP clients other than ChatGPT. Requires Admin or Creator role.)*
 
-A workflow set up from a template is changed with `preview_competitor_watch_setup` and `setup_competitor_watch` plus its `workflow_id`. Despite their names, these edit any saved template workflow that can also be set up from chat.
+A workflow set up from a template is changed with `preview_competitor_watch_setup` and `setup_competitor_watch` plus its `workflow_id`. Despite their names, these edit any saved template workflow where `editable_in_chat` is `true`.
 
 1. Read it with `list_workflows` and `workflow_id`; note `setup.revision`.
 2. Preview with `workflow_id` and only what changes. `field_values` replaces each named setting whole (`null` clears it); `entry_changes` adds, updates or removes list entries and keeps the rest.
@@ -3781,7 +3781,7 @@ Read-only (writes nothing). Validates the merged setup, resolves source readines
 | `team_id` | integer | Yes | Team id to scope this call to |
 | `workflow_id` | string (uuid) | Yes | Saved workflow UUID to preview an edit for (id from `list_workflows`). Use `get_competitor_watch_setup_link` to start a new Competitor watch |
 | `entry_changes` | object | No | `remove`, `update` and `add` entries of a list such as `competitors` |
-| `field_values` | object | No | Only the settings that change (each named setting is replaced whole; `null` clears it) |
+| `field_values` | object | No | Only the settings changing on this saved workflow, each replaced whole (`null` clears one). `list_setup_workflow_templates` with `template_key` lists every field. Competitor watch `competitors[]` (1 to 10; `entry_changes.add` takes full entries): `item_key` (new UUID), `name`, `website` (not your own), `pages[]` (`target_key` UUID, `label`, `url`, `enabled`), optional `aliases`, `youtube_channel` (`channel_id`, `url`, `title`, `enabled`), `linkedin_url` (LinkedIn posts and job postings read only competitors that have it; never guess it), `facebook_url`, `reddit_terms` (max 10; omit or send `[]` with Reddit on to get the quoted name and aliases), `sources_off` (skip for this competitor: `news\|calls\|chat\|youtube\|linkedin_posts\|ads\|job_postings\|reddit`). Sources, on by default: `news_enabled`, `calls_enabled`, `youtube_enabled`, `youtube_transcripts_enabled`, `linkedin_posts_enabled`, `ads_enabled` (`ads_platforms`: `linkedin\|google\|meta`), `job_postings_enabled`; off by default: `reddit_enabled`, `chat_enabled`. Never send `meta_page_id`, `meta_page_dismissed` or `linkedin_page_confirmed`: the user answers those in the app. Also `calls_toolkit`, `chat_channel`, `meaningful_change_bar`, `schedule` (optional: omit it for "Only when I run it", the default; never invent one), `digest_enabled`, `battlecard_enabled`, `suggest_playbook`, `slack_enabled`, `slack_channel`. |
 
 **Output:** `{ template_key, template_slug, version_id, normalized_values, field_errors, prerequisite_state, sources, summary, estimate, credit_estimate, document_matches, confirmation_token, confirmation_required_note, edit }`. `edit` carries `workflow_id`, `revision`, `changes`, `status`, `schedule`, `runs_as`, and `notice`.
 
@@ -3807,7 +3807,7 @@ Pass only what changes; omitted `activation` keeps the current state and no run 
 | `expected_revision` | integer | Yes | `setup.revision` read with `list_workflows` or `preview_competitor_watch_setup`; a stale revision is refused |
 | `entry_changes` | object | No | `remove`, `update` and `add` entries of a list such as `competitors` |
 | `name` | string | No | Optional workflow name (trimmed, 120 characters at most) |
-| `field_values` | object | No | Only the settings that change; send what was previewed. Invalid values are refused (`invalid_fields` with `details.field_errors`) |
+| `field_values` | object | No | Only the settings that change, same shape as `preview_competitor_watch_setup` `field_values`; send what was previewed. Invalid values are refused (`invalid_fields` with `details.field_errors`) |
 | `activation` | string | No | `"active"` or `"inactive"`; omit to keep the current state |
 | `confirmation_token` | string | No | Short-lived (~1h) token from `preview_competitor_watch_setup`; required when editing an active workflow or turning one on |
 | `confirm_solo_slack` | string | No | Only after a result asked the Slack question (`workflow_solo_slack_confirmation`) and you said yes: the value it returned |
