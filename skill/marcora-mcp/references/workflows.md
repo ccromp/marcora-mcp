@@ -8,6 +8,8 @@ Read this before calling any workflow tool (`create_workflow`, `update_workflow`
 
 A **workflow** lets the user describe a multi-step process once and run it reliably afterwards — manually on demand, on a schedule, or both — without re-explaining the steps each time.
 
+**Plan.** Workflows come with the Pro plan and higher, with one exception: a team on the Free plan gets one Competitor watch battlecard build (battlecard turned on, up to three competitors, no schedule, run right away). A new Free account includes the Business plan for its first 14 days. Call import runs on every plan, publishing a document with `publish_content` still works, and a workflow can always be turned off. `preview_competitor_watch_setup` works on any plan, so before the user confirms setup, say whether it fits the Free plan's one battlecard build or requires the Pro plan or higher.
+
 > **Mindset:** a workflow is a *reusable, named process*. Some are scheduled (a daily digest, a weekly competitor sweep); many are not (a launch playbook, a customer-onboarding routine run on demand). **Both are first-class** — don't assume "workflow = recurring scheduled task."
 
 ### Signals the user wants a workflow

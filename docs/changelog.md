@@ -2,91 +2,125 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased (invitations an AI may send)
+## 2026-12-26 (Plans & credits, layout parity, retired multi-format Blueprint guidance, Contributor wording)
 
-### Changed
+### Skill → v0.8.30 · Plugin → v1.3.30 · `server.json` stays v1.0.28
+
+- **Plans & credits wording:** updated docs and skill references for the Free, Pro, and Business plans and the new credit sizing.
+- **Layout & connector parity:** documented waiting drafts (`waiting_draft` and `message` on `get_content` and `update_content`), whole-app `bring_in_edits` via `update_context_item_source` (`googledrive`, `notion`, `one_drive`, `confluence`), `add_battlecards_to_library` on `preview_competitor_watch_setup` and `setup_competitor_watch` (with `Free plan: 1 build`), and battlecard approval/discard rules on `resolve_document_update`. Synced `plugin/` and Cursor skill copies.
+- **Multi-format Blueprints retired:** removed guidance suggesting creating new multi-format Blueprint campaigns.
+- **Contributor role & workflow wording:** updated Collaborator references to Contributor (API value `collaborator` unchanged), clarified schedule pause and Allowed Tools wording, and rolled in the entries below.
+- **Also included in this release:** `invite_user` company-domain send rule (`invite_link`/`invite_token` removed), linked `file_name` on `get_content`/`publish_content`, `update_project` brief move rule, editing saved Competitor watch setup (`setup_competitor_watch` `destructiveHint: true`), `get_grounding_patterns`, connected-app document import moved into Marcora (`list_document_apps`, `browse_app_documents`, `import_app_documents` removed for external MCP), targeting capability suggestions, paged `list_content`/`list_context_items`, Context Health rename, custom share domains, and style profile renames.
+
+### Invitations an AI may send
+
+#### Changed
 
 - **`invite_user`** emails an invitation at once only to someone on your own company email domain. For anyone else, or when your own address is unconfirmed or with a shared provider such as Gmail, nothing is created or sent: the answer is `outcome: "not_sent"` with `needs_click: true` and a `link_url` that opens Marcora's invite box filled in, for you to click Send. `preview` returns `needs_click` too. Inputs are unchanged.
 
-### Removed
+#### Removed
 
 - **`invite_user`:** `invite_link` and `invite_token` are no longer returned. The invitation reaches the person by email only. Refresh the Marcora connector to load the new definition.
 
-## Unreleased (linked file names)
+### Linked file names
 
-### Added
+#### Added
 
 - **`get_content` and `publish_content`:** a copy that links an existing file now carries `file_name`, its name when it was linked (`published_copies[].file_name`, and `published_to[].link.file_name` in `status`). Null if no name was saved. Copies Marcora created are unchanged.
 
-## Unreleased (project brief from another project)
+### Project brief from another project
 
-### Changed
+#### Changed
 
 - **`update_project`:** a document that belongs to another project can no longer be set as the brief. Move it to this project first (`update_content` with `project_id`). A document in no project is still attached for you.
 
-## Unreleased (change a saved workflow's setup from chat)
+### Change a saved workflow's setup from chat
 
-### Added
+#### Added
 
 - **Edit a template workflow's setup:** `preview_competitor_watch_setup` and `setup_competitor_watch` accept `workflow_id` plus only what changes (`field_values`, `entry_changes`); a save needs `expected_revision`. Changing an Active workflow, or turning one on, needs the confirmation token from a preview of the same changes. An edit never starts a run. Not available in ChatGPT.
 - **`list_workflows`:** reading a template workflow by id now returns its saved `setup`.
 
-### Changed
+#### Changed
 
 - **`setup_competitor_watch`** is now marked as able to overwrite (`destructiveHint: true`), except in ChatGPT, where editing is not offered.
 - **`update_workflow`** points template workflows to the setup tools.
 
-## Unreleased (grounding patterns)
+### Grounding patterns
 
-### Added
+#### Added
 
-- **`get_grounding_patterns`:** shows which team facts your content most often contradicts or leaves undocumented. Read-only, no Studio Credits.
+- **`get_grounding_patterns`:** shows which team facts your content most often contradicts or leaves undocumented. Read-only, no credits.
 
-## Unreleased (connected-app document import moved into Marcora)
+### Connected-app document import moved into Marcora
 
-### Changed
+#### Changed
 
 - **Connected-app document import moved into Marcora:** `list_document_apps`, `browse_app_documents`, and `import_app_documents` are no longer available to external MCP clients. To bring documents in from connected apps, open **"From your apps"** in Marcora or ask the Marcora agent. Direct calls from a cached tool list return a readable tool error with the same direction. The three source-management tools (`update_context_item_source`, `get_context_item_source_changes`, `refresh_context_item_from_source`) remain unchanged for external clients.
 
-## Unreleased (capability suggestions)
+### Capability suggestions
 
-### Changed
+#### Changed
 
 - **`list_targeting_dimensions`:** returns `pending_suggestions` (capability and product additions, and moves, waiting for review) for people who may review them.
 - **`update_targeting_dimensions`:** new actions `accept_suggestions` and `dismiss_suggestions` with `suggestion_ids`.
 
-## Unreleased (usage guide corrections)
+### Usage guide corrections
 
-### Changed
+#### Changed
 
-- **Docs and skill wording only; no tool, parameter or behaviour change.** Corrected: attaching an existing document to a project (`update_content`), archiving projects and workflows over MCP, Multi-model credit cost, Enablement availability, the source re-check interval, the Accepted to Suggested plan move, the **Resume** button name, the chat apps the Marcora agent is available in, when Brand Foundation is pulled in, which plans include grounding, and the refusal a Collaborator gets from `produce_plan` and `generate_cycle_content`.
+- **Docs and skill wording only; no tool, parameter or behaviour change.** Corrected: attaching an existing document to a project (`update_content`), archiving projects and workflows over MCP, Multi-model credit cost, Enablement availability, the source re-check interval, the Accepted to Suggested plan move, the **Resume** button name, the chat apps the Marcora agent is available in, when Brand Foundation is pulled in, which plans include grounding, and the refusal a Contributor gets from `produce_plan` and `generate_cycle_content`.
 
-## Unreleased (Context Health rename and "health check" wording)
+### Context Health rename and "health check" wording
 
-### Changed
+#### Changed
 
 - **Context Intelligence is now Context Health,** and one run of it is called a **"health check"** (replacing "health audit", "health scan", and "library check" in docs, skill references, and user-facing messages). No tool names, parameters, or enum values changed.
 
-## Unreleased (Custom share domains on share-link tools)
+### Custom share domains on share-link tools
 
-### Changed
+#### Changed
 
 - **`create_external_share`:** returns `share_link` on the team's active custom share domain when configured (otherwise `https://app.marcora.ai/s/<token>`). Updated `share_link` output description accordingly; no schema shape change.
 - **`get_share_link_activity`:** returns `share_url` on the team's active custom share domain when configured (list and detail modes), and accepts `share_link` URLs on either `app.marcora.ai` or the team's own share domain (or a bare UUID token). Updated tool and `share_link` input descriptions accordingly; no schema shape change.
 
-## Unreleased (Rename style profiles via `update_style_profile`)
+### Rename style profiles via `update_style_profile`
 
-### Changed
+#### Changed
 
 - **`update_style_profile`:** can now rename an existing variant style profile by passing `name` together with `profile_id` (alone or with other edits in the same all-or-nothing call). Reports the rename in `changes.name` (`{ from, to }`) when the name changes, and refuses House style renames, duplicate names (ignoring case), blank names or names over 80 characters, non-editors, and teams with Style off. Deleting a profile stays app-only.
 
-## Unreleased ("Bring your brand setup into Marcora" workflow)
+### "Bring your brand setup into Marcora" workflow
 
-### Changed
+#### Changed
 
 - **`marcora-mcp` skill (`SKILL.md`, `references/brand-foundation.md`):** added Recipe H4 ("Bring your brand setup into Marcora"), a plan-then-confirm workflow for moving Brand Foundation, style profiles, Targeting personas, the product tree, and reference library context items into Marcora with role/curator checks, House-term deduplication, field-limit handling, and a verified backup saved after approval before overwriting.
 
-## Unreleased (Context item and collection labels, `create_workflow` tags wording)
+### Project brief audience
+
+#### Changed
+
+- **`create_project`:** a brief saved with `project_brief_content` now keeps the project's audience (Team in a Team project, Private in a Private one) instead of failing with a conflict in a Team project. If the brief can't be saved the project is removed, as with `project_brief_instructions`.
+- **`update_project`:** sends only the fields you pass, so a plain rename no longer counts as a fresh visibility or brief choice. On a team with other members, setting your own Private document as a Team project's brief is refused until the user agrees and the document is set to `team`; the refusal says so. Refusals about a brief's audience or private sources are worded for an agent and never ask for a confirmation parameter.
+- **`invite_user`:** adding a member to a Private project whose brief draws on its author's unreleased private material now tells the author to add them in the Marcora app.
+- **Descriptions and guide:** state who can read a project's brief (Team project: the whole team; Private project: its members) and that a Team project's brief can't be Private or Project-level.
+
+## 2026-12-22 (Targeting dimensions editing, create style profiles, setup-gate exempt tools)
+
+### Skill → v0.8.29
+
+### Added
+
+- **`update_targeting_dimensions`:** adds or renames targeting dimensions and adds, renames, describes, or moves targeting options (`action`: `add_dimension`, `rename_dimension`, `add_option`, `update_option`), including the `Product` › `Capabilities` › sub-capability tree. Enforces the same tree rules (at most 3 levels, only `Capabilities` options under a `Product` or another `Capabilities` option, no cycles, descriptions at most 300 characters) and permissions (Admin, Editor, or Creator; curator when the team reference library is curated). Relevancy scoring updates automatically in the background after creating or editing options. Returns `tree_revision` and accepts it optionally to detect concurrent changes. Deletes are done in the Targeting editor in the app. `list_targeting_dimensions` stays read-only.
+
+### Changed
+
+- **`update_style_profile`:** can now create a new variant style profile in one call (omit `profile_id` and pass `name`, plus optional `rules`, `set_terms`, `writing_style`, and `writing_examples`; `remove_terms` and `null` rule values are edit-only). Enforces the 10-profile cap (including House style), case-insensitive unique names, House-term conflicts, and editor role (`can_edit_profiles`) with actionable refusal messages. No new tool name; `profile_id` is now conditional rather than always required.
+- **Setup-gate exempt read tools:** `get_current_user_info`, `learn_marcora_tools`, `list_context_collections`, `list_marcora_collections`, `list_community_blueprints`, `list_document_apps`, and `find_app` can be called during initial signup setup before website indexing completes. `get_brand_foundation`, `list_content_categories`, and `list_targeting_dimensions` remain gated.
+
+## 2026-12-21 (Context item and collection labels, strict `base_revision`, in-place live edits, one-person accounts, US English)
+
+### Skill → v0.8.28
 
 ### Added
 
@@ -99,63 +133,29 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **`get_context_item`:** returns `category_label` (how Marcora uses the item, who decided, why, optional `labeled_by`/`labeled_at`/`collection`, and `collections_disagree`).
 - **`list_context_collections`:** returns `content_category_default` on each collection (`company_authoritative`, `reference_material`, `guidance_only`, or `null`).
 - **`create_workflow`:** updated `tags` description to match behavior (blank or whitespace-only entries are dropped; a non-array or missing value stores `[]`).
+- **`update_content`:** `content` writes enforce strict `base_revision` (pass `content_revision` from `get_content`, `create_content`, or `update_content`, or rely on a same-session read; missing or stale bases return 409 `content_base_required` / `content_base_stale`) and return `content_revision` on every `content` write. When only the user has the document open, small changes apply in place without moving their view (`live_patch_uncertain` 409 means call `get_content` and retry only what is missing).
+- **`check_content_grounding`:** whole-body replace (`content_id` + `content`) now enforces the same strict `base_revision` rule as `update_content` — pass the `content_revision` from your last `get_content`, `create_content`, or `update_content` reply (or rely on a same-session read). Missing or stale bases return the same 409 refusal without writing or scanning. If a live patch skips any passage (zero-applied or partial apply), the call returns `isError: true` (`grounding_update_skipped`) with the skipped details and queues or charges no grounding scan; re-read with `get_content` and retry. `content_id` alone and `content` alone are unchanged. Added optional `base_revision` parameter to the schema — refresh/rescan your connector once released so clients see the new parameter.
+- **One-person accounts:** while you are the only person on the account, `get_relevant_context` searches your own Private items by default, writes and workflows made from Private material stay Private without a Private/Team question, and `invite_user` can show what a new person will see (`preview`). Workflow tools gain an optional `confirm_solo_slack` input. With anyone else on the account or invited, behavior is unchanged.
+- **Skill and docs:** document `library_curator_only` refusals for `add_context`, `update_context`, and `import_app_documents`; update tool docs, quickstart, and skill references to US English (keeping API/enum literals such as `cancelled` and `user_cancelled` unchanged).
 
-## Unreleased (Create style profiles via `update_style_profile`)
+## 2026-12-20 (Context Intelligence on paid plans, style profile writing text, playbook blueprint UUIDs)
 
-### Changed
+### Skill → v0.8.27
 
-- **`update_style_profile`:** can now create a new variant style profile in one call (omit `profile_id` and pass `name`, plus optional `rules`, `set_terms`, `writing_style`, and `writing_examples`; `remove_terms` and `null` rule values are edit-only). Enforces the 10-profile cap (including House style), case-insensitive unique names, House-term conflicts, and editor role (`can_edit_profiles`) with actionable refusal messages. No new tool name; `profile_id` is now conditional rather than always required.
+### Removed
 
-## Unreleased (Targeting dimensions editing)
-
-### Added
-
-- **`update_targeting_dimensions`:** adds or renames targeting dimensions and adds, renames, describes, or moves targeting options (`action`: `add_dimension`, `rename_dimension`, `add_option`, `update_option`), including the `Product` › `Capabilities` › sub-capability tree. Enforces the same tree rules (at most 3 levels, only `Capabilities` options under a `Product` or another `Capabilities` option, no cycles, descriptions at most 300 characters) and permissions (Admin, Editor, or Creator; curator when the team reference library is curated). Relevancy scoring updates automatically in the background after creating or editing options. Returns `tree_revision` and accepts it optionally to detect concurrent changes. Deletes are done in the Targeting editor in the app. `list_targeting_dimensions` stays read-only.
-
-## Unreleased (Playbook blueprint UUIDs)
-
-### Fixed
-
-- **`create_playbook` and `update_playbook`:** `items[].blueprint_id` accepts blueprint UUIDs from `list_blueprints` and validates team access; malformed, empty, unknown, cross-team, or another member's private blueprint returns 400 (`null` clears).
-
-## Unreleased (Style profile writing text & document assignment)
+- **`trigger_health_audit_scan`:** Once a team's first library check has run, Marcora checks new and changed reference library items automatically; there is no manual health audit. An app still holding the old tool list gets that message back; refresh or rescan the connector to drop the tool.
 
 ### Changed
 
+- **Context Intelligence is part of the paid plans:** teams on Free or in a trial get a readable refusal, document grounding included. The monthly Context Intelligence limit no longer exists.
 - **`create_content` and `update_content`:** optional `style_profile_id` assigns a style profile to the document (on `update_content`, `null` resets to project or House style and `""` is ignored, returning `style_profile`; `metadata_applied: false` now covers `style`).
 - **`update_style_profile`:** adds optional `writing_style` and `writing_examples` inputs (max 20,000 chars, variants only; `null` or `""` clears back to House style; House style text stays in `update_brand_foundation`), returning resolved `writing_style` / `writing_examples`, `writing_style_source` / `writing_examples_source` (`"house"` | `"profile"`), and `changes.writing_style` / `changes.writing_examples` (`"set"` | `"cleared"`).
 - **`get_brand_foundation` and `get_relevant_context`:** when Style rules are on for the team, `writing_style` / `writing_examples` resolve for the selected profile or `project_id`, with `writing_style_source` / `writing_examples_source` (`"house"` | `"profile"`).
 
-## Unreleased (`check_content_grounding` strict `base_revision`)
+### Fixed
 
-### Changed
-
-- **`check_content_grounding`:** whole-body replace (`content_id` + `content`) now enforces the same strict `base_revision` rule as `update_content` — pass the `content_revision` from your last `get_content`, `create_content`, or `update_content` reply (or rely on a same-session read). Missing or stale bases return the same 409 refusal without writing or scanning. If a live patch skips any passage (zero-applied or partial apply), the call returns `isError: true` with the skipped details and queues or charges no grounding scan; re-read with `get_content` and retry. `content_id` alone and `content` alone are unchanged. Added optional `base_revision` parameter to the schema — refresh/rescan your connector once released so clients see the new parameter.
-
-## Unreleased (project brief audience)
-
-### Changed
-
-- **`create_project`:** a brief saved with `project_brief_content` now keeps the project's audience (Team in a Team project, Private in a Private one) instead of failing with a conflict in a Team project. If the brief can't be saved the project is removed, as with `project_brief_instructions`.
-- **`update_project`:** sends only the fields you pass, so a plain rename no longer counts as a fresh visibility or brief choice. On a team with other members, setting your own Private document as a Team project's brief is refused until the user agrees and the document is set to `team`; the refusal says so. Refusals about a brief's audience or private sources are worded for an agent and never ask for a confirmation parameter.
-- **`invite_user`:** adding a member to a Private project whose brief draws on its author's unreleased private material now tells the author to add them in the Marcora app.
-- **Descriptions and guide:** state who can read a project's brief (Team project: the whole team; Private project: its members) and that a Team project's brief can't be Private or Project-level.
-
-## Unreleased (one-person accounts)
-
-### Changed
-
-- **While you are the only person on the account,** `get_relevant_context` searches your own Private items by default, writes and workflows made from Private material stay Private without a Private/Team question, and `invite_user` can show what a new person will see (`preview`). Workflow tools gain an optional `confirm_solo_slack` input. With anyone else on the account or invited, behaviour is unchanged.
-
-## Unreleased (Context Health on paid plans)
-
-### Removed
-
-- **`trigger_health_audit_scan`:** Marcora now checks your reference library automatically, so there is no manual health check. An app still holding the old tool list gets that message back; refresh or rescan the connector to drop the tool.
-
-### Changed
-
-- **Context Health is part of the paid plans:** teams on Free or in a trial do not have access to Context Health (including document grounding) and receive a message explaining that a paid plan is required. The monthly Context Health limit no longer exists.
+- **`create_playbook` and `update_playbook`:** `items[].blueprint_id` accepts blueprint UUIDs from `list_blueprints` and validates team access; malformed, empty, unknown, cross-team, or another member's private blueprint returns 400 (`null` clears).
 
 ## 2026-12-19 (Blueprints links, targeting tree, Featured projects, Drive/Notion publish, suggestions, canceled runs, playbook deps)
 

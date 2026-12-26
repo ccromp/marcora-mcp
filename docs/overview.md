@@ -8,7 +8,7 @@ The Marcora MCP Server exposes Marcora's tools directly inside AI assistants lik
 
 Because you can belong to more than one Marcora team, there is no global active team on external MCP connections — selecting a `team_id` in one chat won't affect another app tab or client. Instead:
 
-- **Call `get_current_user_info` first** (or read the server's `initialize` instructions) to inspect `teams[]`, which lists every enabled team you belong to (`team_id`, `team_name`, `your_role`, Studio Credit balances, subscription plan, and `members[]` rosters).
+- **Call `get_current_user_info` first** (or read the server's `initialize` instructions) to inspect `teams[]`, which lists every enabled team you belong to (`team_id`, `team_name`, `your_role`, credit balances, subscription plan, and `members[]` rosters).
 - **Pass `team_id` on every team-scoped tool call.** Almost all brand tools require an explicit positive integer `team_id`. A few tools are not team-scoped and take no `team_id`: `get_current_user_info`, `learn_marcora_tools`, `list_community_blueprints`, `list_marcora_collections`, and `add_marcora_collection`.
 - **Share-link activity:** use `get_share_link_activity` with `team_id` to both list tracked share links in a team (omit `share_link`) and inspect open activity for one link (pass `share_link`).
 
