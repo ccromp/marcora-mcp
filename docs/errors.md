@@ -8,7 +8,7 @@
 
 **Solutions:**
 - **OAuth:** Reconnect the MCP server in your client settings. Your token may have expired and failed to refresh.
-- **API key:** Verify your API key is correct and hasn't been revoked. Check [Integration Settings](https://app.marcora.ai/integration-settings).
+- **API key:** Verify your API key is correct and hasn't been revoked. Check [Team settings > Developer > Access tokens](https://app.marcora.ai/settings?tab=developer).
 - Ensure you're using the correct URL: `https://mcp.marcora.ai` (the same for both OAuth and API key — the server negotiates the right transport automatically).
 
 ### 403 Forbidden

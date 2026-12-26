@@ -38,7 +38,7 @@ If the user hands you a Marcora URL, the UUID in the path **is** the object id â
 
 ## Connection
 
-The Marcora MCP server is hosted; the user's MCP client connects directly. You do nothing for setup. Auth is implicit (OAuth or Bearer token). Every team-scoped tool takes an explicit numeric **`team_id`** parameter instead of mutating a global active team: `initialize` server instructions list your teams, and `get_current_user_info` returns every enabled team (`teams[]` with `team_id`, `your_role`, credits, and `members[]`). If a call returns an auth error, tell the user to reconnect in Marcora's integration settings; don't try to recover.
+The Marcora MCP server is hosted; the user's MCP client connects directly. You do nothing for setup. Auth is implicit (OAuth or Bearer token). Every team-scoped tool takes an explicit numeric **`team_id`** parameter instead of mutating a global active team: `initialize` server instructions list your teams, and `get_current_user_info` returns every enabled team (`teams[]` with `team_id`, `your_role`, credits, and `members[]`). If a call returns an auth error, tell the user to reconnect in Marcora under **Connections > Connect your AI** (https://app.marcora.ai/connections?tab=ai); don't try to recover.
 
 ---
 

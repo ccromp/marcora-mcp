@@ -29,7 +29,7 @@ Best for non-interactive environments, CI/CD pipelines, headless agent setups, o
 
 **How to get your API key:**
 1. Log in to Marcora at [app.marcora.ai](https://app.marcora.ai)
-2. Navigate to **Integration Settings** at [app.marcora.ai/integration-settings](https://app.marcora.ai/integration-settings)
+2. Navigate to **Team settings > Developer > Access tokens** at [app.marcora.ai/settings?tab=developer](https://app.marcora.ai/settings?tab=developer)
 3. Create a new MCP API key
 4. Copy the key and add it to your MCP client configuration
 
@@ -48,8 +48,8 @@ Both authentication methods grant access to all tools within the scope of your M
 
 ## Managing and Revoking Access
 
-In **Settings → Integrations → MCP** ([Integration Settings](https://app.marcora.ai/integration-settings)), each connection shows which app connected (`Claude`, `ChatGPT`, `HubSpot`, `Cursor`, `Gong`, or `Other app`). If you own a connection, you can rename it (**Rename** → **Rename connection** → **Save name**, 1–64 characters) to keep multiple connections easy to tell apart.
+In [Team settings > Developer > Access tokens](https://app.marcora.ai/settings?tab=developer), each connection shows which app connected (`Claude`, `ChatGPT`, `HubSpot`, `Cursor`, `Gong`, or `Other app`). If you own a connection, you can rename it (**Rename** → **Rename connection** → **Save name**, 1–64 characters) to keep multiple connections easy to tell apart.
 
-**OAuth connections:** Disconnect the MCP server from your AI client's settings, or revoke the connection from [Integration Settings](https://app.marcora.ai/integration-settings).
+**OAuth connections:** Disconnect the MCP server from your AI client's settings, or revoke the connection from [Team settings > Developer > Access tokens](https://app.marcora.ai/settings?tab=developer).
 
-**API keys:** Delete the key from [Integration Settings](https://app.marcora.ai/integration-settings). The key is immediately invalidated.
+**API keys:** Delete the key from [Team settings > Developer > Access tokens](https://app.marcora.ai/settings?tab=developer). The key is immediately invalidated.

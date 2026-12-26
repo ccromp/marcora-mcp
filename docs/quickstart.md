@@ -23,7 +23,7 @@ For environments where OAuth isn't practical, use an API key with the same conne
 https://mcp.marcora.ai
 ```
 
-Pass the key in an `Authorization: Bearer <your-api-key>` header — the server negotiates the right transport automatically. Generate your API key at [Integration Settings](https://app.marcora.ai/integration-settings).
+Pass the key in an `Authorization: Bearer <your-api-key>` header — the server negotiates the right transport automatically. Generate your API key at [Team settings > Developer > Access tokens](https://app.marcora.ai/settings?tab=developer).
 
 ---
 
@@ -100,7 +100,7 @@ Gemini Enterprise's form asks for a client secret, so Marcora publishes a placeh
 
 Each user opens the assistant, chooses **Authorize** next to Marcora, signs in with their own Marcora account and approves access. The approval screen names Gemini Enterprise. To check it worked, ask the assistant "Who am I in Marcora?": it should answer with that person's own Marcora account and team.
 
-To disconnect, open [Integration Settings](https://app.marcora.ai/integration-settings) → MCP Server in Marcora and turn off or delete the connection Gemini uses.
+To disconnect, open [Team settings > Developer > Access tokens](https://app.marcora.ai/settings?tab=developer) in Marcora and turn off or delete the connection Gemini uses.
 
 **Removing the connection.** Deleting the data store takes two steps. In the app's **Connected data stores** list, choose **Unlink** first. Then open **Data Stores**, and choose **Delete** on the row. Delete stays grayed out while the store is still linked to an app.
 
@@ -195,7 +195,7 @@ If your client requires an API key instead of OAuth, use the same connection URL
 }
 ```
 
-Replace `YOUR_API_KEY` with the key from [Integration Settings](https://app.marcora.ai/integration-settings).
+Replace `YOUR_API_KEY` with the key from [Team settings > Developer > Access tokens](https://app.marcora.ai/settings?tab=developer).
 
 ---
 
