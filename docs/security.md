@@ -33,7 +33,7 @@ The MCP server enforces the same permission rules as the Marcora web application
 ## Credential Management
 
 - **OAuth tokens** are managed by your MCP client. Tokens are short-lived and automatically refreshed. Revoking OAuth access immediately invalidates the token.
-- **API keys** are long-lived and should be treated like passwords. Store them securely and never commit them to version control. You can revoke API keys at any time from [Integration Settings](https://app.marcora.ai/integration-settings).
+- **API keys** are long-lived and should be treated like passwords. Store them securely and never commit them to version control. You can revoke API keys at any time from [Team settings > Developer > Access tokens](https://app.marcora.ai/settings?tab=developer).
 
 ## Responsible Disclosure
 
