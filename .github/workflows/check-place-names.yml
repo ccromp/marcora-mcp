@@ -1,0 +1,18 @@
+name: Check place names
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - release/next
+
+jobs:
+  check-place-names:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify old Integration Settings place names do not reappear
+        run: bash scripts/check-place-names.sh
