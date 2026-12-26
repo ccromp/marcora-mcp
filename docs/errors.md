@@ -16,7 +16,7 @@
 **Cause:** Your account doesn't have permission to perform the requested action.
 
 **Solutions:**
-- Check your team role — some actions require an Admin or Creator seat. Creating documents (`create_content`, `produce_plan`, `generate_cycle_content`, `create_blueprint_draft`) now requires an Admin or Creator role (*"Only Admins and Creators can create documents."*), connected-app call imports (`add_context` `import_from`) and Webhooks require a Creator or Admin seat (*"Integrations are only available with a creator license. Please contact your admin to upgrade your role."*; `find_app` works for any active team role). For `update_workflow` and `run_workflow`, workflows set up from a template allow any team member to run, except that a message test needs its owner or a team admin (and the owner or a team admin to update via setup) when team-shared and only the owner when private; any other workflow is creator-only (`created_by_user_id`)
+- Check your team role — some actions require an Admin or Creator role. Creating documents (`create_content`, `produce_plan`, `generate_cycle_content`, `create_blueprint_draft`) now requires an Admin or Creator role (*"Only Admins and Creators can create documents."*; `produce_plan` and `generate_cycle_content` answer *"You are not authorized to perform this action."*), connected-app call imports (`add_context` `import_from`) and Webhooks require a Creator or Admin role (*"Integrations are only available with a creator license. Please contact your admin to upgrade your role."*; `find_app` works for any active team role). For `update_workflow` and `run_workflow`, workflows set up from a template allow any team member to run, except that a message test needs its owner or a team admin (and the owner or a team admin to update via setup) when team-shared and only the owner when private; any other workflow is creator-only (`created_by_user_id`)
 - Verify you passed the right `team_id` (check `get_current_user_info`)
 - Private content/collections are only accessible by their creator
 
@@ -73,19 +73,19 @@ Neither error returns any context or the project's brief.
 - To make several changes to one document, send them one at a time, or combine them into one `prompt`.
 - Do not retry in a tight loop.
 
-### Grounding and Context Intelligence finding errors
+### Grounding and Context Health finding errors
 
 **Cause:**
 - **`"Finding not found."`** — returned as a tool error (`isError: true`) by `list_ci_findings`, `update_ci_finding_status`, `answer_finding_question`, or `undo_finding_fix` (and per finding in `apply_finding_fix`'s `errors[]`) when the `finding_id` is unknown, belongs to another team, or targets an item you cannot access; `update_ci_finding_status` (`decline`/`undecline`), `answer_finding_question`, `undo_finding_fix`, and queued-lifecycle findings in `apply_finding_fix` also return it when any cited evidence is private or unreadable.
 - **`finding_needs_answer` / `finding_declined` (in `apply_finding_fix` `errors[]`)** — `apply_finding_fix` cannot apply an open question (`decision: "ask"`) or a declined auto-fix directly. Answer questions with `answer_finding_question`, or restore a declined auto-fix with `update_ci_finding_status({ status: "undecline" })` first.
 - **`changed_since_apply` / `never_applied` (`undo_finding_fix`, `isError: true`)** — `undo_finding_fix` refuses when the target was edited after Marcora applied the fix (`changed_since_apply`), or when the finding was resolved manually outside Marcora (`never_applied`). Other 409 reasons (`already_undone`, `not_applied`, `not_undoable`, `undo_unsupported`, `history_unavailable`) carry their reason prefix as well.
 - **`"Nothing was applied. This document has private source history..."`** — returned as a tool error (`isError: true`) by `apply_finding_fix` when a fix on a document with private source history would update a context item in your Reference Library.
-- **`"This check cannot use the document’s private sources..."`** — returned as a tool error (`isError: true`) by `check_content_grounding` when the document was built from Private sources, which are never sent to an AI app.
+- **`"This check cannot use the document’s private sources..."`** — returned as a tool error (`isError: true`) by `check_content_grounding` when private material is still restricted to its owner on a document you can open that is not your own Private one (such as a colleague's document you can open through its Private project); a colleague's document you cannot open returns `"Content not found"`. Your own Private document built on private sources you can read (including a Private project's brief) is checked privately over MCP instead (visible to you only; its findings are not saved in the findings list). A Private document with no private sources of its own gets the normal shared check (leaving Only-me items out, saving findings, with `apply_finding_fix` working), and a Team document whose private material was already confirmed into it also gets the normal shared check.
 
 **Solutions:**
 - For `changed_since_apply`, show the user that the target changed after Marcora applied the fix and offer to inspect/edit the current item directly instead of auto-reverting. For `never_applied`, explain that Marcora cannot automatically undo a manual resolution.
 - For `"Nothing was applied. This document has private source history..."`, follow the next step named in the message: call `apply_finding_fix` again with the same `finding_ids` and without `context_item_overrides` when that fixes the document itself; otherwise revise the document with `update_content`, then re-check.
-- For `"This check cannot use the document’s private sources..."`, when the private sources are the caller's own, the message includes a link to check the document privately in Marcora; relay that link to the user.
+- For `"This check cannot use the document’s private sources..."`, only your own Private document built on private sources you can read (including a Private project's brief) can be checked privately over MCP (revise and re-check with `check_content_grounding` — `apply_finding_fix`, `list_ci_findings`, and `update_ci_finding_status` cannot use private-run finding IDs). When the check returns this refusal, relay it as returned (no Marcora link is included). If `content_id` + `content` needs private-source confirmation, nothing is saved or checked — ask the user, save with `update_content` (or `ask_content_assistant` in the Marcora agent), then call `check_content_grounding` with `content_id` alone.
 
 ### "Curated in Enablement · comment to suggest a change"
 
@@ -126,13 +126,26 @@ Neither error returns any context or the project's brief.
 - Use `list_content_categories(team_id)` to get valid category IDs
 - Use `list_targeting_dimensions(team_id)` to get valid dimension option IDs
 
-### "This action needs N Studio Credits and your team has M"
+### "This action needs N credits and your team has M"
 
-**Cause:** Your team doesn't have enough Studio Credits for a tool that spends them: `create_content`, `create_blueprint`, `create_blueprint_draft`, `finalize_blueprint_draft`, `produce_plan`, `create_project` (when it generates a brief), `create_workflow`, `update_workflow`, `run_workflow` and `ask_content_assistant`. The result is a tool error (`isError: true`) with readable text: what the action needs, what the team has, and a link to add credits or upgrade. It is not a server fault.
+**Cause:** Your team doesn't have enough credits for a tool that spends them: `create_content`, `create_blueprint`, `create_blueprint_draft`, `finalize_blueprint_draft`, `produce_plan`, `create_project` (when it generates a brief), `create_workflow`, `update_workflow`, `run_workflow` and `ask_content_assistant`. The result is a tool error (`isError: true`) with readable text: what the action needs, what the team has, and a link to add credits or upgrade. It is not a server fault.
 
 **Solutions:**
 - Add credits or upgrade through the link in the message, then retry.
 - Check what's left with `get_current_user_info` (`teams[].ai_credits_available`).
+
+### Changing a saved workflow's setup (`revision_conflict`, `unknown_entry`, `setup_required`, `unsupported_in_chatgpt`)
+
+**Cause** (all from `preview_competitor_watch_setup` / `setup_competitor_watch` with `workflow_id`; nothing is saved):
+- `revision_conflict`: the setup changed since you read it, or your change was already saved.
+- `unknown_entry`: `entry_changes` names an `item_key` that is not saved.
+- `access_denied`: only the owner or a team admin can change a team-shared workflow, and only the owner a private one.
+- `app_only_template`: the template is set up only in the app. `setup_required`: the workflow has no template setup to change (or, from `update_workflow`, it has one and must be changed through it).
+- `invalid_request`: for example a missing `expected_revision`, a changed `audience`, `run_now: true`, the same list in both `field_values` and `entry_changes`, or `expected_revision` / `entry_changes` without `workflow_id`.
+- `confirmation_token_*`: saving to an Active workflow, or turning one on, needs the token from a preview of the same changes.
+- `unsupported_in_chatgpt`: ChatGPT cannot edit a setup.
+
+**Solutions:** read the setup again with `list_workflows`, preview again and confirm with the person; for app-only templates, share the setup page link (`details.setup_url`).
 
 ### Competitor watch setup errors (`confirmation_token_*`, `slack_*`, `app_only_template`, `unsafe_url`)
 
@@ -158,7 +171,7 @@ This is expected, not a fault, even though the result is flagged as an error. Th
 
 **Early search:** a new team can search as soon as the first of its website pages is indexed, while the rest of the import and AI setup are still running: `get_relevant_context`, `list_context_items` and `get_context_item` then run (with `include_brand_foundation: true`, only after the up-to-30-second hold), and brand voice and company overview follow about a minute later. While pages are still being imported, `get_relevant_context` and `list_context_items` results start with a short text note saying so: they cover only the pages imported so far, so if something is missing, ask again in about a minute.
 
-An account with no setup running is not held. A team added from inside an existing account, a setup that failed, and a setup that stalled all get normal tool answers. `get_current_user_info` is also exempt from the hold so you can list your teams and call another already-ready `team_id` while one team is setting up.
+An account with no setup running is not held. A team added from inside an existing account, a setup that failed, and a setup that stalled all get normal tool answers. Setup-independent read tools are also exempt from the hold and return immediately: `get_current_user_info` (list your teams and call another already-ready `team_id`), `learn_marcora_tools` (docs/usage guide), `list_context_collections`, `list_marcora_collections`, `list_community_blueprints`, and `find_app`.
 
 **Solutions:**
 - Retry the same call. The call did not run, so repeating it cannot duplicate anything. Each attempt waits up to 30 seconds, so keep retrying only while the notice keeps coming, for up to 5 minutes in total, then tell the user setup is still processing and to try again later. Website imports can take several minutes.

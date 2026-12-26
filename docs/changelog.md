@@ -2,7 +2,162 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## 2026-12-19 (Blueprints links, targeting tree, Featured projects, Drive/Notion publish, suggestions, cancelled runs, playbook deps)
+## 2026-12-26 (Plans & credits, layout parity, retired multi-format Blueprint guidance, Contributor wording)
+
+### Skill → v0.8.30 · Plugin → v1.3.30 · `server.json` stays v1.0.28
+
+- **Plans & credits wording:** updated docs and skill references for the Free, Pro, and Business plans and the new credit sizing.
+- **Layout & connector parity:** documented waiting drafts (`waiting_draft` and `message` on `get_content` and `update_content`), whole-app `bring_in_edits` via `update_context_item_source` (`googledrive`, `notion`, `one_drive`, `confluence`), `add_battlecards_to_library` on `preview_competitor_watch_setup` and `setup_competitor_watch` (with `Free plan: 1 build`), and battlecard approval/discard rules on `resolve_document_update`. Synced `plugin/` and Cursor skill copies.
+- **Multi-format Blueprints retired:** removed guidance suggesting creating new multi-format Blueprint campaigns.
+- **Contributor role & workflow wording:** updated Collaborator references to Contributor (API value `collaborator` unchanged), clarified schedule pause and Allowed Tools wording, and rolled in the entries below.
+- **Also included in this release:** `invite_user` company-domain send rule (`invite_link`/`invite_token` removed), linked `file_name` on `get_content`/`publish_content`, `update_project` brief move rule, editing saved Competitor watch setup (`setup_competitor_watch` `destructiveHint: true`), `get_grounding_patterns`, connected-app document import moved into Marcora (`list_document_apps`, `browse_app_documents`, `import_app_documents` removed for external MCP), targeting capability suggestions, paged `list_content`/`list_context_items`, Context Health rename, custom share domains, and style profile renames.
+
+### Invitations an AI may send
+
+#### Changed
+
+- **`invite_user`** emails an invitation at once only to someone on your own company email domain. For anyone else, or when your own address is unconfirmed or with a shared provider such as Gmail, nothing is created or sent: the answer is `outcome: "not_sent"` with `needs_click: true` and a `link_url` that opens Marcora's invite box filled in, for you to click Send. `preview` returns `needs_click` too. Inputs are unchanged.
+
+#### Removed
+
+- **`invite_user`:** `invite_link` and `invite_token` are no longer returned. The invitation reaches the person by email only. Refresh the Marcora connector to load the new definition.
+
+### Linked file names
+
+#### Added
+
+- **`get_content` and `publish_content`:** a copy that links an existing file now carries `file_name`, its name when it was linked (`published_copies[].file_name`, and `published_to[].link.file_name` in `status`). Null if no name was saved. Copies Marcora created are unchanged.
+
+### Project brief from another project
+
+#### Changed
+
+- **`update_project`:** a document that belongs to another project can no longer be set as the brief. Move it to this project first (`update_content` with `project_id`). A document in no project is still attached for you.
+
+### Change a saved workflow's setup from chat
+
+#### Added
+
+- **Edit a template workflow's setup:** `preview_competitor_watch_setup` and `setup_competitor_watch` accept `workflow_id` plus only what changes (`field_values`, `entry_changes`); a save needs `expected_revision`. Changing an Active workflow, or turning one on, needs the confirmation token from a preview of the same changes. An edit never starts a run. Not available in ChatGPT.
+- **`list_workflows`:** reading a template workflow by id now returns its saved `setup`.
+
+#### Changed
+
+- **`setup_competitor_watch`** is now marked as able to overwrite (`destructiveHint: true`), except in ChatGPT, where editing is not offered.
+- **`update_workflow`** points template workflows to the setup tools.
+
+### Grounding patterns
+
+#### Added
+
+- **`get_grounding_patterns`:** shows which team facts your content most often contradicts or leaves undocumented. Read-only, no credits.
+
+### Connected-app document import moved into Marcora
+
+#### Changed
+
+- **Connected-app document import moved into Marcora:** `list_document_apps`, `browse_app_documents`, and `import_app_documents` are no longer available to external MCP clients. To bring documents in from connected apps, open **"From your apps"** in Marcora or ask the Marcora agent. Direct calls from a cached tool list return a readable tool error with the same direction. The three source-management tools (`update_context_item_source`, `get_context_item_source_changes`, `refresh_context_item_from_source`) remain unchanged for external clients.
+
+### Capability suggestions
+
+#### Changed
+
+- **`list_targeting_dimensions`:** returns `pending_suggestions` (capability and product additions, and moves, waiting for review) for people who may review them.
+- **`update_targeting_dimensions`:** new actions `accept_suggestions` and `dismiss_suggestions` with `suggestion_ids`.
+
+### Usage guide corrections
+
+#### Changed
+
+- **Docs and skill wording only; no tool, parameter or behaviour change.** Corrected: attaching an existing document to a project (`update_content`), archiving projects and workflows over MCP, Multi-model credit cost, Enablement availability, the source re-check interval, the Accepted to Suggested plan move, the **Resume** button name, the chat apps the Marcora agent is available in, when Brand Foundation is pulled in, which plans include grounding, and the refusal a Contributor gets from `produce_plan` and `generate_cycle_content`.
+
+### Context Health rename and "health check" wording
+
+#### Changed
+
+- **Context Intelligence is now Context Health,** and one run of it is called a **"health check"** (replacing "health audit", "health scan", and "library check" in docs, skill references, and user-facing messages). No tool names, parameters, or enum values changed.
+
+### Custom share domains on share-link tools
+
+#### Changed
+
+- **`create_external_share`:** returns `share_link` on the team's active custom share domain when configured (otherwise `https://app.marcora.ai/s/<token>`). Updated `share_link` output description accordingly; no schema shape change.
+- **`get_share_link_activity`:** returns `share_url` on the team's active custom share domain when configured (list and detail modes), and accepts `share_link` URLs on either `app.marcora.ai` or the team's own share domain (or a bare UUID token). Updated tool and `share_link` input descriptions accordingly; no schema shape change.
+
+### Rename style profiles via `update_style_profile`
+
+#### Changed
+
+- **`update_style_profile`:** can now rename an existing variant style profile by passing `name` together with `profile_id` (alone or with other edits in the same all-or-nothing call). Reports the rename in `changes.name` (`{ from, to }`) when the name changes, and refuses House style renames, duplicate names (ignoring case), blank names or names over 80 characters, non-editors, and teams with Style off. Deleting a profile stays app-only.
+
+### "Bring your brand setup into Marcora" workflow
+
+#### Changed
+
+- **`marcora-mcp` skill (`SKILL.md`, `references/brand-foundation.md`):** added Recipe H4 ("Bring your brand setup into Marcora"), a plan-then-confirm workflow for moving Brand Foundation, style profiles, Targeting personas, the product tree, and reference library context items into Marcora with role/curator checks, House-term deduplication, field-limit handling, and a verified backup saved after approval before overwriting.
+
+### Project brief audience
+
+#### Changed
+
+- **`create_project`:** a brief saved with `project_brief_content` now keeps the project's audience (Team in a Team project, Private in a Private one) instead of failing with a conflict in a Team project. If the brief can't be saved the project is removed, as with `project_brief_instructions`.
+- **`update_project`:** sends only the fields you pass, so a plain rename no longer counts as a fresh visibility or brief choice. On a team with other members, setting your own Private document as a Team project's brief is refused until the user agrees and the document is set to `team`; the refusal says so. Refusals about a brief's audience or private sources are worded for an agent and never ask for a confirmation parameter.
+- **`invite_user`:** adding a member to a Private project whose brief draws on its author's unreleased private material now tells the author to add them in the Marcora app.
+- **Descriptions and guide:** state who can read a project's brief (Team project: the whole team; Private project: its members) and that a Team project's brief can't be Private or Project-level.
+
+## 2026-12-22 (Targeting dimensions editing, create style profiles, setup-gate exempt tools)
+
+### Skill → v0.8.29
+
+### Added
+
+- **`update_targeting_dimensions`:** adds or renames targeting dimensions and adds, renames, describes, or moves targeting options (`action`: `add_dimension`, `rename_dimension`, `add_option`, `update_option`), including the `Product` › `Capabilities` › sub-capability tree. Enforces the same tree rules (at most 3 levels, only `Capabilities` options under a `Product` or another `Capabilities` option, no cycles, descriptions at most 300 characters) and permissions (Admin, Editor, or Creator; curator when the team reference library is curated). Relevancy scoring updates automatically in the background after creating or editing options. Returns `tree_revision` and accepts it optionally to detect concurrent changes. Deletes are done in the Targeting editor in the app. `list_targeting_dimensions` stays read-only.
+
+### Changed
+
+- **`update_style_profile`:** can now create a new variant style profile in one call (omit `profile_id` and pass `name`, plus optional `rules`, `set_terms`, `writing_style`, and `writing_examples`; `remove_terms` and `null` rule values are edit-only). Enforces the 10-profile cap (including House style), case-insensitive unique names, House-term conflicts, and editor role (`can_edit_profiles`) with actionable refusal messages. No new tool name; `profile_id` is now conditional rather than always required.
+- **Setup-gate exempt read tools:** `get_current_user_info`, `learn_marcora_tools`, `list_context_collections`, `list_marcora_collections`, `list_community_blueprints`, `list_document_apps`, and `find_app` can be called during initial signup setup before website indexing completes. `get_brand_foundation`, `list_content_categories`, and `list_targeting_dimensions` remain gated.
+
+## 2026-12-21 (Context item and collection labels, strict `base_revision`, in-place live edits, one-person accounts, US English)
+
+### Skill → v0.8.28
+
+### Added
+
+- **`update_context_item_label`:** changes how Marcora uses one context item (`company_authoritative`, `reference_material`, `unclassified`, or `automatic` to clear a person-set label so Marcora decides again). Refuses `guidance_only` (set on a collection with `update_collection_label`), refuses items whose label comes from a collection, and keeps calls as reference material.
+- **`get_collection_label`:** reads a team collection's label (`content_category_default`), lists readable items that disagree with it, previews what a new label would change (`preview_label`, including `unlocking_item_count` when previewing `none`), and polls a running update (`operation_id`).
+- **`update_collection_label`:** sets or clears a team collection's label (`company_authoritative`, `reference_material`, `guidance_only`, or `none`, where items keep their current label). Waits up to ~20 seconds and returns `status: "running"` with an `operation_id` if still applying.
+
+### Changed
+
+- **`get_context_item`:** returns `category_label` (how Marcora uses the item, who decided, why, optional `labeled_by`/`labeled_at`/`collection`, and `collections_disagree`).
+- **`list_context_collections`:** returns `content_category_default` on each collection (`company_authoritative`, `reference_material`, `guidance_only`, or `null`).
+- **`create_workflow`:** updated `tags` description to match behavior (blank or whitespace-only entries are dropped; a non-array or missing value stores `[]`).
+- **`update_content`:** `content` writes enforce strict `base_revision` (pass `content_revision` from `get_content`, `create_content`, or `update_content`, or rely on a same-session read; missing or stale bases return 409 `content_base_required` / `content_base_stale`) and return `content_revision` on every `content` write. When only the user has the document open, small changes apply in place without moving their view (`live_patch_uncertain` 409 means call `get_content` and retry only what is missing).
+- **`check_content_grounding`:** whole-body replace (`content_id` + `content`) now enforces the same strict `base_revision` rule as `update_content` — pass the `content_revision` from your last `get_content`, `create_content`, or `update_content` reply (or rely on a same-session read). Missing or stale bases return the same 409 refusal without writing or scanning. If a live patch skips any passage (zero-applied or partial apply), the call returns `isError: true` (`grounding_update_skipped`) with the skipped details and queues or charges no grounding scan; re-read with `get_content` and retry. `content_id` alone and `content` alone are unchanged. Added optional `base_revision` parameter to the schema — refresh/rescan your connector once released so clients see the new parameter.
+- **One-person accounts:** while you are the only person on the account, `get_relevant_context` searches your own Private items by default, writes and workflows made from Private material stay Private without a Private/Team question, and `invite_user` can show what a new person will see (`preview`). Workflow tools gain an optional `confirm_solo_slack` input. With anyone else on the account or invited, behavior is unchanged.
+- **Skill and docs:** document `library_curator_only` refusals for `add_context`, `update_context`, and `import_app_documents`; update tool docs, quickstart, and skill references to US English (keeping API/enum literals such as `cancelled` and `user_cancelled` unchanged).
+
+## 2026-12-20 (Context Intelligence on paid plans, style profile writing text, playbook blueprint UUIDs)
+
+### Skill → v0.8.27
+
+### Removed
+
+- **`trigger_health_audit_scan`:** Once a team's first library check has run, Marcora checks new and changed reference library items automatically; there is no manual health audit. An app still holding the old tool list gets that message back; refresh or rescan the connector to drop the tool.
+
+### Changed
+
+- **Context Intelligence is part of the paid plans:** teams on Free or in a trial get a readable refusal, document grounding included. The monthly Context Intelligence limit no longer exists.
+- **`create_content` and `update_content`:** optional `style_profile_id` assigns a style profile to the document (on `update_content`, `null` resets to project or House style and `""` is ignored, returning `style_profile`; `metadata_applied: false` now covers `style`).
+- **`update_style_profile`:** adds optional `writing_style` and `writing_examples` inputs (max 20,000 chars, variants only; `null` or `""` clears back to House style; House style text stays in `update_brand_foundation`), returning resolved `writing_style` / `writing_examples`, `writing_style_source` / `writing_examples_source` (`"house"` | `"profile"`), and `changes.writing_style` / `changes.writing_examples` (`"set"` | `"cleared"`).
+- **`get_brand_foundation` and `get_relevant_context`:** when Style rules are on for the team, `writing_style` / `writing_examples` resolve for the selected profile or `project_id`, with `writing_style_source` / `writing_examples_source` (`"house"` | `"profile"`).
+
+### Fixed
+
+- **`create_playbook` and `update_playbook`:** `items[].blueprint_id` accepts blueprint UUIDs from `list_blueprints` and validates team access; malformed, empty, unknown, cross-team, or another member's private blueprint returns 400 (`null` clears).
+
+## 2026-12-19 (Blueprints links, targeting tree, Featured projects, Drive/Notion publish, suggestions, canceled runs, playbook deps)
 
 ### Skill → v0.8.26 · plugin → v1.3.26 · server.json → v1.0.28
 
@@ -15,7 +170,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **`list_community_blueprints` and skill guidance:** returns `link_url` on list and single-entry reads; skill checks both team and community blueprints and shows returned links.
 - **`list_projects`:** `documents` entries carry `featured` (legacy `purpose` kept for compatibility).
 - **`create_playbook`:** `plan_ids` preserves Builds-on links, reorders dependencies first, and reports cycle drops in `notes`.
-- **`get_workflow_runs`:** `status` filter accepts `"cancelled"` (non-overlapping with `"failed"`; cancelled runs still return `status: "failed"` with `error_reason: "user_cancelled"`).
+- **`get_workflow_runs`:** `status` filter accepts `"cancelled"` (non-overlapping with `"failed"`; canceled runs still return `status: "failed"` with `error_reason: "user_cancelled"`).
 - **`update_content`:** `category_id: null` clears the document's category.
 
 ## 2026-12-17 (Style rules tools, rollout-gated)
@@ -113,7 +268,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **Sales Enablement Hub in the tools:** `find_enablement_documents` is now always listed, and ranks by title, category name and meaning (it still matches document text and category descriptions). For a team without the Hub it returns `enabled: false` with `message`, `learn_more_url` and `contact_url` instead of being unavailable. `list_context_items`, `get_context_item` and `get_relevant_context` sources add an `enablement` object (`categories`, `internal_only`, `hub_url`) on items that are published Hub documents.
 - **AI search visibility results:** `result_summary` from `get_workflow_runs` now counts and lists off-message claims alongside wrong claims, and labels them "Wrong or off-message claims".
-- **Workflow schedule summaries (`create_workflow`, `update_workflow`, `get_workflow`):** `schedule.summary` now describes monthly ("Monthly on day 15 at 09:00, America/New_York") and biweekly ("Every two weeks on Monday at 09:00, America/New_York") schedules instead of calling them daily, and says the schedule could not be summarised when the stored configuration is incomplete or unrecognised.
+- **Workflow schedule summaries (`create_workflow`, `update_workflow`, `get_workflow`):** `schedule.summary` now describes monthly ("Monthly on day 15 at 09:00, America/New_York") and biweekly ("Every two weeks on Monday at 09:00, America/New_York") schedules instead of calling them daily, and says the schedule could not be summarized when the stored configuration is incomplete or unrecognized.
 
 ## 2026-12-09 (Open Context Intelligence questions & AI search visibility)
 
@@ -183,7 +338,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **Reading AI message testing results (`get_workflow_runs`, `get_content`):** a finished run's result includes a `content_receipt` for the report document; the docs now say how to open it with `get_content`.
 - **Competitor watch sources (`preview_competitor_watch_setup`, `setup_competitor_watch`, `suggest_competitor_watch_pages`):** LinkedIn posts, job postings, public ad libraries, YouTube captions and Reddit; per-competitor `linkedin_url`, `facebook_url`, `reddit_terms` and `sources_off`; `suggest_competitor_watch_pages` takes `name` and returns `profiles` and `own_website`. The team's own website is refused as a competitor.
 - **Document updates (`list_document_updates`, `get_document_update`):** workflow evidence documents `findings`, `counts` and the new `linkedin_post`, `ad`, `job` and `reddit` source types.
-- **Playbook checklist step links and notes (`update_playbook_step_status`, `get_playbook_cycle`, `list_my_playbook_steps`):** new `action: "save_details"` saves a checklist step's link and note without ticking it; `reopen` now keeps the saved link and note. Step results and a new `step_link_url` (opens the cycle on that step) appear on cycle and plan steps.
+- **Playbook checklist step links and notes (`update_playbook_step_status`, `get_playbook_cycle`, `list_my_playbook_steps`):** new `action: "save_details"` saves a checklist step's link and note without checking it; `reopen` now keeps the saved link and note. Step results and a new `step_link_url` (opens the cycle on that step) appear on cycle and plan steps.
 - **`answer_finding_question`:** new 409 reason `finding_redeciding` when a question is being decided again (for example because its cited text changed); nothing is written.
 - **Early search (`get_relevant_context`, `list_context_items`, `get_context_item`):** a new team can search once its website pages are indexed, while AI setup is still finishing; see [errors](errors.md).
 
@@ -263,7 +418,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 - **Manual completion and owner limits on workflow steps:** `update_playbook_step_status` and `update_plan` `target_stage: "Complete"` return 409 on workflow steps (they finish when their workflow runs). A custom-workflow step's owner stays the person who made the workflow: `assigned_to`, `owner_user_id` and `step_overrides.owner` can't change it, and `owner_name` is rejected; team-shared setups allow a teammate who can run them. On `instantiate_playbook`, workflow steps accept only an `owner` override.
 - **ChatGPT visibility:** the 4 playbook-workflow tools are hidden and refused alongside the 6 standalone workflow tools (10 hidden total), `include_workflow_steps` / `workflow` / `kind: "workflow"` are removed from the playbook and plan tools, `document_update` workflow fields and `workflow_id` filter are stripped from the 4 document-update tools, workflow steps are omitted from reads, and writes that add one are refused.
 - **`get_content` `published_copies`:** `get_content` now includes an additive `published_copies` array listing each connected app copy the document is currently published or linked to (`workflow_id`, `destination_name`, `app`, `external_url`, `label`, `state`, `edited_since_published`, `last_published_at`).
-- **`add_context` (`import_from` Google Meet):** Google Meet imports now use saved transcript Docs in Google Drive only (`doc:{document_id}`; bare IDs reject the batch, and native conference-record listing and Google Meet connections are no longer used). Importing by ID requires Google Docs; listing calls and creating, enabling, or running automatic-import rules also require Google Drive (discovering transcript Docs and shortcuts by document creation window, excluding Gemini notes, with 1–2 digit month/day name dates, dated/timestamped or `"Meeting ended after hh:mm:ss"` speaker-labelled content, no attendance filters, and `Only me` automatic imports).
+- **`add_context` (`import_from` Google Meet):** Google Meet imports now use saved transcript Docs in Google Drive only (`doc:{document_id}`; bare IDs reject the batch, and native conference-record listing and Google Meet connections are no longer used). Importing by ID requires Google Docs; listing calls and creating, enabling, or running automatic-import rules also require Google Drive (discovering transcript Docs and shortcuts by document creation window, excluding Gemini notes, with 1–2 digit month/day name dates, dated/timestamped or `"Meeting ended after hh:mm:ss"` speaker-labeled content, no attendance filters, and `Only me` automatic imports).
 - **`create_external_share`:** accepts optional `confirm_private_sources` (so a 409 private-source confirmation challenge can be completed over MCP) and optional `recipient_name` / `recipient_email` (trimmed, email lowercased and validated, returned on the response or `null`), and documents that `Internal only` documents cannot be shared outside the workspace.
 - **`get_share_link_activity`:** on plans with open tracking enabled, every returned link in both list mode (`links_page.links[]`) and detail mode (`link_detail.link`) includes optional `recipient_name` and `recipient_email` (`string | null`); Free plans (`tracking_locked: true`) remain unchanged.
 - **Curated Enablement edit guard (`ask_content_assistant`, `apply_finding_fix`, `update_content`, `update_context`):** while Enablement is on, editing curated Enablement material requires Enablement curator permission; non-curators receive `"Curated in Enablement · comment to suggest a change"` (`ask_content_assistant` with `chat_only_mode: true` remains allowed).
@@ -276,7 +431,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 ### Changed
 
 - **`get_relevant_context` passage source labels and collection headers:** every passage in `relevant_context` now starts with `<!-- source: company|third_party|unclassified -->` right after its BEGIN marker (`third_party` marks external reference material, another team's shared Marcora Collection item, or calls; `unclassified` is never `third_party`), and blocks carry named headers (`--- From the "<name>" collection: <desc> ---`, `--- From the "<title>" Marcora Collection: <desc> ---` placed in their own blocks after the Reference Library, `--- Calls ---`, or `--- Collection Context ---` fallback, dropping `: <desc>` when empty).
-- **`add_context` & `update_context` accept HTML in `content`:** pass Markdown or HTML (full documents or fragments) as-is with no conversion first. The server cleans HTML to Markdown before saving (headings including font-size headings, bold/italic, links, lists, and tables kept; fonts, colours, classes, and scripts dropped; images stripped; stray styling tags removed from Markdown; clean Markdown stored unchanged; code never touched), and refuses content that is empty after cleaning or over 2,000,000 characters with nothing saved.
+- **`add_context` & `update_context` accept HTML in `content`:** pass Markdown or HTML (full documents or fragments) as-is with no conversion first. The server cleans HTML to Markdown before saving (headings including font-size headings, bold/italic, links, lists, and tables kept; fonts, colors, classes, and scripts dropped; images stripped; stray styling tags removed from Markdown; clean Markdown stored unchanged; code never touched), and refuses content that is empty after cleaning or over 2,000,000 characters with nothing saved.
 - **`get_playbook_cycle` `run_id` clarification:** clarified that `run_id` is the integer cycle id from `list_playbook_cycles` / `instantiate_playbook`, not a UUID or cycle `link_url`.
 
 ## 2026-11-21 (per-call `team_id`, merged tools, docs-backed `learn_marcora_tools`, collection-only search, playbook/plan/invite parity)
@@ -292,7 +447,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **Per-call `team_id` scoping (replaces `get_team_info` + `set_active_team`):** 71 team-scoped tools require explicit `team_id`; `get_current_user_info` returns `teams[]` with roles (aligned to `creator`), Studio Credit balances, plans, and member rosters; 6 non-team-scoped tools take no `team_id`.
 - **`get_share_link_activity` (replaces `list_share_link_activity`):** supports list mode (omit `share_link`) and detail mode (pass `share_link`) with clamped pagination (`links_limit`/`opens_limit` clamped to 1..100).
-- **`update_playbook_step_status` (replaces `complete_playbook_step` + `reopen_playbook_step`):** single tool taking `action: "complete" | "reopen"`. `complete` marks `content` or `checklist` steps Complete (`action` steps cannot be completed over external MCP); `reopen` unticks completed `checklist` steps back to `Accepted` and clears completion evidence (rejects `result_url`/`note`).
+- **`update_playbook_step_status` (replaces `complete_playbook_step` + `reopen_playbook_step`):** single tool taking `action: "complete" | "reopen"`. `complete` marks `content` or `checklist` steps Complete (`action` steps cannot be completed over external MCP); `reopen` unchecks completed `checklist` steps back to `Accepted` and clears completion evidence (rejects `result_url`/`note`).
 - **`apply_finding_fix` (replaces `apply_grounding_fix` + `apply_ci_finding_fix`):** single batch fix-application tool covering both content-grounding findings and Context Intelligence `health_audit` recommendations (`web_freshness` and `impact_scan` findings return in `errors[]` pointing to `update_ci_finding_status`).
 - **`learn_marcora_tools`:** upgraded with documentation modes — `{}` returns the Marcora Documentation table of contents (`docs_toc`), `page` reads a full page by slug/title/UUID (`docs_page`), `query` performs semantic search collapsed to <=3 full pages <=28,000 chars (`docs_query`), and `topic` serves one of the 13 compact usage-guide sections (`overview` + 12 topics).
 - **`get_relevant_context`:** adds optional `only_these_collections: true` flag to search strictly within specified positive-integer `collection_ids` (excluding the Reference Library; cannot combine with `project_id` or `calls`).
@@ -322,7 +477,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Changed
 
-- **Playbook templates & instantiation (`create_playbook`, `update_playbook`, `get_playbook`, `create_playbook_from_plans`, `instantiate_playbook`):** items support `off_by_default` (starts unticked when run; use `include_item_ids` on `instantiate_playbook` to include), typed `owner_name` (up to 60 chars, content and checklist steps only), `due_time` (`HH:MM`, requires `offset_days`), and `goes_out_time` (`HH:MM`, requires `goes_out_offset_days`). `instantiate_playbook` `run.link_url` uses the cycle's UUID path (`/runs/{playbook_run_uuid}`).
+- **Playbook templates & instantiation (`create_playbook`, `update_playbook`, `get_playbook`, `create_playbook_from_plans`, `instantiate_playbook`):** items support `off_by_default` (starts unchecked when run; use `include_item_ids` on `instantiate_playbook` to include), typed `owner_name` (up to 60 chars, content and checklist steps only), `due_time` (`HH:MM`, requires `offset_days`), and `goes_out_time` (`HH:MM`, requires `goes_out_offset_days`). `instantiate_playbook` `run.link_url` uses the cycle's UUID path (`/runs/{playbook_run_uuid}`).
 - **Playbook cycles (`get_playbook_cycle`, `list_my_playbook_steps`):** `get_playbook_cycle` returns steps in their cycle order (so steps added via `add_playbook_step` appear where they were placed) and includes `owner_name`, `due_time`, and `goes_out_time` in `step` when set. `list_my_playbook_steps` adds `owner_name` mode to list open steps owned by a typed owner name across running playbooks (returning `due_time`, `owner_name`, and `kind` in that mode).
 - **`update_plan`:** adds `attach_content_id` and `replace_attached_content` (attach an existing document as a content step's output; detach by transitioning back to `Accepted`), plus `owner_name`, `due_time`, and `goes_out_time`.
 - **Cycle step link rules (`update_plan`, `update_playbook`):** `update_plan` validates `builds_on_plan_ids` and `reference_document_ids` plan UUIDs against earlier steps in the same cycle (`InputError` for self, later, out-of-cycle, or unknown IDs). On `update_playbook`, an `id`-matched item that omits `builds_on` drops links to removed steps and rejects moving a step ahead of a step it still builds on unless `builds_on` is sent.
@@ -340,7 +495,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 - **Call instructions (`list_call_instructions`, `add_call_instruction`, `update_call_instruction`, `remove_call_instruction`):** manage the user's standing call instructions — the saved `guidance` (steers what Marcora suggests from calls) and `word_fix` (`find` and `replace` for recurring transcription errors) rules they also edit in Settings. Instructions apply to all of the user's calls by default (`scope: "default"`) or to one automatic call import (`automatic_call_import_id`, listed in `list_call_instructions` `automatic_call_imports`). Changes apply to calls processed from now on; already-imported calls are unchanged.
 - **`update_playbook_cycle`:** rename a playbook cycle and/or change its topic (`name`, `topic`). Step edits (title, prompt, due date, assignee, dismiss) stay on `update_plan`, and the cycle tool descriptions now say so.
-- **`reopen_playbook_step`:** untick a completed checklist step (back to `Accepted`, result cleared). Other step kinds are refused.
+- **`reopen_playbook_step`:** uncheck a completed checklist step (back to `Accepted`, result cleared). Other step kinds are refused.
 
 ### Changed
 

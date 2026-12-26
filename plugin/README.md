@@ -16,13 +16,13 @@ Marcora is built for product marketers and go-to-market teams at B2B SaaS compan
 
 - **Ask about your own business.** Get answers on positioning, personas, and competitors from your Reference Library, with cited sources.
 - **Create on-brand content.** Draft blog posts, emails, and launch messaging freeform or from proven Blueprints (reusable content templates), tailored to a persona, industry, or buying stage.
-- **Launch coordinated campaigns.** Generate a matching blog post, email, and in-app message from a single multi-format Blueprint.
+- **Launch coordinated campaigns.** Generate a matching blog post, email, and in-app message using one Blueprint per document, set up as steps in a Playbook.
 - **Organize launches and campaigns.** Group the work into Projects with auto-generated briefs, and turn content sequences that worked into reusable Playbooks.
 - **Check the facts.** Content Grounding tests a document's claims against your Reference Library and suggests fixes you can apply.
 - **Share and export.** Publish content as a trackable, branded share link or export it to Word.
 - **Automate repeat work.** Turn a multi-step process into a reusable Workflow that runs on demand or on a schedule.
 
-**Context Intelligence** keeps it all current: Marcora checks web-sourced context for freshness, scans for drift as your messaging evolves, and suggests one-click fixes. Through 200+ integrations, the tools where your work already lives become context for your content.
+**Context Health** keeps it all current: Marcora checks web-sourced context for freshness, scans for drift as your messaging evolves, and suggests one-click fixes. Through 200+ integrations, the tools where your work already lives become context for your content.
 
 ## What's in the Plugin
 
@@ -36,7 +36,7 @@ Some Marcora tools send your request, with the brand context, documents or text 
 - **Anthropic (Claude)** runs workflows and agent sessions, and reads uploaded images and documents.
 - **OpenAI and Anthropic** write and rewrite content, plans, blueprints and assistant edits.
 - **OpenAI, TypeSafe and Anthropic** check content against your library (grounding).
-- **Google (Gemini)** processes call transcripts and Context Intelligence checks.
+- **Google (Gemini)** processes call transcripts and Context Health checks.
 - **Perplexity** answers Live Research questions.
 - **OpenAI, Anthropic, Google and Perplexity** answer AI Search Visibility questions.
 
@@ -53,7 +53,7 @@ Marcora's [privacy policy](https://marcora.ai/privacy-policy) and [Security & Tr
 
 **Tip:** In **Auto** mode, Claude's safety check can still stop a Marcora call instead of pausing to ask — when that happens, the call just doesn't run. Name your Marcora team in the request, or switch that chat to **Manual**.
 
-Marcora's free plan is permanent, not a trial. One person gets context access, their own Brand Foundation, and a one-time set of Studio Credits to try content generation, Content Grounding, and Context Intelligence, and reading your context is always free. Paid plans (Solo, Team, and Enterprise) add full library capacity, connected apps, team sharing, and optional monthly Studio Credit subscriptions. [See pricing](https://marcora.ai/pricing).
+The Free plan is permanent. One person gets context access, their own Brand Foundation, and a one-time set of credits to try content generation, and reading your context is always free. A new Free account includes the Business plan for its first 14 days. Paid plans (the Pro, Business, and Enterprise plans) add full library capacity, connected apps, team sharing, monthly credits and the option to buy more. Workflows, Context Health and content grounding come with the Pro plan and higher; playbooks, Sales Enablement, private collections and projects, and contributors come with the Business plan and higher. [See pricing](https://marcora.ai/pricing).
 
 ## Support and Links
 
