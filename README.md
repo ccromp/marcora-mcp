@@ -100,13 +100,22 @@ unzip ~/Downloads/marcora-mcp.skill -d ~/.claude/skills/
 
 Restart Claude Code. The skill loads automatically on any matching task.
 
-**Claude Desktop:**
+**Claude (web and desktop):**
 
-Import the `.skill` file via Claude Desktop's Skills folder. See [Anthropic's Skills documentation](https://support.anthropic.com/en/articles/agent-skills) for the current path on your platform.
+1. Download `marcora-mcp.skill` from the [latest release](https://github.com/ccromp/marcora-mcp/releases/latest).
+2. In Claude, open [**Plugins**](https://claude.ai/plugins), select **Add**, then **Upload plugin**, and choose the file. If your sidebar shows **Customize** instead, go to **Customize > Skills**, select **+**, then **Create skill**, then **Upload a skill**.
 
-**ChatGPT, Cursor, and other non-Anthropic clients:**
+Skills need code execution turned on in Claude's settings. See [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), which also covers Team and Enterprise.
 
-These clients don't directly support Anthropic Skills (yet). Workaround: unzip the `.skill` file and paste the contents of `SKILL.md` into your client's custom instructions or system-prompt slot. `SKILL.md` names the reference file for each workflow: paste the ones you use most (for example `references/workflows.md` if you build Marcora workflows), or all of them if your client supports longer context.
+This adds the skill only. If you haven't connected Marcora yet, start from [claude.ai/directory/marcora](https://claude.ai/directory/marcora). For now, skip the listing marked **Connector & skill**: its copy of the skill is out of date.
+
+**Cursor:**
+
+Cursor reads Agent Skills, including from `~/.claude/skills/` and `~/.cursor/skills/`. We haven't tested the Marcora skill in Cursor. See the [Cursor connect guide](https://marcora.ai/platform/mcp/connect/cursor) for the connection itself.
+
+**ChatGPT and clients without skill support:**
+
+Workaround: ask your assistant to call the `learn_marcora_tools` tool before multi-step Marcora work. Pass `{}` for the documentation table of contents, `page` or `query` for full workflow guides, or `topic` for a compact skill section. Alternatively, unzip the `.skill` file and paste `SKILL.md` plus the reference file for the workflow you use into your client's custom instructions or system-prompt slot.
 
 ### Power-user install (clone and symlink)
 
