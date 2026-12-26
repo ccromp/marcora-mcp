@@ -2811,9 +2811,9 @@ Partial update of a plan: mutable fields and stage transitions. All fields are o
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `plan_uuid` | string (uuid) | Yes | UUID of the plan to update |
-| `title` | string | No | New title (up to 500 characters when attaching a document with `attach_content_id`; existing longer values may be kept or shortened) |
-| `description` | string | No | New description (up to 10,000 characters when attaching a document with `attach_content_id`; existing longer values may be kept or shortened) |
-| `prompt` | string | No | Updated content prompt (plain text; up to 200,000 characters when attaching a document with `attach_content_id`; existing longer values may be kept or shortened) |
+| `title` | string | No | New title (up to 500 characters; existing longer values may be kept or shortened) |
+| `description` | string | No | New description (up to 10,000 characters; existing longer values may be kept or shortened) |
+| `prompt` | string | No | Updated content prompt (plain text; up to 200,000 characters; existing longer values may be kept or shortened) |
 | `blueprint_id` | string/null | No | Blueprint UUID. Pass `null` to clear |
 | `project_id` | string/null | No | Project UUID. `null` is ignored: pass a new value to change it |
 | `category_id` | integer/null | No | Content category ID. `null` is ignored: pass a new value to change it |

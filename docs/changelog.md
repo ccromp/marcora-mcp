@@ -10,7 +10,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 ### Changed
 - **Edit-only Competitor watch tools (outside ChatGPT):** `preview_competitor_watch_setup` and `setup_competitor_watch` edit saved template workflows (`workflow_id` required; `setup_competitor_watch` also requires `expected_revision`). Creating a new Competitor watch uses `get_competitor_watch_setup_link` instead. Updated `references/workflows.md` plan guidance to match setup links.
 - **Navigation place names:** updated connector and token setup instructions to **Team settings > Developer** and **Connections > Connect your AI**.
-- **Over-long text refusals:** documented 400 text-length limits naming the field on `update_content` (`name_override` 500, `change_summary` 10,000), `ask_content_assistant` (`prompt` 200,000, `selected_text` 2,000,000), and `update_plan` with `attach_content_id` (`title` 500, `description` 10,000, `prompt` 200,000).
+- **Over-long text refusals:** documented 400 text-length limits naming the field on `update_content` (`name_override` 500, `change_summary` 10,000), `ask_content_assistant` (`prompt` 200,000, `selected_text` 2,000,000), and `update_plan` (`title` 500, `description` 10,000, `prompt` 200,000 — now checked before attaching a document as well).
 - **Held playbook step notes:** when an action step's run read a connected app or anything only its owner can see, its `note` and `result_url` wait with its owner (hidden from teammates in MCP reads; `update_playbook_step_status` notes that they are waiting; non-owners get 409 trying to change them; **Share note** / **Keep it to me** is app-only).
 
 ## 2026-12-26 (Plans & credits, layout parity, retired multi-format Blueprint guidance, Contributor wording)

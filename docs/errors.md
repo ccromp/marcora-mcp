@@ -156,22 +156,22 @@ Neither error returns any context or the project's brief.
 - `app_only_template`: templates such as `message-testing`, `call-import`, and `publish-to-app` must be set up in the Marcora app or via the Marcora agent (creating a new Competitor watch, AI search visibility, or ICP research workflow uses a prefilled setup link instead). For a template with an in-app setup page the error also carries `details` with `setup_mode: "in_app"`, `setup_url`, `setup_summary` and `setup_guidance` (plus `setup_link_tool` when supported): share `setup_url` (or call `setup_link_tool`) instead of collecting setup answers in chat (ChatGPT connections do not expose Marcora's workflow setup tools by default, so they never receive this link).
 - `unsafe_url` on `suggest_competitor_watch_pages`: private, loopback, and metadata URLs are blocked; only public `https://` URLs are allowed.
 
-### Over-long text limits (HTTP 400)
-
-Text over a field's limit is refused with a sentence naming the field and character limit, with nothing saved (already-over-limit values may be kept or shortened, never grown):
-- `update_content`: `name_override` (500 characters), `change_summary` (10,000 characters).
-- `ask_content_assistant`: `prompt` (200,000 characters), `selected_text` (2,000,000 characters).
-- `update_plan` (with `attach_content_id`): `title` (500 characters), `description` (10,000 characters), `prompt` (200,000 characters).
-
-### Held playbook step notes (HTTP 409)
-
-When a playbook action step's run read a connected app or anything only its owner can see (or kept no record of what it read), its `note` and `result_url` wait with that owner and are hidden from teammates in MCP reads. Only the signed-in owner can choose **Share note** or **Keep it to me** in the Marcora app (no MCP tool). A teammate trying to change a held note gets `"This step's note is with its owner, so only they can change it."`
-
 **Solutions:**
 - On token errors, call `preview_competitor_watch_setup` again with the current inputs, show the user the setup summary and approximate `credit_estimate`, and wait for confirmation before calling `setup_competitor_watch`.
 - On Slack errors, surface the returned `connect_action.href` or `details.action.href` link verbatim so the user can connect or grant permissions.
 - On `invalid_fields` from `setup_competitor_watch` (or `field_errors` from the preview), fix the named entries: for example, the team's own website cannot be a competitor.
 - On `create_workflow` / `update_workflow`, built-in-only workflow blocks are refused because they can only be created from Marcora templates.
+
+### Over-long text limits (HTTP 400)
+
+Text over a field's limit is refused with a sentence naming the field and character limit, with nothing saved (already-over-limit values may be kept or shortened, never grown):
+- `update_content`: `name_override` (500 characters), `change_summary` (10,000 characters).
+- `ask_content_assistant`: `prompt` (200,000 characters), `selected_text` (2,000,000 characters).
+- `update_plan`: `title` (500 characters), `description` (10,000 characters), `prompt` (200,000 characters).
+
+### Held playbook step notes (HTTP 409)
+
+When a playbook action step's run read a connected app or anything only its owner can see (or kept no record of what it read), its `note` and `result_url` wait with that owner and are hidden from teammates in MCP reads. Only the signed-in owner can choose **Share note** or **Keep it to me** in the Marcora app (no MCP tool). A teammate trying to change a held note gets `"This step's note is with its owner, so only they can change it."`
 
 ## Account Setup
 

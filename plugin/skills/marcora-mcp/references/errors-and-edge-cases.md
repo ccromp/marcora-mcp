@@ -122,7 +122,7 @@ Don't show the user a UUID like `7b2c4f...` as an identifier. Surface the human-
 
 ## E24 — Over-long text limits or held playbook step notes
 
-- **Over-long text refused (400).** Writes reject text over its field limit with a sentence naming the field and limit (nothing saved): `update_content` enforces `name_override` (500 characters) and `change_summary` (10,000); `ask_content_assistant` enforces `prompt` (200,000) and `selected_text` (2,000,000); `update_plan` with `attach_content_id` enforces `title` (500), `description` (10,000), and `prompt` (200,000) — values already over a limit may be kept or shortened, never grown. Shorten the named field and retry.
+- **Over-long text refused (400).** Writes reject text over its field limit with a sentence naming the field and limit (nothing saved): `update_content` enforces `name_override` (500 characters) and `change_summary` (10,000); `ask_content_assistant` enforces `prompt` (200,000) and `selected_text` (2,000,000); `update_plan` enforces `title` (500), `description` (10,000), and `prompt` (200,000) on every call (checked before attaching a document too) — values already over a limit may be kept or shortened, never grown. Shorten the named field and retry.
 - **Held playbook step note (409).** When an action step's run read a connected app or anything only its owner can see, its `note` and `result_url` wait with that owner (hidden from teammates in MCP reads). Only the signed-in owner can choose **Share note** or **Keep it to me** in the Marcora app; a teammate trying to change a held note gets `"This step's note is with its owner, so only they can change it."`
 
 ---
