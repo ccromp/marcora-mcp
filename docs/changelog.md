@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-12-26 (Setup links, text-length limits, held step notes, role checks)
+
+### Skill → v0.8.31 · Plugin → v1.3.31 · `server.json` stays v1.0.28
 
 ### Added
 - **Read-only setup-link tools:** `get_competitor_watch_setup_link`, `get_ai_search_visibility_setup_link`, and `get_icp_research_setup_link` build prefilled Marcora setup page links (writes, fetches, and charges nothing; refuses your own website and links over 2,048 characters; not exposed in ChatGPT by default).
