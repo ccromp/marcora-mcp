@@ -16,7 +16,7 @@
 **Cause:** Your account doesn't have permission to perform the requested action.
 
 **Solutions:**
-- Check your team role — some actions require an Admin or Creator seat. Creating documents (`create_content`, `produce_plan`, `generate_cycle_content`, `create_blueprint_draft`) now requires an Admin or Creator role (*"Only Admins and Creators can create documents."*; `produce_plan` and `generate_cycle_content` answer *"You are not authorized to perform this action."*), connected-app call imports (`add_context` `import_from`) and Webhooks require a Creator or Admin seat (*"Integrations are only available with a creator license. Please contact your admin to upgrade your role."*; `find_app` works for any active team role). For `update_workflow` and `run_workflow`, workflows set up from a template allow any team member to run, except that a message test needs its owner or a team admin (and the owner or a team admin to update via setup) when team-shared and only the owner when private; any other workflow is creator-only (`created_by_user_id`)
+- Check your team role — some actions require an Admin or Creator role. Creating documents (`create_content`, `produce_plan`, `generate_cycle_content`, `create_blueprint_draft`) now requires an Admin or Creator role (*"Only Admins and Creators can create documents."*; `produce_plan` and `generate_cycle_content` answer *"You are not authorized to perform this action."*), connected-app call imports (`add_context` `import_from`) and Webhooks require a Creator or Admin role (*"Integrations are only available with a creator license. Please contact your admin to upgrade your role."*; `find_app` works for any active team role). For `update_workflow` and `run_workflow`, workflows set up from a template allow any team member to run, except that a message test needs its owner or a team admin (and the owner or a team admin to update via setup) when team-shared and only the owner when private; any other workflow is creator-only (`created_by_user_id`)
 - Verify you passed the right `team_id` (check `get_current_user_info`)
 - Private content/collections are only accessible by their creator
 
@@ -126,9 +126,9 @@ Neither error returns any context or the project's brief.
 - Use `list_content_categories(team_id)` to get valid category IDs
 - Use `list_targeting_dimensions(team_id)` to get valid dimension option IDs
 
-### "This action needs N Studio Credits and your team has M"
+### "This action needs N credits and your team has M"
 
-**Cause:** Your team doesn't have enough Studio Credits for a tool that spends them: `create_content`, `create_blueprint`, `create_blueprint_draft`, `finalize_blueprint_draft`, `produce_plan`, `create_project` (when it generates a brief), `create_workflow`, `update_workflow`, `run_workflow` and `ask_content_assistant`. The result is a tool error (`isError: true`) with readable text: what the action needs, what the team has, and a link to add credits or upgrade. It is not a server fault.
+**Cause:** Your team doesn't have enough credits for a tool that spends them: `create_content`, `create_blueprint`, `create_blueprint_draft`, `finalize_blueprint_draft`, `produce_plan`, `create_project` (when it generates a brief), `create_workflow`, `update_workflow`, `run_workflow` and `ask_content_assistant`. The result is a tool error (`isError: true`) with readable text: what the action needs, what the team has, and a link to add credits or upgrade. It is not a server fault.
 
 **Solutions:**
 - Add credits or upgrade through the link in the message, then retry.

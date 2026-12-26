@@ -53,7 +53,7 @@ Marcora's [privacy policy](https://marcora.ai/privacy-policy) and [Security & Tr
 
 **Tip:** In **Auto** mode, Claude's safety check can still stop a Marcora call instead of pausing to ask — when that happens, the call just doesn't run. Name your Marcora team in the request, or switch that chat to **Manual**.
 
-Marcora's free plan is permanent, not a trial. One person gets context access, their own Brand Foundation, and a one-time set of Studio Credits to try content generation, and reading your context is always free. Paid plans (Solo, Team, and Enterprise) add full library capacity, connected apps, team sharing, and optional monthly Studio Credit subscriptions. [See pricing](https://marcora.ai/pricing).
+The Free plan is permanent. One person gets context access, their own Brand Foundation, and a one-time set of credits to try content generation, and reading your context is always free. A new Free account includes the Business plan for its first 14 days. Paid plans (the Pro, Business, and Enterprise plans) add full library capacity, connected apps, team sharing, monthly credits and the option to buy more. Workflows, Context Health and content grounding come with the Pro plan and higher; playbooks, Sales Enablement, private collections and projects, and contributors come with the Business plan and higher. [See pricing](https://marcora.ai/pricing).
 
 ## Support and Links
 

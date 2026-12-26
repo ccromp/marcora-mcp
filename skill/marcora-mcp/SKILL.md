@@ -4,7 +4,7 @@ description: "Use this skill BEFORE calling any Marcora MCP tool (create_content
 license: MIT
 metadata:
   mcp-server: marcora
-  version: 0.8.26
+  version: 0.8.30
 ---
 
 # Marcora AI Workflows
@@ -50,7 +50,7 @@ The Marcora MCP server is hosted; the user's MCP client connects directly. You d
 | Create a project; set, read or edit a project brief; rename / archive a project; do substantive work **inside** a project | `create_project`, `update_project`, `list_projects` | `references/projects-and-briefs.md` |
 | Save reference material (pasted text, a URL snapshot, a web page to keep current, or calls from a connected app) to the library or a project, or manage standing call instructions (guidance and word fixes) | `add_context`, `list_call_instructions` and the call-instruction tools | `references/add-context.md` |
 | Ask "what do we have on X?", use a named context collection (including a curated Marcora Collection), browse or search the library, find the most relevant existing docs — or **write the content yourself** and save it via `content` | `get_relevant_context`, `list_context_items`, `list_content` | `references/find-context.md` |
-| Find existing curated sales and marketing documents for someone to read (messaging briefs, battlecards, pricing guides, sales kits; on for every team by default; a readable "not on" reply where it is off) | `find_enablement_documents` | `references/choosing-tools.md` |
+| Find existing curated sales and marketing documents for someone to read (messaging briefs, battlecards, pricing guides, sales kits; comes with the Business plan; a readable "not on" reply where it is off) | `find_enablement_documents` | `references/choosing-tools.md` |
 | Read or change Brand Foundation (company overview, brand voice, writing style, writing examples) | `get_brand_foundation`, `update_brand_foundation` | `references/brand-foundation.md` |
 | Check a draft against the team's style rules, read, create, rename or change a style profile, or give a project its own style profile (only once Style rules are on for the team) | `check_style`, `update_style_profile`, `get_brand_foundation` | `references/brand-foundation.md` |
 | Bring a brand setup into Marcora from another AI writing tool (Brand Foundation, style profiles, Targeting personas, product tree, and reference library context items, with plan-then-confirm and backup before overwriting) | `get_brand_foundation`, `list_targeting_dimensions`, `add_context`, `update_brand_foundation`, `update_style_profile`, `update_targeting_dimensions` | `references/brand-foundation.md` |
@@ -134,8 +134,9 @@ Surface the raw error to the user — don't silently retry. The common ones:
 - **`"Marcora is already updating this document."`** → another run holds the document; wait for it to finish, then retry once.
 - **`"You have reached your active project limit."`** → archive a project or upgrade.
 - **`"Finding not found."`** / **`"Nothing was applied. This document has private source history..."`** / **`"This check cannot use the document's private sources..."`** → grounding on private sources; follow the next step the message names (`references/errors-and-edge-cases.md`).
-- **`"Integrations are only available with a creator license..."`** (403) → `add_context` `import_from` and Webhooks need a creator or admin seat; relay the message. (`find_app` works for any active team role.)
-- **A plan-limit or Studio Credits refusal** → relay Marcora's message as written; don't add upgrade advice of your own and don't retry.
+- **`"Integrations are only available with a creator license..."`** (403) → `add_context` `import_from` and Webhooks need a creator or admin role; relay the message. (`find_app` works for any active team role.)
+- **A plan or credits refusal** (a limit, not enough credits, or a feature that needs the Pro or Business plan) → relay Marcora's message as written; don't add upgrade advice of your own and don't retry.
+- **New Free accounts.** A new Free account includes the Business plan for its first 14 days — do not tell someone in those days that they don't have it.
 - **Quota / rate limits** → surface the message; don't retry in a tight loop.
 
 The full runbook and edge cases are in `references/errors-and-edge-cases.md`.

@@ -13,7 +13,7 @@ Read this before creating a project, setting or editing a project brief, renamin
 **Steps.**
 1. Ask the user whether to seed the brief now (written by Marcora from a prompt via `project_brief_instructions`, or their own finished text via `project_brief_content`) or set up empty (and add a brief later via Workflow 2). Both paths are fine.
 2. **State your plan.**
-3. `marcora:create_project` with `name`, optional `visibility` (`team` default | `private`), optional `project_brief_instructions` or `project_brief_content` (if both are sent, `project_brief_content` wins; `project_brief_instructions` uses Studio Credits). The brief is saved with the project's audience: readable by the whole team in a Team project, by its members only in a Private one. When a brief is created, the response includes `project_brief: {name, content_id}` — save the `content_id` so the user can edit the brief later via `update_content`.
+3. `marcora:create_project` with `name`, optional `visibility` (`team` default | `private`; private projects come with the Business plan; a new Free account includes the Business plan for its first 14 days), optional `project_brief_instructions` or `project_brief_content` (if both are sent, `project_brief_content` wins; `project_brief_instructions` uses credits). The brief is saved with the project's audience: readable by the whole team in a Team project, by its members only in a Private one. When a brief is created, the response includes `project_brief: {name, content_id}` — save the `content_id` so the user can edit the brief later via `update_content`.
 4. Offer to add project context items next ("Want to add research / competitor materials to this project's context?").
 
 **Output to user.** "Project created: [link]."
