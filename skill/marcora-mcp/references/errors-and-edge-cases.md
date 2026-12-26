@@ -108,7 +108,7 @@ Don't show the user a UUID like `7b2c4f...` as an identifier. Surface the human-
 
 **Symptom.** `setup_competitor_watch` returns `confirmation_token_required`, `confirmation_token_expired`, `confirmation_token_invalid`, or `confirmation_token_mismatch`; `list_workflow_slack_channels` or `setup_competitor_watch` returns `slack_not_connected` / `slack_connection_expired` / `needs_history_permission`; `list_setup_workflow_templates` / `preview_competitor_watch_setup` / `setup_competitor_watch` returns `app_only_template`; `suggest_competitor_watch_pages` returns `unsafe_url` or `own_website: true`; or setup returns `invalid_fields`.
 
-**Cause.** Saving an edit to an Active workflow or activating (`activation: "active"`) one requires a fresh (~1h) `confirmation_token` bound to the exact previewed team, template, inputs, and approximate `credit_estimate` (edits refuse `run_now: true`); Slack steps require an active Slack connection (and read-history permission on a public `chat_channel`); templates such as `icp-buyer-research` and `publish-to-app` are app-only; and page discovery accepts public `https://` URLs only.
+**Cause.** Saving an edit to an Active workflow or activating (`activation: "active"`) one requires a fresh (~1h) `confirmation_token` bound to the exact previewed team, template, inputs, and approximate `credit_estimate` (edits refuse `run_now: true`); Slack steps require an active Slack connection (and read-history permission on a public `chat_channel`); creating a new Competitor watch, AI search visibility, or ICP research workflow uses a prefilled setup link instead of creating in chat; templates such as `message-testing`, `call-import`, and `publish-to-app` are app-only; and page discovery accepts public `https://` URLs only.
 
 **What to do.**
 - On token errors: call `preview_competitor_watch_setup` again with the current inputs, present the setup summary and approximate `credit_estimate` to the user, and wait for explicit confirmation before calling `setup_competitor_watch` with the new token.
@@ -117,6 +117,13 @@ Don't show the user a UUID like `7b2c4f...` as an identifier. Surface the human-
 - On `set_up_in_app` (calling `preview_competitor_watch_setup` or `setup_competitor_watch` without `workflow_id` from clients other than ChatGPT): share `details.link_url` verbatim and list anything in `details.not_carried` that must be set on the page. Do not retry creating in chat.
 - On `app_only_template`: direct the user to the Marcora agent or the Marcora web app (`references/choosing-tools.md`). When the error's `details` carries a `setup_url`, share that link with the person and do not collect setup answers in chat.
 - When editing a saved setup (`workflow_id`): `revision_conflict` means read it again with `list_workflows` (your change may already be saved); `unknown_entry` means an `item_key` is not saved; `access_denied` means only the owner or a team admin (owner only if private) can change it; `setup_required` means there is no template setup to change; `unsupported_in_chatgpt` means edit it in the Marcora app. Nothing is saved on any of these.
+
+---
+
+## E24 — Over-long text limits or held playbook step notes
+
+- **Over-long text refused (400).** Writes reject text over its field limit with a sentence naming the field and limit (nothing saved): `update_content` enforces `name_override` (500 characters) and `change_summary` (10,000); `ask_content_assistant` enforces `prompt` (200,000) and `selected_text` (2,000,000); `update_plan` with `attach_content_id` enforces `title` (500), `description` (10,000), and `prompt` (200,000) — values already over a limit may be kept or shortened, never grown. Shorten the named field and retry.
+- **Held playbook step note (409).** When an action step's run read a connected app or anything only its owner can see, its `note` and `result_url` wait with that owner (hidden from teammates in MCP reads). Only the signed-in owner can choose **Share note** or **Keep it to me** in the Marcora app; a teammate trying to change a held note gets `"This step's note is with its owner, so only they can change it."`
 
 ---
 

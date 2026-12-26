@@ -2151,7 +2151,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `content_id` | string (uuid) | Yes | UUID of the content to update. From `list_content`, `get_content`, `get_generation_status`, or `list_projects` |
 | `content` | string | No | New full markdown body. Omit to leave body unchanged |
-| `name_override` | string | No | Custom document name. Setting this locks the name (won't auto-resync from the content's first line on future edits) |
+| `name_override` | string | No | Custom document name (up to 500 characters; existing longer names may be kept or shortened). Setting this locks the name (won't auto-resync from the content's first line on future edits) |
 | `stage` | string | No | `in_progress` or `ready` |
 | `visibility` | string | No | `private` or `team` |
 | `category_id` | integer \| null | No | Category ID from `list_content_categories`. Omit to leave unchanged; pass `null` to clear the category |
@@ -2160,7 +2160,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `confirm_private_sources` | string | No | Pass only after the user agrees. See *Private material* below |
 | `base_revision` | string | No | The `content_revision` from `get_content`. Pass it with every `content` write. If omitted, the version this same MCP session last read or saved is used; with neither, the write is refused (409). See *Live documents* below |
 | `confirm_stop_bring_in_edits` | boolean | No | Ask the user first. `true` confirms stopping bring-in-edits on this item so its text can be edited here. Needed only for a `content` write to a document that belongs to a context item brought in from an app with `bring_in_edits` on |
-| `change_summary` | string | No | What changed and why, shown in the document's AI-assistant history. Format as skimmable markdown — a bulleted list (bold lead + detail) for multi-part edits. Recommended on every call; blank/omitted falls back to a generic label. Only recorded when `content` also changes |
+| `change_summary` | string | No | What changed and why, shown in the document's AI-assistant history (up to 10,000 characters). Format as skimmable markdown — a bulleted list (bold lead + detail) for multi-part edits. Recommended on every call; blank/omitted falls back to a generic label. Only recorded when `content` also changes |
 
 > **Live documents.** When other people are editing the document right now, a `content` write without `base_revision` is refused (`live_document_base_required`), so it cannot erase what they are typing. Call `get_content`, then repeat the call with `base_revision` set to its `content_revision`: only your changes are applied to the live text, and any passage someone changed meanwhile is skipped and listed in `skipped`. If the revision is unknown or too old the call is refused with `live_document_stale_base`: call `get_content` again. A `content` write never overwrites blind: when nobody else is editing, it is also checked against the stored text, and refused (`content_base_stale`) if the document changed since your `base_revision`, or (`content_base_required`) if no version is known. Call `get_content` and redo the change. If the person has the document open, a small change is applied in place under the agent's name so their view does not move, and a large rewrite is saved as a whole-body write; a `base_revision` that is no longer current is refused (`live_document_stale_base`). When passages were skipped because they were edited meanwhile, the reply carries a `message` and `skipped`. `live_patch_uncertain` (409) means the edit may or may not have been saved: call `get_content` and retry only what is missing.
 
@@ -2297,8 +2297,8 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `content_id` | string (uuid) | Yes | The content document to act on (from `list_content`, `get_content`, or `list_projects`) |
-| `prompt` | string | Yes | The request, in natural language |
-| `selected_text` | string | No | Text the user has highlighted in the document, to focus the request on |
+| `prompt` | string | Yes | The request, in natural language (up to 200,000 characters) |
+| `selected_text` | string | No | Text the user has highlighted in the document, to focus the request on (up to 2,000,000 characters) |
 | `thinking_mode` | boolean | No | Enable extended reasoning for harder requests |
 | `chat_only_mode` | boolean | No | Force a reply-only response with no document edit |
 | `ai_provider` | string | No | Model family: `anthropic` (default) or `openai` |
@@ -2811,9 +2811,9 @@ Partial update of a plan: mutable fields and stage transitions. All fields are o
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `plan_uuid` | string (uuid) | Yes | UUID of the plan to update |
-| `title` | string | No | New title |
-| `description` | string | No | New description |
-| `prompt` | string | No | Updated content prompt (plain text) |
+| `title` | string | No | New title (up to 500 characters when attaching a document with `attach_content_id`; existing longer values may be kept or shortened) |
+| `description` | string | No | New description (up to 10,000 characters when attaching a document with `attach_content_id`; existing longer values may be kept or shortened) |
+| `prompt` | string | No | Updated content prompt (plain text; up to 200,000 characters when attaching a document with `attach_content_id`; existing longer values may be kept or shortened) |
 | `blueprint_id` | string/null | No | Blueprint UUID. Pass `null` to clear |
 | `project_id` | string/null | No | Project UUID. `null` is ignored: pass a new value to change it |
 | `category_id` | integer/null | No | Content category ID. `null` is ignored: pass a new value to change it |
@@ -3209,6 +3209,8 @@ Complete or reopen a playbook cycle step, or save a checklist step's link and no
 | `note` | string | No | Short note on what was done (`complete` or `save_details`; **required** for `action` steps). Rejected on `reopen` |
 
 **Output:** `plan_uuid`, `title`, `stage`, `completed_at`, `completed_by`, `result_url`, `note`, `run_id`, `link_url`, `step_link_url` (opens the cycle on that step), `cycle_link_url`.
+
+> **Held notes on action steps:** When an action step's run read a connected app or anything only its owner can see (or kept no record of what it read), the step finishes for everyone while its `note` and `result_url` wait with its owner (masked from teammates in MCP reads such as `get_plan`, `list_plans`, `get_playbook_cycle`, and `list_my_playbook_steps`). `update_playbook_step_status` adds a sentence saying the note and link are waiting with the owner; do not tell anyone else they are shared. Choosing **Share note** or **Keep it to me** happens in the Marcora app only (no MCP tool). A non-owner trying to change a held note gets a 409 (`"This step's note is with its owner, so only they can change it."`).
 
 **Example prompts:** "Mark the press-release step done, here's the confirmation page" · "I checked that checklist step off by mistake, reopen it"
 
