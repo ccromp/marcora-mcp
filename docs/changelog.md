@@ -2,6 +2,18 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased
+
+### Changed
+- **`create_external_share` asks in Marcora first:** when send confirmation is enabled (default), calling `create_external_share` returns `status: "awaiting_approval"` (or `"already_waiting"`), `link_url` (valid for 15 minutes outside workflows), and `share_link: null` without creating a link. Public share links always show the document's current text, and any unreleased Private material is named on the same confirmation card (`confirm_private_sources` is ignored while confirmation is on; the 5-minute token applies only when confirmation is off). Repeating the same call after approval returns `status: "handled"` with `share_link` for 15 minutes from when the link was made (`share_link: null` if creation could not be confirmed; check `get_share_link_activity` in list mode, or ask the user in Marcora if `tracking_locked: true`). `outputSchema` widens `share_link` to `string | null` and adds optional `status`, `request_id`, `link_url`, and `message`.
+- **`send_webhook` asks in Marcora first:** when send confirmation is enabled (default), returns `ok: false`, `status: "awaiting_approval"` (or `"already_waiting"`), `link_url`, and `message` until confirmed in Marcora. `outputSchema` adds optional `status`, `request_id`, `link_url`, `message`, and `error`.
+- **Approval-card expiry time zone:** public link confirmation cards show the link's expiration in the user's local time zone alongside UTC when known.
+- **Curator checks for Reference Library findings and plan updates:** on teams that restrict Reference Library changes to curators, only a Reference Library curator can close a Reference Library finding via `update_ci_finding_status` (grounding findings are unaffected) or approve a plan's document update into a document linked to a Reference Library item via `resolve_document_update`.
+- **Marcora agent guardrails:** outside the web app, the Marcora agent cannot edit linked Reference Library documents, make direct Reference Library changes, close Reference Library findings, or run library-target fixes; in web chat, adding a new document to the Reference Library from the Enablement Hub and changing style rules ask for confirmation in Marcora first.
+- **One-person account wording:** restored full tool descriptions and schema notes without Private/Team choice wording, updated help-page wording, and updated waiting playbook action-step note wording for solo accounts.
+- **Safety and reliability fixes:** playbook variables cannot build web addresses nobody provided; documents written by Marcora and its agent omit unprovided outside image URLs; help pages are not auto-fixed; `invite_user` rejects additions by a caller removed from a private project mid-request and skips expired invitations during preview; paused-teammate connector replies reflect current plan wording.
+- **Claude install steps & plugin descriptions:** updated README install steps for uploading `marcora-mcp.skill` under Plugins, aligned Cursor/ChatGPT install notes with `marcora.ai/docs/mcp-overview`, and removed "for paid Claude plans" from `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
+
 ## 2026-12-26 (Setup links, text-length limits, held step notes, role checks)
 
 ### Skill → v0.8.31 · Plugin → v1.3.31 · `server.json` stays v1.0.28

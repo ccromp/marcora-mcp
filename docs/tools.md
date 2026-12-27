@@ -1191,7 +1191,7 @@ Status meanings:
 
 The updated presented finding object (including `status`, `declined`, `declined_at`, `declined_by`, `can_undo`, `clear_reason`, and `link_url`).
 
-**Authorization:** requires **Admin or Creator** role. `decline` and `undecline` also require all cited evidence to be readable.
+**Authorization:** requires **Admin or Creator** role. `decline` and `undecline` also require all cited evidence to be readable. On teams that restrict Reference Library changes to curators, only a Reference Library curator can change a Reference Library finding (`acknowledged`, `dismissed`, `resolved`, `decline`, or `undecline`); document grounding findings are unaffected.
 
 **Errors:**
 - **Invalid status** — must be one of `acknowledged`, `dismissed`, `resolved`, `decline`, `undecline`.
@@ -3389,7 +3389,7 @@ Lists pending or historical document update proposals (across content plans, pla
 
 Approves and applies, or discards (rejects), a suggested document update by `update_id` (interactive conversations only; background workflow or playbook action runs are refused). Always call `list_document_updates` with `update_id` first, inspect the diff, and confirm with the user unless they asked you to apply or discard it.
 
-- **`decision: "approve"`** applies the reviewed draft to the target document (or confirms a `no_changes` plan update as done). Pass the proposal's `base_hash` as `expected_base_hash` so newer edits are not overwritten. For a battlecard update that adds to the team Reference Library, only a Reference Library curator can approve it (even if someone else manages the watch); if approval returns `private_sources_confirmation_required`, ask the user and repeat with `confirm_private_sources` (only the source owner can release private material).
+- **`decision: "approve"`** applies the reviewed draft to the target document (or confirms a `no_changes` plan update as done). Pass the proposal's `base_hash` as `expected_base_hash` so newer edits are not overwritten. On teams that restrict Reference Library changes to curators, only a Reference Library curator can approve a plan's document update into a document linked to a Reference Library item, or a battlecard update that adds to the team Reference Library (even if someone else manages the watch); if approval returns `private_sources_confirmation_required`, ask the user and repeat with `confirm_private_sources` (only the source owner can release private material).
 - **`decision: "discard"`** discards (rejects) a pending, conflict, or `no_changes` proposal without changing the target document. Confirm before discarding. Re-run `produce_plan` with `redraft: true` on a plan update for a fresh proposal; workflow-sourced updates do not support redraft. For a battlecard update that adds to the team Reference Library, a Reference Library curator or the watch's manager can discard it (the caller must still be able to view the watch and open any existing target document).
 
 **Parameters:**
