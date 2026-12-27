@@ -10,13 +10,14 @@ Read this before creating an external share link or exporting a document to Word
 
 **Steps.**
 1. `marcora:create_external_share(team_id, content_id, expires_at?, confirm_private_sources?, recipient_name?, recipient_email?)` — `expires_at` is an optional Unix timestamp in milliseconds; `recipient_name` and `recipient_email` optionally tie the link to a recipient (`null` or `""` omits).
-2. Hand the returned `share_link` to the user.
+2. If `status` is `awaiting_approval` or `already_waiting`, give the user `link_url` verbatim to review and confirm in Marcora (available for 15 minutes outside workflows) and do not retry or try another way. Once confirmed, repeating the call returns `status: "handled"` with the link as `share_link` (or `null` if declined, failed, or unsure). When send confirmation is off, hand the returned `share_link` to the user.
 3. Later, when the user asks whether it was opened (or who a link was created for): `marcora:get_share_link_activity(team_id, share_link)` with the link or its token, or omit `share_link` (`marcora:get_share_link_activity(team_id, filter?, query?)`) to list every link in that team. On paid plans with tracking enabled, each link includes `recipient_name` and `recipient_email` (or `null`) for who the link was created for; report `summary` (from `link_detail`), and if `opened` is true but the viewer list is short or empty, say some opens predate open details (`coverage_note`). Viewers are anonymous numbers, so never claim a named recipient opened it. Never open the link yourself to check.
 
 **Rules & Preconditions.**
 - Content must be `completed` — async generations need to finish first.
+- Anyone with the link can read it without a Marcora account, and it always shows the document's current text.
 - Documents marked **Internal only** cannot be shared outside the workspace (refused directly).
-- If the document used `only_me` material, the call returns a `confirm_private_sources` token instead of a link — ask the user, and only if they agree repeat the call with `confirm_private_sources` set to that token.
+- Any unreleased `only_me` material is listed on the same Marcora confirmation card (no 5-minute token while send confirmation is on); `confirm_private_sources` is ignored when confirmation is enabled. Only when send confirmation is off does the call return a 5-minute `confirm_private_sources` token — ask the user, and only if they agree repeat the call with that token.
 
 ---
 

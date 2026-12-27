@@ -2328,7 +2328,7 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 
 ### `create_external_share`
 
-Creates a public share link for content, with optional expiration and optional recipient details (`recipient_name`, `recipient_email`). Accessible publicly without a Marcora account. Documents marked Internal only cannot be shared outside the workspace.
+Creates a public share link for content, with optional expiration and optional recipient details (`recipient_name`, `recipient_email`). Accessible by anyone without a Marcora account, and always shows the current text. When send confirmation is enabled (default), it asks the user to confirm in Marcora first: it returns `status: "awaiting_approval"` (or `"already_waiting"`), `link_url` (share verbatim to confirm; available for 15 minutes outside workflows), and `share_link: null` without creating a link — do not retry or try another way. Any unreleased Private material is named on that same confirmation card. After approval, repeating the call returns `status: "handled"` with the created link in `share_link` (or `null` if declined, failed, or unsure). Documents marked Internal only cannot be shared outside the workspace.
 
 **Parameters:**
 
@@ -2337,7 +2337,7 @@ Creates a public share link for content, with optional expiration and optional r
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `content_id` | string | Yes | The ID of the content to share |
 | `expires_at` | integer | No | Unix timestamp in milliseconds for link expiration |
-| `confirm_private_sources` | string | No | Pass only after the user agrees. Sharing a document built from Private material outside the workspace is refused with a confirmation token; repeat the same call with that token here only once the user has said yes. |
+| `confirm_private_sources` | string | No | Used only when send confirmation is off. When send confirmation is on, this parameter is ignored because Private material is named and confirmed on the Marcora approval card (no 5-minute token). When off, pass only after the user agrees, with the 5-minute token from a refused external share of a document built from Private material. |
 | `recipient_name` | string \| null | No | Optional recipient name (trimmed, max 200 characters; `null` or `""` omits) |
 | `recipient_email` | string \| null | No | Optional recipient email (trimmed, lowercased, validated, max 320 characters; `null` or `""` omits) |
 
@@ -2345,7 +2345,11 @@ Creates a public share link for content, with optional expiration and optional r
 
 | Field | Type | Description |
 |---|---|---|
-| `share_link` | string | Public share URL (on `app.marcora.ai`, or the team's own share domain when it has one) anyone can use to view the content |
+| `share_link` | string \| null | Public share URL (on `app.marcora.ai`, or the team's own share domain when it has one) anyone can use to view the content, or `null` while waiting for approval in Marcora (or if the request was declined, failed, or unsure) |
+| `status` | string | Optional. `"awaiting_approval"`, `"already_waiting"`, or `"handled"` when send confirmation is enabled and this call returned an approval request or earlier handled outcome |
+| `request_id` | string (uuid) | Optional. Approval request UUID when send confirmation is enabled |
+| `link_url` | string | Optional. Link to review and confirm this request in Marcora when send confirmation is enabled |
+| `message` | string | Optional. Plain-text instruction describing whether the request is waiting for approval or was already handled |
 | `recipient_name` | string \| null | Trimmed recipient name recorded on the link, or `null` if omitted |
 | `recipient_email` | string \| null | Lowercased recipient email recorded on the link, or `null` if omitted |
 
