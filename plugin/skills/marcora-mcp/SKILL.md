@@ -134,7 +134,7 @@ Surface the raw error to the user — don't silently retry. The common ones:
 - **`"Marcora is already updating this document."`** → another run holds the document; wait for it to finish, then retry once.
 - **`"You have reached your active project limit."`** → archive a project or upgrade.
 - **`"Finding not found."`** / **`"Nothing was applied. This document has private source history..."`** / **`"This check cannot use the document's private sources..."`** → grounding on private sources; follow the next step the message names (`references/errors-and-edge-cases.md`).
-- **`"Integrations are only available with a creator license..."`** (403) → `add_context` `import_from` and Webhooks need a creator or admin role; relay the message. (`find_app` works for any active team role.)
+- **`"You need the Creator role. Ask your admin to change your role to Creator."`** (403) → `add_context` `import_from` and Webhooks need a Creator or Admin role; relay the message. (`find_app` works for any active team role.)
 - **A plan or credits refusal** (a limit, not enough credits, or a feature that needs the Pro or Business plan) → relay Marcora's message as written; don't add upgrade advice of your own and don't retry.
 - **New Free accounts.** A new Free account includes the Business plan for its first 14 days — do not tell someone in those days that they don't have it.
 - **Quota / rate limits** → surface the message; don't retry in a tight loop.
