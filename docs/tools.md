@@ -2328,7 +2328,7 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 
 ### `create_external_share`
 
-Creates a public share link for content, with optional expiration and optional recipient details (`recipient_name`, `recipient_email`). Accessible by anyone without a Marcora account, and always shows the current text. When send confirmation is enabled (default), it asks the user to confirm in Marcora first: it returns `status: "awaiting_approval"` (or `"already_waiting"`), `link_url` (share verbatim to confirm; available for 15 minutes outside workflows), and `share_link: null` without creating a link — do not retry or try another way. Any unreleased Private material is named on that same confirmation card. After approval, repeating the call returns `status: "handled"` with the created link in `share_link` (or `null` if declined, failed, or unsure). Documents marked Internal only cannot be shared outside the workspace.
+Creates a public share link for content, with optional expiration and optional recipient details (`recipient_name`, `recipient_email`). Accessible by anyone without a Marcora account, and always shows the current text. When send confirmation is enabled (default), it asks the user to confirm in Marcora first: it returns `status: "awaiting_approval"` (or `"already_waiting"`), `link_url` (share verbatim to confirm; available for 15 minutes outside workflows), and `share_link: null` without creating a link — do not retry or try another way. Any unreleased Private material is named on that same confirmation card. Repeating the same call within 15 minutes of the link being made returns `status: "handled"` with it in `share_link`. If Marcora could not confirm whether the link was created, a repeat returns `status: "handled"` with `share_link: null`; check `get_share_link_activity` (list mode) instead of creating another. After a decline, failure, or expiry — or more than 15 minutes after the link was made — repeating the call raises a new approval request, so don't repeat unless the user asks again (check `get_share_link_activity` in list mode for an older link). Documents marked Internal only cannot be shared outside the workspace.
 
 **Parameters:**
 
@@ -2345,7 +2345,7 @@ Creates a public share link for content, with optional expiration and optional r
 
 | Field | Type | Description |
 |---|---|---|
-| `share_link` | string \| null | Public share URL (on `app.marcora.ai`, or the team's own share domain when it has one) anyone can use to view the content, or `null` while waiting for approval in Marcora (or if the request was declined, failed, or unsure) |
+| `share_link` | string \| null | Public share URL (on `app.marcora.ai`, or the team's own share domain when it has one) anyone can use to view the content, or `null` while waiting for approval in Marcora (or on a `handled` repeat when Marcora could not confirm whether the link was created) |
 | `status` | string | Optional. `"awaiting_approval"`, `"already_waiting"`, or `"handled"` when send confirmation is enabled and this call returned an approval request or earlier handled outcome |
 | `request_id` | string (uuid) | Optional. Approval request UUID when send confirmation is enabled |
 | `link_url` | string | Optional. Link to review and confirm this request in Marcora when send confirmation is enabled |
