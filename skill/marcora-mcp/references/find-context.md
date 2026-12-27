@@ -35,7 +35,7 @@ Read this before answering "what do we have on X?", browsing or searching the li
 2. Optionally `marcora:list_context_collections` if the user is asking about collection-level organization (it also lists the Marcora Collections in their library, marked `source: "marcora_collection"`), or `marcora:list_projects(team_id, project_id).context_items` for one project's items.
 3. If the user wants to read the actual content of an item, `marcora:get_context_item(team_id, context_item_id)`.
 
-**Existing curated sales and marketing documents.** `marcora:find_enablement_documents` is listed for every team. A team without the Sales Enablement gets a successful reply with `enabled: false` and a message explaining how to get it, not an error; relay it and carry on with `get_relevant_context`.
+**Existing curated sales and marketing documents.** `marcora:find_enablement_documents` is listed for every team. A team without Sales Enablement gets a successful reply with `enabled: false` and a message explaining how to get it, not an error; relay it and carry on with `get_relevant_context`.
 
 **Output to user.** A summary, not a JSON dump. Offer next steps: drill into a specific item (`get_context_item`), add new context, generate something based on what was found.
 
