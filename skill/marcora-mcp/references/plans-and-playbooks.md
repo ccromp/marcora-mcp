@@ -48,6 +48,8 @@ The **starting stage is set automatically from `source`**, you don't control it 
 
 ### Playbook cycles (the 13 cycle tools)
 
+In tool names and fields, `cycle` means a running playbook, and to people it is called a "running playbook".
+
 `instantiate_playbook` starts a **cycle**: one step (a plan) per playbook item. Pass `topic` (what the cycle is about, up to 4,000 characters) so the cycle's content is generated against it. When the start creates a new project (`new_project`, or a template set to make a new project each use) and the topic is not blank, the topic becomes that project's brief: a document named "Project brief" (visibility follows the project) that the cycle stays linked to. `new_project.description` stays the project description and does not become the brief. The cycle's `run_id` and `link_url` come back in `run`. A step is a plan, identified by its `plan_uuid`.
 
 - **`list_playbook_cycles`** — Running cycles (`status`: `active` default | `complete` | `all`; optional `playbook_id`), each with `playbook_name` (`"Deleted template"` if the source template was deleted), `project` (`project_id` / `project_name`), and progress (done / total; dismissed steps are not counted). Use it to find a `run_id`.
