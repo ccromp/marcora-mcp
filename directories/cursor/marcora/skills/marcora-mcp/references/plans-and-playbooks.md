@@ -8,7 +8,7 @@ Read this before calling any plan or playbook tool (`create_plan`, `update_plan`
 
 The **plans board** is Marcora's content pipeline: a queue of ideas/intents (**plans**) that move through stages and get *produced* into real Content. **Playbooks** are reusable, ordered templates of plan items you can stamp out as a batch.
 
-**Plan.** Every plan can create, edit, import, archive and delete any number of playbooks, and single content plans work on every plan. The Free plan and the Pro plan can run one playbook at a time; the Business plan has no limit. A running playbook never pauses when a plan or a new Free account's first 14 days end, and it can always be finished (or stopped in the Marcora app). Playbook suggestions need the Business plan (a new Free account includes the Business plan for its first 14 days). Workflow steps need the Pro plan or higher.
+**Plan.** Every plan can create, edit, import, archive and delete any number of playbooks, and single content plans work on every plan. The Free plan and the Pro plan can run one playbook at a time; the Business and Enterprise plans have no limit. A running playbook never pauses when a plan or a new Free account's first 14 days end, and it can always be finished (or stopped in the Marcora app). Playbook suggestions need the Business or Enterprise plan (a new Free account includes the Business plan for its first 14 days). Workflow steps need the Pro plan or higher.
 
 > **Mindset:** a plan is *intent*, Content is *output*. Creating a plan doesn't write anything — `produce_plan` does. Keep the two straight: `create_content` writes or saves a document now; `create_plan` records "we should write X" for later.
 

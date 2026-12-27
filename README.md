@@ -31,7 +31,7 @@ Marcora's MCP server enables AI clients to:
 - Generate marketing content from context and blueprints
 - Organize work with projects and collections
 - Browse and import community blueprints and templates
-- Plan content on the plans board and produce it, individually or from reusable playbooks (available on every plan; the Free plan and the Pro plan run one at a time, and the Business plan has no limit)
+- Plan content on the plans board and produce it, individually or from reusable playbooks (available on every plan; the Free plan and the Pro plan run one at a time, and the Business and Enterprise plans have no limit)
 - Automate recurring work with reusable, multi-step workflows (workflows come with the Pro plan and higher)
 - Share content externally and export to Word
 
