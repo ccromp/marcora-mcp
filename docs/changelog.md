@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-12-27 (Send confirmation, curator checks, solo wording)
+
+### Skill → v0.8.32 · Plugin → v1.3.32 · `server.json` stays v1.0.28
 
 ### Changed
 - **`create_external_share` asks in Marcora first:** when send confirmation is enabled (default), calling `create_external_share` returns `status: "awaiting_approval"` (or `"already_waiting"`), `link_url` (valid for 15 minutes outside workflows), and `share_link: null` without creating a link. Public share links always show the document's current text, and any unreleased Private material is named on the same confirmation card (`confirm_private_sources` is ignored while confirmation is on; the 5-minute token applies only when confirmation is off). Repeating the same call after approval returns `status: "handled"` with `share_link` for 15 minutes from when the link was made (`share_link: null` if creation could not be confirmed; check `get_share_link_activity` in list mode, or ask the user in Marcora if `tracking_locked: true`). `outputSchema` widens `share_link` to `string | null` and adds optional `status`, `request_id`, `link_url`, and `message`.
