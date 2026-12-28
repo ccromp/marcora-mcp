@@ -134,6 +134,14 @@ Neither error returns any context or the project's brief.
 - Add credits or upgrade through the link in the message, then retry.
 - Check what's left with `get_current_user_info` (`teams[].ai_credits_available`).
 
+### "Marcora needs you to confirm your email before it uses your credits."
+
+**Cause:** A new team must confirm an email address before it uses credits. A tool that spends them returns a tool error (`isError: true`) with a link to the confirmation page. Nothing is charged. Searching and reading your library still works. The same message can appear as `error_message` when you poll a run with `get_generation_status`.
+
+**Solutions:**
+- Open the link and confirm your email, then ask again. Only the account holder can do this; retrying before then returns the same message.
+- Teams on a paid plan, and teams with at least one confirmed member, are not asked.
+
 ### Changing a saved workflow's setup (`revision_conflict`, `unknown_entry`, `setup_required`, `unsupported_in_chatgpt`)
 
 **Cause** (all from `preview_competitor_watch_setup` / `setup_competitor_watch` with `workflow_id`; nothing is saved):
