@@ -63,7 +63,7 @@ The Marcora MCP server is hosted; the user's MCP client connects directly. You d
 | Publish a document to a connected app destination (Google Docs, Notion, etc.), update linked copies, or check publish status | `publish_content` | `references/share-and-export.md` |
 
 Also on demand:
-- **Two tools look like they both fit** (documents vs context items, briefs, editing vs the Content Assistant, refreshing web pages, search vs browse, teams) → `references/choosing-tools.md`.
+- **Two tools look like they both fit** (documents vs context items, briefs, editing vs the AI Assistant, refreshing web pages, search vs browse, teams) → `references/choosing-tools.md`.
 - **A precise definition** of an object, its relationships or lifecycle states → `references/object-model.md`.
 - **An error or an unexpected result** → `references/errors-and-edge-cases.md`.
 - **A call you are unsure about, or a convention you don't recognize** → `references/pitfalls-and-conventions.md`.
