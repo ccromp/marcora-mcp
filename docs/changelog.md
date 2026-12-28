@@ -2,6 +2,11 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased
+
+### Changed
+- **Marcora's assumptions reach the assistant:** when Marcora had to assume something in a new document, such as the country, `create_content` and `get_generation_status` list it in `assumptions` with `assumptions_instruction`. Each is also a comment on the document.
+
 ## 2026-12-27 (Send confirmation, curator checks, solo wording)
 
 ### Skill → v0.8.32 · Plugin → v1.3.32 · `server.json` stays v1.0.28

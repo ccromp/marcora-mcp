@@ -1950,6 +1950,8 @@ You must provide either `content` or `instructions` (not both).
 | `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
 | `open_context_questions` | array | Present only when Context Health has an open question on the context the document drew on, computed when the response is built. Shaped like `open_questions` on `get_relevant_context`. Tell the user and offer to resolve it with the Context Health tools |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `assumptions` | array | Present only when Marcora wrote the document from `instructions` without a blueprint and had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document. Tell the user. Absent when none |
+| `assumptions_instruction` | string | Present with `assumptions`: tells the assistant to pass each one on to the user |
 
 **Output (Multi-model or with a blueprint — asynchronous):**
 
@@ -2007,6 +2009,8 @@ The response always includes `status`, `generation_id`, and `flow_type` (plus `e
 | `content` | object \| null | `null` until the run completes (stays `null` for `document_update` flows). Shape depends on `flow_type` (below) |
 | `open_context_questions` | array | Present only on a completed `blueprint` or `document` flow when Context Health has an open question on the context the document drew on. Computed on each read, so a question resolved later drops out. Shaped like `open_questions` on `get_relevant_context` |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `assumptions` | array | Present only on a completed `blueprint` or `document` flow where Marcora had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document; resolved ones drop out. Tell the user. Absent when none |
+| `assumptions_instruction` | string | Present with `assumptions`: tells the assistant to pass each one on to the user |
 
 **`content` — document generation** (`flow_type` `blueprint` or `document`; `blueprint_id` appears only with a blueprint):
 
