@@ -903,7 +903,7 @@ Shows what changed in the app's file since a context item was brought in: reads 
 | `edited_in_marcora` | boolean | `true` when the item's text was edited in Marcora, so a refresh would replace those edits |
 | `source_modified_at` | integer \| null | When the app says the file last changed (epoch milliseconds) |
 
-Errors name the app (reconnect, no access any more, busy).
+Errors name the app (reconnect, no access anymore, busy).
 
 **Example prompts:**
 - "Has the pricing page changed in Notion since I imported it?"
@@ -936,7 +936,7 @@ Replaces a context item's text with the file's current text from the app it was 
 | `context_item_id` | string | The context item |
 | `outcome` | string | `refreshed` or `unchanged` |
 
-If the item was edited in Marcora since it was brought in, the call is refused with `source_edited_in_marcora` until `confirm_replace_edits: true`, because the refresh replaces those edits. Errors name the app (reconnect, no access any more, busy).
+If the item was edited in Marcora since it was brought in, the call is refused with `source_edited_in_marcora` until `confirm_replace_edits: true`, because the refresh replaces those edits. Errors name the app (reconnect, no access anymore, busy).
 
 **Example prompts:**
 - "Pull the latest version of that Notion page into Marcora"

@@ -48,7 +48,7 @@ Manage the connection afterwards by opening **Plugins** in Claude ([claude.ai/pl
 2. Enter a name and paste the Marcora connection URL (`https://mcp.marcora.ai`) into **MCP server URL**, then select **Continue**. Claude checks the server and moves to the next screen. Keep the sign-in settings Claude detects and select **Add** — Marcora doesn't need its own OAuth client ID or secret
 3. Select **Connect** next to Marcora, sign in to Marcora if asked, and select **Allow** on Marcora's authorization screen
 
-Then carry on from step 3 above. Note that Free Claude accounts are limited to one custom connector; connecting from the directory does not use that slot.
+Then continue from step 3 above. Note that Free Claude accounts are limited to one custom connector; connecting from the directory does not use that slot.
 
 ### ChatGPT
 
