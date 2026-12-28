@@ -2,6 +2,11 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased
+
+### Added
+- **Choose what a share link's page shows:** `create_external_share` takes five optional inputs, `show_name`, `show_title`, `button_mode`, `button_text` and `button_url`, so a link can be made without the sharer's name, with or without their job title, and with a chosen button. Without them a link follows the user's own default. When send confirmation is enabled, the card shows what the page will have. Changing a link later is done in the Marcora app.
+
 ## 2026-12-27 (Send confirmation, curator checks, solo wording)
 
 ### Skill → v0.8.32 · Plugin → v1.3.32 · `server.json` stays v1.0.28

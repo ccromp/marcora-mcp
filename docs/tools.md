@@ -2328,7 +2328,7 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 
 ### `create_external_share`
 
-Creates a public share link for content, with optional expiration and optional recipient details (`recipient_name`, `recipient_email`). Accessible by anyone without a Marcora account, and always shows the current text. When send confirmation is enabled (default), it asks the user to confirm in Marcora first: it returns `status: "awaiting_approval"` (or `"already_waiting"`), `link_url` (share verbatim to confirm; available for 15 minutes outside workflows), and `share_link: null` without creating a link — do not retry or try another way. Any unreleased Private material is named on that same confirmation card. After the user confirms, repeat the same call to get `share_link`: for 15 minutes from when the link was made (not from when `link_url` was sent), repeating returns `status: "handled"` with the link in `share_link`. If Marcora could not confirm whether the link was created, a repeat returns `status: "handled"` with `share_link: null`; check `get_share_link_activity` (list mode) instead of creating another (if `tracking_locked: true`, have the user find the link in Marcora). After a decline, failure, or expiry — or more than 15 minutes after the link was made — repeating the call raises a new approval request, so don't repeat unless the user asks again (for an older link, check `get_share_link_activity` in list mode; if `tracking_locked: true`, have the user find the link in Marcora). Documents marked Internal only cannot be shared outside the workspace.
+Creates a public share link for content, with optional expiration and optional recipient details (`recipient_name`, `recipient_email`). Accessible by anyone without a Marcora account, and always shows the current text. The page can show the sharer's name, job title and one button; anything left unsaid follows the user's own default, and the Marcora confirmation card shows what the page will have. With `show_name: false` the job title, photo, LinkedIn link and default button are left off too (a button set with `button_mode: "own"` stays). These choices are set when the link is made; changing a link later, or saving a default, is done in the Marcora app. When send confirmation is enabled (default), it asks the user to confirm in Marcora first: it returns `status: "awaiting_approval"` (or `"already_waiting"`), `link_url` (share verbatim to confirm; available for 15 minutes outside workflows), and `share_link: null` without creating a link — do not retry or try another way. Any unreleased Private material is named on that same confirmation card. After the user confirms, repeat the same call, with the same name, title and button choices, to get `share_link`: for 15 minutes from when the link was made (not from when `link_url` was sent), repeating returns `status: "handled"` with the link in `share_link`. If Marcora could not confirm whether the link was created, a repeat returns `status: "handled"` with `share_link: null`; check `get_share_link_activity` (list mode) instead of creating another (if `tracking_locked: true`, have the user find the link in Marcora). After a decline, failure, or expiry — or more than 15 minutes after the link was made — repeating the call raises a new approval request, so don't repeat unless the user asks again (for an older link, check `get_share_link_activity` in list mode; if `tracking_locked: true`, have the user find the link in Marcora). Documents marked Internal only cannot be shared outside the workspace.
 
 **Parameters:**
 
@@ -2340,6 +2340,11 @@ Creates a public share link for content, with optional expiration and optional r
 | `confirm_private_sources` | string | No | Used only when send confirmation is off. When send confirmation is on, this parameter is ignored because Private material is named and confirmed on the Marcora approval card (no 5-minute token). When off, pass only after the user agrees, with the 5-minute token from a refused external share of a document built from Private material. |
 | `recipient_name` | string \| null | No | Optional recipient name (trimmed, max 200 characters; `null` or `""` omits) |
 | `recipient_email` | string \| null | No | Optional recipient email (trimmed, lowercased, validated, max 320 characters; `null` or `""` omits) |
+| `show_name` | boolean | No | Whether the page shows the sharer's name. `false` leaves it off, with their job title, photo, LinkedIn link and default button. Omit to follow their default |
+| `show_title` | boolean | No | Whether the page shows their job title. Omit to follow their default. `true` is refused when their profile has no job title |
+| `button_mode` | string | No | `"own"` (a button for this link; needs `button_text` and `button_url`), `"none"`, or `"default"` (their default button) |
+| `button_text` | string | No | Button text, at most 30 characters. Only with `button_mode: "own"` |
+| `button_url` | string | No | Full `https://` web address the button opens. Only with `button_mode: "own"` |
 
 **Output:**
 
@@ -2356,6 +2361,8 @@ Creates a public share link for content, with optional expiration and optional r
 **Example prompts:**
 - "Create a share link for my latest blog post"
 - "Share this document with Jane Buyer (jane@acme.com) expiring in 7 days"
+- "Make a share link for this one-pager without my name"
+- "Share this with a 'Book a demo' button that goes to https://acme.com/demo"
 
 ---
 
