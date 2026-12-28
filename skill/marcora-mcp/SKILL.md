@@ -63,7 +63,7 @@ The Marcora MCP server is hosted; the user's MCP client connects directly. You d
 | Publish a document to a connected app destination (Google Docs, Notion, etc.), update linked copies, or check publish status | `publish_content` | `references/share-and-export.md` |
 
 Also on demand:
-- **Two tools look like they both fit** (documents vs context items, briefs, editing vs the Content Assistant, refreshing web pages, search vs browse, teams) → `references/choosing-tools.md`.
+- **Two tools look like they both fit** (documents vs context items, briefs, editing vs the AI Assistant, refreshing web pages, search vs browse, teams) → `references/choosing-tools.md`.
 - **A precise definition** of an object, its relationships or lifecycle states → `references/object-model.md`.
 - **An error or an unexpected result** → `references/errors-and-edge-cases.md`.
 - **A call you are unsure about, or a convention you don't recognize** → `references/pitfalls-and-conventions.md`.
@@ -75,7 +75,7 @@ Also on demand:
 Outside MCP clients cannot start or continue a Marcora agent thread. Before attempting a task below (or waiting for a refusal), tell the user that only the **Marcora agent** can do it — and that they can ask the Marcora agent in the **Marcora app** or in **Slack, Microsoft Teams, or Google Chat**:
 
 - **Agent memory** — explicitly asking Marcora to remember, recall, or forget something across conversations.
-- **Curating the Enablement Hub** — adding or removing documents, setting categories, toggling Internal only (which permanently revokes live outside share links after confirmation), creating/updating/reordering/deleting categories, adding starter sets, publishing a collection as a category, and managing sync exclusions. *(Curators only; outside clients can read/search published Hub documents with `find_enablement_documents`. Turning the Hub on/off, granting/revoking curators, and Prepare/Replace revisions happen in the Marcora web app.)*
+- **Curating Sales Enablement** — adding or removing documents, setting categories, toggling Internal only (which permanently revokes live outside share links after confirmation), creating/updating/reordering/deleting categories, adding starter sets, publishing a collection as a category, and managing sync exclusions. *(Curators only; outside clients can read/search published Sales Enablement documents with `find_enablement_documents`. Turning Sales Enablement on/off, granting/revoking curators, and Prepare/Replace revisions happen in the Marcora web app.)*
 - **Deleting items, and context history** — requesting deletion of content, context items, collections, projects, or workflows, or viewing and restoring context-item revision history. Archiving a project or workflow is **not** agent-only: use `update_project` / `update_workflow` with `status: "archived"`. Over MCP, only its creator can archive or restore an ordinary workflow; for a team workflow set up from a template, its owner or a team Admin can. *(Confirming a deletion or archive request uses the **Review changes** card in the Marcora web app.)*
 - **Built-in workflow templates** — browsing workflow templates, previewing or setting up a workflow from one, or saving an existing workflow as a template. Exception: MCP clients other than ChatGPT can list templates (`list_setup_workflow_templates`), build prefilled setup links for Competitor watch, AI search visibility, and ICP research (`get_competitor_watch_setup_link`, `get_ai_search_visibility_setup_link`, `get_icp_research_setup_link`), and edit any eligible saved template workflow where `editable_in_chat` is `true` (`preview_competitor_watch_setup` and `setup_competitor_watch` with `workflow_id`; see `references/workflows.md`). Saving a workflow as a template stays agent-only.
 - **Workflow team notes** — adding or listing workflow team notes. *(Withdrawing a note happens in the Marcora web app.)*
@@ -134,7 +134,7 @@ Surface the raw error to the user — don't silently retry. The common ones:
 - **`"Marcora is already updating this document."`** → another run holds the document; wait for it to finish, then retry once.
 - **`"You have reached your active project limit."`** → archive a project or upgrade.
 - **`"Finding not found."`** / **`"Nothing was applied. This document has private source history..."`** / **`"This check cannot use the document's private sources..."`** → grounding on private sources; follow the next step the message names (`references/errors-and-edge-cases.md`).
-- **`"Integrations are only available with a creator license..."`** (403) → `add_context` `import_from` and Webhooks need a creator or admin role; relay the message. (`find_app` works for any active team role.)
+- **`"You need the Creator role. Ask your admin to change your role to Creator."`** (403) → `add_context` `import_from` and Webhooks need a Creator or Admin role; relay the message. (`find_app` works for any active team role.)
 - **A plan or credits refusal** (a limit, not enough credits, or a feature that needs the Pro or Business plan) → relay Marcora's message as written; don't add upgrade advice of your own and don't retry.
 - **New Free accounts.** A new Free account includes the Business plan for its first 14 days — do not tell someone in those days that they don't have it.
 - **Quota / rate limits** → surface the message; don't retry in a tight loop.

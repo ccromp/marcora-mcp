@@ -26,9 +26,9 @@ Access is scoped to your Marcora account and the team specified on the call (`te
 
 - **Team role** — Your role (Admin, Creator [`editor`], Viewer, or Contributor [`collaborator`]) in that team determines what actions you can perform. Connected-app call imports (`add_context` `import_from`) and Webhooks require an active Creator or Admin role on the team (`find_app` works for any active team role); Contributors, paused members, and non-members are refused with 403.
 - **Visibility** — Content and collections can be `private` (creator-only) or `team` (team-visible; Contributors see only content documents in the projects they belong to, plus their own)
-- **Read/write** — Active team members can read team-visible data within their role and project scope (for Contributors, `list_content`, `get_content`, and `ask_content_assistant` cover only documents in their own projects, plus their own). Write operations (creating content, adding context) respect your team role and visibility settings
+- **Read/write** — Active team members can read team-visible data within their role and project scope (for Contributors, `list_content` and `ask_content_assistant` cover only documents in their own projects, plus their own; `get_content` and `update_content` require an active Admin or Creator role). Write operations (creating content, adding context) respect your team role and visibility settings
 
-The MCP server enforces the same permission rules as the Marcora web application. There are no additional scopes or permissions specific to the MCP connection.
+The MCP server enforces the same or stricter permission rules than the Marcora web application (for example, Contributors can open a document page in the web app, while `get_content` and `update_content` over MCP require an active Admin or Creator role). There are no additional scopes or permissions specific to the MCP connection.
 
 ## Credential Management
 
