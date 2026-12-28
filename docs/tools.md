@@ -1215,8 +1215,9 @@ Answer an open Context Health question finding (`decision: "ask"`) by UUID, appl
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `finding_id` | string (uuid) | Yes | UUID of the open question finding (from `list_ci_findings({ bucket: "questions" })`) |
-| `choice` | string | Yes | One of: `apply` (apply Marcora's proposed fix), `edit` (apply custom wording/instructions in `text`), `leave_out` (close without changing the document or context item), `library_right`, `this_right`, or `both_right` (resolve a conflict by declaring which source is right) |
+| `choice` | string | Yes | One of: `apply` (apply Marcora's proposed fix), `edit` (apply custom wording/instructions in `text`), `leave_out` (close without changing the document or context item), `library_right`, `this_right`, or `both_right` (resolve a conflict by declaring which source is right). When three or more cited documents disagree, `library_right` is refused if two or more other documents have different quotes; pass `choice: "this_right"` with `right_source_id` instead |
 | `text` | string | Conditional | Required when `choice` is `edit`: custom replacement wording or edit instructions |
+| `right_source_id` | string | No | With `choice: "this_right"` only (refused with any other choice). The `question.sides[].source_id` (from `list_ci_findings` with `finding_id`) of the cited document that is right; every other cited document that can be edited here is brought to agree with it. A UUID for a context item or a numeric string for a Brand Foundation part (not restricted to UUID format). When every other document already agrees, nothing is edited and `can_undo` is `false`. After a private read in this session, on an account with other people, `text` and `right_source_id` are refused when the answer would change the Brand Foundation: the user answers in the app |
 
 **Output:**
 
@@ -1225,12 +1226,13 @@ The updated presented finding object (`id`, `status`, `decision`, `clear_reason`
 **Authorization:** requires **Admin or Creator** role, all cited evidence readable, and write access to the target context item (not Enablement-curated for non-curators).
 
 **Errors:**
-- **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, or finding unreadable.
-- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable`, `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or `finding_redeciding` (the question is being decided again, for example because its cited text changed; nothing was written, so list open questions again later, where it may return reworded or not at all).
+- **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, non-string `right_source_id`, `right_source_id` sent with any choice other than `this_right`, or finding unreadable.
+- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable` (including when `right_source_id` is not cited, deleted, unreadable, used on a gap question, or no other cited document can be edited here, or when `library_right` is sent while two or more other cited documents disagree), `private_session_read` (after a private read on an account with other people, when `text` or `right_source_id` would change the Brand Foundation), `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or `finding_redeciding` (the question is being decided again, for example because its cited text changed; nothing was written, so list open questions again later, where it may return reworded or not at all).
 
 **Example prompts:**
 - "Apply Marcora's suggested fix for that question"
 - "Answer that finding with custom wording: ..."
+- "Resolve that conflict — the Pricing sheet (`source_id`) is the one that's right"
 - "Resolve that conflict — both our library and this source are right"
 
 ---

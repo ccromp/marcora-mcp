@@ -5,6 +5,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 ## Unreleased
 
 ### Changed
+- **`answer_finding_question` accepts optional `right_source_id` (with `this_right` only):** when three or more cited documents disagree, pass `choice: "this_right"` and `right_source_id` set to the `question.sides[].source_id` (from `list_ci_findings` with `finding_id`; a UUID for a context item or a numeric string for a Brand Foundation part) of the document that is right. Every other cited document that can be edited here is brought to agree with it; if every other document already agrees, nothing is edited and `can_undo` is `false`. **Compatibility change:** `library_right` is now refused (409 `answer_not_applicable`) when two or more other cited documents have different quotes; pass `this_right` with `right_source_id` instead. After a private read in this session on an account with other people, `right_source_id` (like `text`) is refused when the answer would change the Brand Foundation.
 - **Marcora's assumptions reach the assistant:** when Marcora had to assume something in a new document, such as the country, `create_content` and `get_generation_status` list it in `assumptions` with `assumptions_instruction`. Each is also a comment on the document.
 
 ## 2026-12-27 (Send confirmation, curator checks, solo wording)
