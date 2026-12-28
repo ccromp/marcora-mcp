@@ -2645,7 +2645,7 @@ Plans are units of content intent — a titled, assignable record that captures 
 
 **Stage lifecycle:** `Suggested` → `Accepted` → `In_Process` → `Complete` (or `Dismissed` from any stage except `Dismissed`). There is no delete tool — dismiss a plan with `update_plan` `target_stage: "Dismissed"`.
 
-> **Plan.** Every plan can create, edit, import, archive and delete any number of playbooks, and single content plans work on every plan. The Free plan and the Pro plan can run one playbook at a time; the Business and Enterprise plans have no limit. A running playbook never pauses when a plan or a new Free account's first 14 days end, and it can always be finished (or stopped in the Marcora app). Playbook suggestions need the Business or Enterprise plan (a new Free account includes the Business plan for its first 14 days). Workflow steps need the Pro plan or higher.
+> **Plan.** Every plan can create, edit, import, archive and delete any number of playbooks, and single content plans work on every plan. The Free plan and the Pro plan can run one playbook at a time; the Business and Enterprise plans have no limit. A running playbook stays running when a plan or a new Free account's first 14 days end, and it can always be finished (or stopped in the Marcora app). Automatic steps don't start while their owner's access is paused. Playbook suggestions need the Business or Enterprise plan (a new Free account includes the Business plan for its first 14 days). Workflow steps need the Pro plan or higher.
 
 **Visibility:** plans are `private` (creator-only) by default; assigning to another team member auto-promotes to `team`. Playbooks default to `team`, and `instantiate_playbook` inherits the playbook's visibility onto the plans it creates.
 
