@@ -136,6 +136,13 @@ By default returns all four elements. Pass `elements` to scope the response to a
 | `can_edit_profiles` | boolean | Present only when Style rules are on for the team: whether you may edit style profiles (`update_style_profile`) |
 | `writing_style_source` | string | Present only when Style rules are on for the team and `writing_style` is returned: `"house"` when from House style, `"profile"` when overridden by the resolved style profile |
 | `writing_examples_source` | string | Present only when Style rules are on for the team and `writing_examples` is returned: `"house"` when from House style, `"profile"` when overridden by the resolved style profile |
+| `brand_kit` | object | Read-only object with the team's logo and colors (`logo_url`, `logo_kind`, `logo_tone`, `colors`). Absent when the team has neither a logo nor a color (or if the brand kit cannot be read). Still included when `elements` is passed. See below |
+
+> **`brand_kit` object (read-only):** returns `{ logo_url, logo_kind, logo_tone, colors }`, or is omitted when the team has neither a logo nor a color. An Admin changes the logo and colors in **Team settings > Branding**.
+> - `logo_url` (`string | null`): absolute `http(s)` URL that opens without signing in.
+> - `logo_kind` (`"horizontal" | "icon" | null`): layout of the logo image.
+> - `logo_tone` (`"normal" | "darkened" | "mixed" | null`): `darkened` is a darkened copy for light backgrounds; `mixed` needs a dark plate behind it.
+> - `colors` (`{ main, second, accent }`): each value is uppercase `#RRGGBB` or `null`.
 
 > **Style rules.** Style rules are being rolled out team by team. Until they are switched on for a team, none of the style fields above appear and `project_id` / `profile_id` are ignored. When they are on, `writing_style` / `writing_examples` resolve to the selected profile's text (with `writing_style_source` / `writing_examples_source`), and `style_profile` carries the rules and terms to write by (dashes, spelling, numbers, never-use terms and more).
 
@@ -496,9 +503,9 @@ Looks up the apps Marcora offers to connect (for example Gong or Fathom), by nam
 
 ### `find_enablement_documents`
 
-Finds existing curated sales and marketing documents for someone to read, such as messaging briefs, battlecards, pricing guides and sales kits. The user need not mention the Enablement Hub. Read-only. Always listed; returns documents only when the team has the Sales Enablement Hub turned on (it comes with the Business plan). When it is off, the call still succeeds with `enabled: false`, a `message`, `learn_more_url` and `contact_url` (a team whose plan leaves it out gets it with the Business plan).
+Finds existing curated sales and marketing documents for someone to read, such as messaging briefs, battlecards, pricing guides and sales kits. The user need not mention Sales Enablement. Read-only. Always listed; returns documents only when the team has Sales Enablement turned on (it comes with the Business plan). When it is off, the call still succeeds with `enabled: false`, a `message`, `learn_more_url` and `contact_url` (a team whose plan leaves it out gets it with the Business plan).
 
-**When to use it:** when a user wants existing curated sales or marketing material to read (a messaging brief, a battlecard, a pricing guide, a sales kit), whether or not they mention the Enablement Hub. Do not use `list_content` to browse it. `list_context_items`, `get_context_item` and `get_relevant_context` also return an `enablement` object (`categories`, `internal_only`, `hub_url`) on items that are published Hub documents: give a person `enablement.hub_url` to read it (a sign-in workspace link, not a prospect link).
+**When to use it:** when a user wants existing curated sales or marketing material to read (a messaging brief, a battlecard, a pricing guide, a sales kit), whether or not they mention Sales Enablement. Do not use `list_content` to browse it. `list_context_items`, `get_context_item` and `get_relevant_context` also return an `enablement` object (`categories`, `internal_only`, `hub_url`) on items that are published Sales Enablement documents: give a person `enablement.hub_url` to read it (a sign-in workspace link, not a prospect link).
 
 **Parameters:**
 
@@ -506,28 +513,28 @@ Finds existing curated sales and marketing documents for someone to read, such a
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `query` | string | No | Search text, matched against document title, category name, meaning, category description and document body. Omit or leave blank to browse categories and their documents. |
-| `category_ids` | string[] | No | Enablement category UUIDs to filter by. Omit or pass `[]` to include all hub categories (and uncategorized hub documents when browsing). |
+| `category_ids` | string[] | No | Sales Enablement category UUIDs to filter by. Omit or pass `[]` to include all Sales Enablement categories (and uncategorized Sales Enablement documents when browsing). |
 | `limit` | integer | No | Maximum document entries to return, 1 to 50. Default 25. Bounds ranked documents in search mode, and total category placements plus uncategorized documents in browse mode (since a document appears under each of its categories). |
 
 **Output:**
 
 | Field | Type | Description |
 |---|---|---|
-| `enabled` | boolean | `true` when the team has the Sales Enablement Hub on. `false` means it is off: no documents are returned, and `message`, `learn_more_url` and `contact_url` explain how to get it |
+| `enabled` | boolean | `true` when the team has Sales Enablement on. `false` means it is off: no documents are returned, and `message`, `learn_more_url` and `contact_url` explain how to get it |
 | `message` / `learn_more_url` / `contact_url` | string | Present only when `enabled` is `false` |
 | `mode` | string | `"browse"` (no query) or `"search"` (ranked query match) |
-| `total_documents` | integer | Total matching published unique hub documents (before `limit`) |
+| `total_documents` | integer | Total matching published unique Sales Enablement documents (before `limit`) |
 | `has_more` | boolean | `true` when more matching documents or category placements exist beyond `limit` (there is no offset; narrow with `category_ids` or `query`) |
 | `note` | string | Present when `has_more` is `true`, reporting how many entries were returned and to narrow with `category_ids` or `query` |
-| `categories` | array | Enablement categories in display order (`id`, `name`, `description`, `position`, full `document_count`, and ordered `documents` in browse mode up to the remaining `limit` budget) |
-| `documents` | array | Ranked matching hub documents in search mode (empty in browse mode). Each has `id`, `title`, `categories[]`, `internal_only`, `link_url`, and `updated_at`. |
-| `uncategorized_documents` | array | Published hub documents with no category (included in browse mode when `category_ids` is omitted, up to the remaining `limit` budget) |
+| `categories` | array | Sales Enablement categories in display order (`id`, `name`, `description`, `position`, full `document_count`, and ordered `documents` in browse mode up to the remaining `limit` budget) |
+| `documents` | array | Ranked matching Sales Enablement documents in search mode (empty in browse mode). Each has `id`, `title`, `categories[]`, `internal_only`, `link_url`, and `updated_at`. |
+| `uncategorized_documents` | array | Published Sales Enablement documents with no category (included in browse mode when `category_ids` is omitted, up to the remaining `limit` budget) |
 
 Present each document's `link_url` character for character as returned, and call out `internal_only: true` documents so the user knows they cannot be shared outside the workspace. When `has_more` is `true`, narrow with `category_ids` or `query`.
 
 **Example prompts:**
-- "What battlecards do we have in the Enablement Hub?"
-- "Browse our Enablement Hub documents"
+- "What battlecards do we have in Sales Enablement?"
+- "Browse our Sales Enablement documents"
 
 ---
 
@@ -681,7 +688,7 @@ Both `collection_id` and `project_id` accept a JSON `null` — the tool's input 
 | `relevancy_processed_status` | string | RAG re-processing status (`unprocessed`, `provisional`, `complete`). Flips to `unprocessed` whenever name or content changes |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
 
-> **Curated Enablement material:** when Enablement is on and the item is curated in Enablement, non-curators receive `"Curated in Enablement · comment to suggest a change"` (403).
+> **Curated Sales Enablement material:** when Sales Enablement is on and the item is curated in Sales Enablement, non-curators receive `"Curated in Sales Enablement · comment to suggest a change"` (403).
 
 **Example prompts:**
 - "Rename that brand voice context item to 'Brand Voice v2'"
@@ -736,7 +743,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | URL to view this context item in the Marcora web app |
-| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
+| `enablement` | object | Present only on an item that is a published Sales Enablement document you can use: `categories` (array of `{id, name}`, the Sales Enablement categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in) |
 | `audience` | string | Present (`"only_me"`) only on a private source: a Private item, or an item filed in a private project (its other members may read it); other Team items omit it |
 | `call` | object | Call details (`date`, `kind`, `company`, `people`, `visibility`); present only on call items |
@@ -787,7 +794,7 @@ The IDs you pass here can come from `list_context_items`, `list_projects({ team_
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
-| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
+| `enablement` | object | Present only on an item that is a published Sales Enablement document you can use: `categories` (array of `{id, name}`, the Sales Enablement categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in) |
 | `category_label` | object | How Marcora uses this item: `category` (`company_authoritative`, `reference_material`, `guidance_only`, or `null`), `source` (`automatic`, `human`, `collection`, or `unknown`), `reason` (string \| `null`), `labeled_by` (`{ id, name }` \| `null`), `labeled_at` (epoch ms \| `null`), `collection` (`{ id, name }` \| `null`), and `collections_disagree` (boolean). Change it with `update_context_item_label` (or `update_collection_label` when `source` is `collection`) |
 
@@ -987,7 +994,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `only_these_collections` | boolean | No | Default `false`. When `true`, searches **strictly** the specified `collection_ids` and excludes the general Reference Library (requires non-empty positive integers in `collection_ids`; cannot be combined with `project_id` or `calls`) |
 | `dimension_option_ids` | array | No | Targeting option IDs that bias relevancy toward an audience / persona / industry / product / capability |
 | `context_rag_ids` | array | No | Previously returned chunk IDs to exclude (for pagination) |
-| `include_brand_foundation` | boolean | No | Default `true`: the response includes the team's Brand Foundation. Pass `false` on follow-up calls in the same conversation (and on pages after the first when paginating) so it isn't re-sent each time |
+| `include_brand_foundation` | boolean | No | Default `true`: the response includes the team's Brand Foundation (and read-only `brand_kit` when the team has a logo or color). Pass `false` on follow-up calls in the same conversation (and on pages after the first when paginating) so it isn't re-sent each time |
 | `include_only_me` | boolean | No | Leave unset: your own Private items are searched only while you are the only person on the account. `true` also searches your own Private items, including Private calls, and items and calls filed in private projects you can read, including those created by other project members; never another member's Private items. `false` leaves them out |
 | `calls` | object | No | Also search the team's calls: `{ date_from, date_to, kinds, companies }`, every field optional (dates `YYYY-MM-DD` or ISO 8601; `kinds` from `customer`, `external`, `team_meeting`, `one_on_one`, `recorded`; `companies` match the whole company name ignoring case and spaces, and empty or non-text values are refused; `{}` is every call you may use). Each call carries its date, kind and company in its heading. With others on the account only Team calls outside private projects come back by default, never a teammate's Private call; `include_only_me` adds your own Private calls and calls filed in private projects you can read. Cannot be combined with `only_these_collections: true` |
 | `include_project_brief` | boolean | No | Default `true`. When `project_id` is given, also returns that project's brief as a top-level `project_brief` block. Leave it `true` (or omit it) on the **first** call for a project in a conversation; set `false` on later calls for the same project so the brief isn't re-sent. Ignored when `project_id` is omitted |
@@ -1004,6 +1011,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `open_questions` | array | Present only when Context Health has an open question on the context returned (and on Brand Foundation, when it is included), deduplicated by `finding_id`. Each: An open-question object: `finding_id` (uuid), `kind` (`question` or `queued_fix`), `summary`, `conflicts_with` (the other cited items: `{source: "context_item", context_item_id, name}` or `{source: "brand_foundation", core_context_item_id, name}`), `apply_after` (`queued_fix` only, ms epoch) and `link_url` (the Context Health tab). Only findings whose every cited item you can read are shown. Tell the user the passages involved may conflict, and offer to resolve it with `list_ci_findings` then `answer_finding_question` (`question`) or `apply_finding_fix` / `update_ci_finding_status` (`queued_fix`); do not answer for them |
 | `open_questions_instruction` | string | Present with `open_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 | `style_profile` | object | Present only when Style rules are on for the team and the Brand Foundation is included: the resolved style profile (for `project_id` when given, otherwise House style) to write by. Absent otherwise. See [Style rules](#style-rules) |
+| `brand_kit` | object | Present only when `brand_foundation.included` is `true` and the team has a logo or color: read-only `{ logo_url, logo_kind, logo_tone, colors }` (same shape as [`get_brand_foundation`](#get_brand_foundation)). Absent otherwise |
 
 > The previous top-level `context_item_ids` field has been **removed** — each entry in `sources` carries its own `context_item_id`, and the union of every source's `context_rag_ids` equals the top-level `context_rag_ids`.
 
@@ -1040,6 +1048,15 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `writing_style_source` | string | Present only when Style rules are on for the team, Brand Foundation is included, and `writing_style` is present in `elements`: `"house"` or `"profile"` |
 | `writing_examples_source` | string | Present only when Style rules are on for the team, Brand Foundation is included, and `writing_examples` is present in `elements`: `"house"` or `"profile"` |
 
+**`brand_kit` object** (same read-only shape as [`get_brand_foundation`](#get_brand_foundation); present at the top level only when `brand_foundation.included` is `true` and the team has a logo or color, absent otherwise):
+
+| Field | Type | Description |
+|---|---|---|
+| `logo_url` | string \| null | Absolute `http(s)` URL that opens without signing in |
+| `logo_kind` | string \| null | `"horizontal"`, `"icon"`, or `null` |
+| `logo_tone` | string \| null | `"normal"`, `"darkened"` (for light backgrounds), `"mixed"` (needs a dark plate behind it), or `null` |
+| `colors` | object | `{ main, second, accent }`, each uppercase `#RRGGBB` or `null` |
+
 **`sources[]` — each entry:**
 
 | Field | Type | Description |
@@ -1056,7 +1073,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `collection_ids` | array (integer) | All accessible collection IDs the item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `collections` | array (`{id, name}`) | All accessible collections the item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project the item belongs to, if any |
-| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
+| `enablement` | object | Present only on an item that is a published Sales Enablement document you can use: `categories` (array of `{id, name}`, the Sales Enablement categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `last_updated` | string (date) \| null | Date of the item's last update, `YYYY-MM-DD` (`null` if never updated) |
 | `context_rag_ids` | array (uuid) | The chunk IDs in this response that came from this item |
 | `open_question` | object | Present only when this item has an open Context Health question: the most severe one, shaped as in `open_questions` (without this item in `conflicts_with`) |
@@ -1215,22 +1232,24 @@ Answer an open Context Health question finding (`decision: "ask"`) by UUID, appl
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `finding_id` | string (uuid) | Yes | UUID of the open question finding (from `list_ci_findings({ bucket: "questions" })`) |
-| `choice` | string | Yes | One of: `apply` (apply Marcora's proposed fix), `edit` (apply custom wording/instructions in `text`), `leave_out` (close without changing the document or context item), `library_right`, `this_right`, or `both_right` (resolve a conflict by declaring which source is right) |
+| `choice` | string | Yes | One of: `apply` (apply Marcora's proposed fix), `edit` (apply custom wording/instructions in `text`), `leave_out` (close without changing the document or context item), `library_right`, `this_right`, or `both_right` (resolve a conflict by declaring which source is right). When three or more cited documents disagree, `library_right` is refused if two or more other documents have different quotes; pass `choice: "this_right"` with `right_source_id` instead |
 | `text` | string | Conditional | Required when `choice` is `edit`: custom replacement wording or edit instructions |
+| `right_source_id` | string | No | With `choice: "this_right"` only (refused with any other choice). The `question.sides[].source_id` (from `list_ci_findings` with `finding_id`) of the cited document that is right; every other cited document that can be edited here is brought to agree with it. A UUID for a context item or a numeric string for a Brand Foundation part (not restricted to UUID format). When every other document already agrees, nothing is edited and `can_undo` is `false`. After a private read in this session, on an account with other people, `text` and `right_source_id` are refused when the answer would change the Brand Foundation: the user answers in the app |
 
 **Output:**
 
 The updated presented finding object (`id`, `status`, `decision`, `clear_reason`, `applied_at`, `applied_by_marcora`, `can_undo`, `target`, `link_url`, `resolved_at`, `resolved_by`).
 
-**Authorization:** requires **Admin or Creator** role, all cited evidence readable, and write access to the target context item (not Enablement-curated for non-curators).
+**Authorization:** requires **Admin or Creator** role, all cited evidence readable, and write access to the target context item (not Sales Enablement-curated for non-curators).
 
 **Errors:**
-- **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, or finding unreadable.
-- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable`, `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or `finding_redeciding` (the question is being decided again, for example because its cited text changed; nothing was written, so list open questions again later, where it may return reworded or not at all).
+- **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, non-string `right_source_id`, `right_source_id` sent with any choice other than `this_right`, or finding unreadable.
+- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable` (including when `right_source_id` is not cited, deleted, unreadable, used on a gap question, or no other cited document can be edited here, or when `library_right` is sent while two or more other cited documents disagree), `private_session_read` (after a private read on an account with other people, when `text` or `right_source_id` would change the Brand Foundation), `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or `finding_redeciding` (the question is being decided again, for example because its cited text changed; nothing was written, so list open questions again later, where it may return reworded or not at all).
 
 **Example prompts:**
 - "Apply Marcora's suggested fix for that question"
 - "Answer that finding with custom wording: ..."
+- "Resolve that conflict — the Pricing sheet (`source_id`) is the one that's right"
 - "Resolve that conflict — both our library and this source are right"
 
 ---
@@ -1432,7 +1451,7 @@ You never compose the fix yourself. Every finding already stores its recommended
 - **Finding not found.** — per finding, in `errors[]`: a `finding_id` that is unknown or whose evidence you cannot read. That finding is skipped; the others still run.
 - **Marcora is already updating this document.** — per finding, in `errors[]`: another run on that document is still in progress. Wait for it to finish, then retry those findings.
 - **Nothing was applied. This document has private source history** (an `isError` result) — a fix on such a document cannot update a context item in your reference library. The message names the next step that will work: call again with the same `finding_ids` and without `context_item_overrides` when that fixes the document itself; otherwise revise the document with `update_content`, then re-check.
-- **"Curated in Enablement · comment to suggest a change"** (in `errors[]` for a target `content_document` or `context_item`, or 403) — when Enablement is on and the target is curated in Enablement, non-curators cannot apply fixes to it directly. Suggest the change via an Enablement comment instead.
+- **"Curated in Sales Enablement · comment to suggest a change"** (in `errors[]` for a target `content_document` or `context_item`, or 403) — when Sales Enablement is on and the target is curated in Sales Enablement, non-curators cannot apply fixes to it directly. Suggest the change via a Sales Enablement comment instead.
 
 **Example prompts:**
 - "Fix the pricing conflict it found"
@@ -1950,6 +1969,8 @@ You must provide either `content` or `instructions` (not both).
 | `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
 | `open_context_questions` | array | Present only when Context Health has an open question on the context the document drew on, computed when the response is built. Shaped like `open_questions` on `get_relevant_context`. Tell the user and offer to resolve it with the Context Health tools |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `assumptions` | array | Present only when Marcora wrote the document from `instructions` without a blueprint and had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document. Tell the user. Absent when none |
+| `assumptions_instruction` | string | Present with `assumptions`: tells the assistant to pass each one on to the user |
 
 **Output (Multi-model or with a blueprint — asynchronous):**
 
@@ -2007,6 +2028,8 @@ The response always includes `status`, `generation_id`, and `flow_type` (plus `e
 | `content` | object \| null | `null` until the run completes (stays `null` for `document_update` flows). Shape depends on `flow_type` (below) |
 | `open_context_questions` | array | Present only on a completed `blueprint` or `document` flow when Context Health has an open question on the context the document drew on. Computed on each read, so a question resolved later drops out. Shaped like `open_questions` on `get_relevant_context` |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `assumptions` | array | Present only on a completed `blueprint` or `document` flow where Marcora had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document; resolved ones drop out. Tell the user. Absent when none |
+| `assumptions_instruction` | string | Present with `assumptions`: tells the assistant to pass each one on to the user |
 
 **`content` — document generation** (`flow_type` `blueprint` or `document`; `blueprint_id` appears only with a blueprint):
 
@@ -2189,7 +2212,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 - `notfound` — `content_id` doesn't match any content document
 - `inputerror` — no mutable field supplied; invalid `category_id`; invalid `project_id`; or the document is a non-editable document type (e.g. a context-item editor document, which is managed by a separate sync flow)
 - `accessdenied` — you don't have write access to the document
-- `enablement_curated` (`"Curated in Enablement · comment to suggest a change"`) — when Enablement is on and the document is curated in Enablement, non-curators cannot edit it directly; suggest the change via an Enablement comment instead
+- `enablement_curated` (`"Curated in Sales Enablement · comment to suggest a change"`) — when Sales Enablement is on and the document is curated in Sales Enablement, non-curators cannot edit it directly; suggest the change via a Sales Enablement comment instead
 
 **Example prompts:**
 - "Mark my latest case study as ready"
@@ -2320,7 +2343,7 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 **Errors:**
 - `notfound` — `content_id` matches no content document
 - "Marcora is already updating this document." — another run on this document is still in progress. Wait for it to finish (poll `get_generation_status` if you have its `generation_id`), then retry. Do not retry in a tight loop.
-- `"Curated in Enablement · comment to suggest a change"` — when Enablement is on, the document is curated in Enablement, `chat_only_mode` is `false`, and the caller is not an Enablement curator. Read-only questions (`chat_only_mode: true`) remain allowed.
+- `"Curated in Sales Enablement · comment to suggest a change"` — when Sales Enablement is on, the document is curated in Sales Enablement, `chat_only_mode` is `false`, and the caller is not a Sales Enablement curator. Read-only questions (`chat_only_mode: true`) remain allowed.
 
 ---
 
@@ -2656,7 +2679,7 @@ Plans are units of content intent — a titled, assignable record that captures 
 
 **Stage lifecycle:** `Suggested` → `Accepted` → `In_Process` → `Complete` (or `Dismissed` from any stage except `Dismissed`). There is no delete tool — dismiss a plan with `update_plan` `target_stage: "Dismissed"`.
 
-> **Plan.** Playbooks come with the Business plan. Without it, existing playbooks, their runs and the steps of those runs can be read but not changed; single content plans work on every plan.
+> **Plan.** Every plan can create, edit, import, archive and delete any number of playbooks, and single content plans work on every plan. The Free plan and the Pro plan can run one playbook at a time; the Business and Enterprise plans have no limit. A running playbook stays running when a plan or a new Free account's first 14 days end, and it can always be finished (or stopped in the Marcora app). Automatic steps don't start while their owner's access is paused. Playbook suggestions need the Business or Enterprise plan (a new Free account includes the Business plan for its first 14 days). Workflow steps need the Pro plan or higher.
 
 **Visibility:** plans are `private` (creator-only) by default; assigning to another team member auto-promotes to `team`. Playbooks default to `team`, and `instantiate_playbook` inherits the playbook's visibility onto the plans it creates.
 

@@ -4,7 +4,7 @@ description: "Use this skill BEFORE calling any Marcora MCP tool (create_content
 license: MIT
 metadata:
   mcp-server: marcora
-  version: 0.8.32
+  version: 0.8.33
 ---
 
 # Marcora AI Workflows
@@ -63,7 +63,7 @@ The Marcora MCP server is hosted; the user's MCP client connects directly. You d
 | Publish a document to a connected app destination (Google Docs, Notion, etc.), update linked copies, or check publish status | `publish_content` | `references/share-and-export.md` |
 
 Also on demand:
-- **Two tools look like they both fit** (documents vs context items, briefs, editing vs the Content Assistant, refreshing web pages, search vs browse, teams) → `references/choosing-tools.md`.
+- **Two tools look like they both fit** (documents vs context items, briefs, editing vs the AI Assistant, refreshing web pages, search vs browse, teams) → `references/choosing-tools.md`.
 - **A precise definition** of an object, its relationships or lifecycle states → `references/object-model.md`.
 - **An error or an unexpected result** → `references/errors-and-edge-cases.md`.
 - **A call you are unsure about, or a convention you don't recognize** → `references/pitfalls-and-conventions.md`.
@@ -75,7 +75,7 @@ Also on demand:
 Outside MCP clients cannot start or continue a Marcora agent thread. Before attempting a task below (or waiting for a refusal), tell the user that only the **Marcora agent** can do it — and that they can ask the Marcora agent in the **Marcora app** or in **Slack, Microsoft Teams, or Google Chat**:
 
 - **Agent memory** — explicitly asking Marcora to remember, recall, or forget something across conversations.
-- **Curating the Enablement Hub** — adding or removing documents, setting categories, toggling Internal only (which permanently revokes live outside share links after confirmation), creating/updating/reordering/deleting categories, adding starter sets, publishing a collection as a category, and managing sync exclusions. *(Curators only; outside clients can read/search published Hub documents with `find_enablement_documents`. Turning the Hub on/off, granting/revoking curators, and Prepare/Replace revisions happen in the Marcora web app.)*
+- **Curating Sales Enablement** — adding or removing documents, setting categories, toggling Internal only (which permanently revokes live outside share links after confirmation), creating/updating/reordering/deleting categories, adding starter sets, publishing a collection as a category, and managing sync exclusions. *(Curators only; outside clients can read/search published Sales Enablement documents with `find_enablement_documents`. Turning Sales Enablement on/off, granting/revoking curators, and Prepare/Replace revisions happen in the Marcora web app.)*
 - **Deleting items, and context history** — requesting deletion of content, context items, collections, projects, or workflows, or viewing and restoring context-item revision history. Archiving a project or workflow is **not** agent-only: use `update_project` / `update_workflow` with `status: "archived"`. Over MCP, only its creator can archive or restore an ordinary workflow; for a team workflow set up from a template, its owner or a team Admin can. *(Confirming a deletion or archive request uses the **Review changes** card in the Marcora web app.)*
 - **Built-in workflow templates** — browsing workflow templates, previewing or setting up a workflow from one, or saving an existing workflow as a template. Exception: MCP clients other than ChatGPT can list templates (`list_setup_workflow_templates`), build prefilled setup links for Competitor watch, AI search visibility, and ICP research (`get_competitor_watch_setup_link`, `get_ai_search_visibility_setup_link`, `get_icp_research_setup_link`), and edit any eligible saved template workflow where `editable_in_chat` is `true` (`preview_competitor_watch_setup` and `setup_competitor_watch` with `workflow_id`; see `references/workflows.md`). Saving a workflow as a template stays agent-only.
 - **Workflow team notes** — adding or listing workflow team notes. *(Withdrawing a note happens in the Marcora web app.)*
@@ -115,6 +115,7 @@ Client-specific MCP limits (not agent-only): ChatGPT hides Marcora's workflow to
 - **State your plan in one sentence before any call that creates, changes or spends credits**, and confirm before actions the user didn't explicitly ask for.
 - **Don't create duplicates.** Attaching a document to a project is a link, not a copy (`update_content` with `project_id`; it replaces any existing project), and editing an item is `update_*`, not a second `add_*` / `create_*`. Inside the Marcora agent and workflow runs `update_content` isn't available: ask the user to attach it in the Marcora app. Check the list tools with a search or filter first when re-creating is possible.
 - **Write new content yourself; don't hand a plain "write X" to Marcora's generator.** Call `get_relevant_context` (MCP clients get the Brand Foundation by default; pass `include_brand_foundation=false` on later calls once you have it), write the piece, then save it with `create_content` `content` — that path stores your text verbatim and consults no context, so skipping the call gives an off-brand draft. Marcora's generator (`instructions`) is for three cases: the user asks Marcora to write it, a Blueprint is used, or a plan is being fulfilled; on that path don't pre-fetch, since it pulls Brand Foundation, the Reference Library and the project's context and brief itself. See `references/generate-content.md`.
+- **Pass on Marcora's assumptions.** If `create_content` or `get_generation_status` carries `assumptions`, tell the user each thing Marcora assumed (for example the country), and that each is a comment by Marcora on the document. Don't correct the document unless they ask.
 - **Flag open questions in context.** If a `get_relevant_context` result carries `open_questions` (or a source carries `open_question`), tell the user those passages may conflict before you rely on them, and end your reply by offering to resolve each one, showing its `link_url`. Don't answer a question on the user's behalf. `create_content` and `get_generation_status` carry the same signal as `open_context_questions`.
 - **Don't fetch a body you just generated** — hand over the link. Read with `get_content` only when you must answer a question about the body, feed an export, or read a truncated brief.
 - **Async work is silent unless you poll.** Blueprint-driven or Multi-model `create_content`, `produce_plan`, `create_blueprint`, `create_blueprint_draft`, `finalize_blueprint_draft`, `ask_content_assistant` and grounding fixes return a job id: poll its status tool (~every 30 s) and surface progress. Never re-call the starting tool to check progress. Quick generation (`instructions`, no blueprint) is sync but can take about 45 s to 3½ min — say so first and allow a long timeout.
@@ -134,7 +135,7 @@ Surface the raw error to the user — don't silently retry. The common ones:
 - **`"Marcora is already updating this document."`** → another run holds the document; wait for it to finish, then retry once.
 - **`"You have reached your active project limit."`** → archive a project or upgrade.
 - **`"Finding not found."`** / **`"Nothing was applied. This document has private source history..."`** / **`"This check cannot use the document's private sources..."`** → grounding on private sources; follow the next step the message names (`references/errors-and-edge-cases.md`).
-- **`"Integrations are only available with a creator license..."`** (403) → `add_context` `import_from` and Webhooks need a creator or admin role; relay the message. (`find_app` works for any active team role.)
+- **`"You need the Creator role. Ask your admin to change your role to Creator."`** (403) → `add_context` `import_from` and Webhooks need a Creator or Admin role; relay the message. (`find_app` works for any active team role.)
 - **A plan or credits refusal** (a limit, not enough credits, or a feature that needs the Pro or Business plan) → relay Marcora's message as written; don't add upgrade advice of your own and don't retry.
 - **New Free accounts.** A new Free account includes the Business plan for its first 14 days — do not tell someone in those days that they don't have it.
 - **Quota / rate limits** → surface the message; don't retry in a tight loop.

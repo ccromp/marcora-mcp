@@ -6,6 +6,21 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Added
 - **Choose what a share link's page shows:** `create_external_share` takes five optional inputs, `show_name`, `show_title`, `button_mode`, `button_text` and `button_url`, so a link can be made without the sharer's name, with or without their job title, and with a chosen button. Without them a link follows the user's own default. When send confirmation is enabled, the card shows what the page will have. Changing a link later is done in the Marcora app.
+- **Read-only `brand_kit` on `get_brand_foundation` and `get_relevant_context`:** returns `{ logo_url, logo_kind, logo_tone, colors }` (with `colors: { main, second, accent }` as `#RRGGBB` or `null`) when the team has a logo or brand color saved. It is absent when a team has neither (or if the brand kit cannot be read). `get_brand_foundation` still includes it when `elements` is passed; `get_relevant_context` includes it at the top level only when `brand_foundation.included` is `true`. `logo_url` opens without signing in; `logo_kind` is `"horizontal"`, `"icon"`, or `null`; `logo_tone` is `"normal"`, `"darkened"` (saved dark, for light backgrounds), `"mixed"` (needs a dark plate behind it), or `null`. Read-only; Admins change logo and colors in **Team settings > Branding**.
+
+### Changed
+- **`answer_finding_question` accepts optional `right_source_id` (with `this_right` only):** when three or more cited documents disagree, pass `choice: "this_right"` and `right_source_id` set to the `question.sides[].source_id` (from `list_ci_findings` with `finding_id`; a UUID for a context item or a numeric string for a Brand Foundation part) of the document that is right. Every other cited document that can be edited here is brought to agree with it; if every other document already agrees, nothing is edited and `can_undo` is `false`. **Compatibility change:** `library_right` is now refused (409 `answer_not_applicable`) when two or more other cited documents have different quotes; pass `this_right` with `right_source_id` instead. After a private read in this session on an account with other people, `right_source_id` (like `text`) is refused when the answer would change the Brand Foundation.
+- **Marcora's assumptions reach the assistant:** when Marcora had to assume something in a new document, such as the country, `create_content` and `get_generation_status` list it in `assumptions` with `assumptions_instruction`. Each is also a comment on the document.
+
+## 2026-12-28 (Running playbook limits, curator and Contributor wording, style profile approval, brand setup recipe, US English)
+
+### Skill → v0.8.33 · Plugin → v1.3.33 · `server.json` stays v1.0.28
+
+### Changed
+- **Playbook and running playbook plan limits:** playbooks are available on every plan; Free and Pro run one playbook at a time, and Business and Enterprise have no limit. Automatic steps pause when their owner's access is paused. Hidden steps in `get_cycle_generation` are omitted and quoted as `"another step"` in messages.
+- **Curator, Contributor, and role refusal wording:** added `answer_finding_question` to `library_curator_only` guidance on curated Reference Library teams; clarified Contributor MCP access (`list_content` and `ask_content_assistant` cover their own projects' documents, while `get_content` and `update_content` require an active Admin or Creator role); aligned the Creator role refusal quote (`"You need the Creator role. Ask your admin to change your role to Creator."`).
+- **Style profile approval and private Blueprints:** documented that `update_style_profile` shows an approval card in Marcora web chat and saves nothing until confirmed; noted private Blueprint handling on plan tools and URL/credit/refresh-limit refusals (`402 insufficient_credits`, `429 refresh_limit_reached`) on `add_context`, `update_context`, and `apply_finding_fix`.
+- **Naming and US English cleanup:** aligned Sales Enablement, AI Assistant, team (instead of workspace), Reference Library capitalization, brand setup recipe wording for private items and style profile voice, and US English (`continue` instead of `carry on`, `anymore` instead of `any more`).
 
 ## 2026-12-27 (Send confirmation, curator checks, solo wording)
 

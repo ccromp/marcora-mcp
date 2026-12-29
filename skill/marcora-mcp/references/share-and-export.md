@@ -23,7 +23,7 @@ Read this before creating an external share link or exporting a document to Word
 **Rules & Preconditions.**
 - Content must be `completed` — async generations need to finish first.
 - Anyone with the link can read it without a Marcora account, and it always shows the document's current text.
-- Documents marked **Internal only** cannot be shared outside the workspace (refused directly).
+- Documents marked **Internal only** cannot be shared outside the team (refused directly).
 - Any unreleased `only_me` material is listed on the same Marcora confirmation card (no 5-minute token while send confirmation is on); `confirm_private_sources` is ignored when confirmation is enabled. Only when send confirmation is off does the call return a 5-minute `confirm_private_sources` token — ask the user, and only if they agree repeat the call with that token.
 
 ---
