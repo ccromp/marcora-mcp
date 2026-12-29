@@ -16,6 +16,8 @@ Call it explicitly when:
 
 Returns structured JSON with per-element fields (`company_overview`, `brand_voice`, `writing_style`, `writing_examples`), plus a `link_url` that opens the Brand Foundation section in Marcora. Pass `elements` to scope the response; omit to return all four. Empty string is returned for any element the team has not filled out yet.
 
+**Brand kit (`brand_kit`, read-only).** When the team has a logo or brand color saved, the response also includes `brand_kit: { logo_url, logo_kind, logo_tone, colors: { main, second, accent } }` (even when `elements` is passed). It is absent when the team has neither (or if the brand kit cannot be read), so do not assume every team has one. `logo_url` opens without signing in; `logo_kind` is `"horizontal"`, `"icon"`, or `null`; `logo_tone` is `"normal"`, `"darkened"` (a darkened copy for light backgrounds), `"mixed"` (needs a dark plate behind it), or `null`; each color is uppercase `#RRGGBB` or `null`. There is no MCP tool to edit `brand_kit` — Admins change it in **Team settings > Branding**.
+
 ---
 
 ## Recipe H2 — Update a Brand Foundation element
