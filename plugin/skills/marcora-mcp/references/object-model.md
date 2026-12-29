@@ -32,7 +32,7 @@ These are Marcora's core nouns. Internalize them before calling any tool.
 
 - **Workflow** — A reusable, multi-step process the user can run on demand or on a schedule. Owns the workflow tools (`create_workflow`, `update_workflow`, `run_workflow`, `list_workflows`, `get_workflow_runs`). See `references/workflows.md` for the output-destination, scheduling, and dedup patterns.
 
-- **Content Plan** — A tracked content idea/intent on the plans board, moving through stages Suggested → Accepted → In_Process → Complete (or Dismissed). Created by `create_plan`, produced into a real Content document by `produce_plan`. **Private to its creator by default.** See `references/plans-and-playbooks.md`.
+- **Content Plan** — A tracked content idea/intent on the plans board, moving through stages Suggested → Accepted → In_Process → Complete (or Dismissed). Created by `create_plan`, produced into a real Content document by `produce_plan`. Interactive plans follow the person's default visibility (`private` or `team`); proactive/automated sources stay `private`. See `references/plans-and-playbooks.md`.
 
 - **Playbook** — A reusable, ordered template of content-plan items ("save a repeatable content sequence"). Instantiated into a batch of plans by `instantiate_playbook`, optionally anchored to a date. **Team-visible by default.** See `references/plans-and-playbooks.md`.
 

@@ -1955,6 +1955,8 @@ You must provide either `content` or `instructions` (not both).
 | `title` | string | Document title |
 | `link_url` | string | Direct URL to view in Marcora |
 | `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
+| `kept_private_because` | string | Present only when the person's default for new documents is Team and the document stayed `private` anyway: `private_source` or `private_project`. Tell the user why it stayed private |
+| `source_names` | string[] | Present with `kept_private_because: "private_source"`: readable names of the private sources or documents that kept the document private (empty if none are readable) |
 | `content_revision` | string | Version marker of the saved body. Pass it as `base_revision` on your first `update_content` with `content` |
 | `message` | string | Short confirmation (`"Saved. The body is not repeated here; use get_content to read it back."`). The markdown you passed is not echoed back |
 
@@ -1967,6 +1969,8 @@ You must provide either `content` or `instructions` (not both).
 | `content_id` | string | Unique identifier for use with `get_content` and share tools |
 | `link_url` | string | Direct URL to view in Marcora |
 | `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
+| `kept_private_because` | string | Present only when the person's default for new documents is Team and the document stayed `private` anyway: `private_source` or `private_project`. Tell the user why it stayed private |
+| `source_names` | string[] | Present with `kept_private_because: "private_source"`: readable names of the private sources or documents that kept the document private (empty if none are readable) |
 | `open_context_questions` | array | Present only when Context Health has an open question on the context the document drew on, computed when the response is built. Shaped like `open_questions` on `get_relevant_context`. Tell the user and offer to resolve it with the Context Health tools |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 | `assumptions` | array | Present only when Marcora wrote the document from `instructions` without a blueprint and had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document. Tell the user. Absent when none |
@@ -2028,6 +2032,9 @@ The response always includes `status`, `generation_id`, and `flow_type` (plus `e
 | `content` | object \| null | `null` until the run completes (stays `null` for `document_update` flows). Shape depends on `flow_type` (below) |
 | `open_context_questions` | array | Present only on a completed `blueprint` or `document` flow when Context Health has an open question on the context the document drew on. Computed on each read, so a question resolved later drops out. Shaped like `open_questions` on `get_relevant_context` |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `audience` | string | Present only on completed `blueprint` or `document` runs when the starting visibility outcome was recorded: `private` or `team`. Tell the user who can see it from this value; when absent, never assume |
+| `kept_private_because` | string | Present only when the person's default for new documents is Team and the finished document stayed `private` anyway: `private_source` or `private_project` |
+| `source_names` | string[] | Present with `kept_private_because: "private_source"`: readable names of the private sources or documents that kept the document private (empty if none are readable) |
 | `assumptions` | array | Present only on a completed `blueprint` or `document` flow where Marcora had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document; resolved ones drop out. Tell the user. Absent when none |
 | `assumptions_instruction` | string | Present with `assumptions`: tells the assistant to pass each one on to the user |
 
@@ -2681,7 +2688,7 @@ Plans are units of content intent — a titled, assignable record that captures 
 
 > **Plan.** Every plan can create, edit, import, archive and delete any number of playbooks, and single content plans work on every plan. The Free plan and the Pro plan can run one playbook at a time; the Business and Enterprise plans have no limit. A running playbook stays running when a plan or a new Free account's first 14 days end, and it can always be finished (or stopped in the Marcora app). Automatic steps don't start while their owner's access is paused. Playbook suggestions need the Business or Enterprise plan (a new Free account includes the Business plan for its first 14 days). Workflow steps need the Pro plan or higher.
 
-**Visibility:** plans are `private` (creator-only) by default; assigning to another team member auto-promotes to `team`. Playbooks default to `team`, and `instantiate_playbook` inherits the playbook's visibility onto the plans it creates.
+**Visibility:** when `visibility` is omitted, interactive plans (`cora_requested` / `user_added`) follow the person's default setting for new documents (`private` or `team`), while `cora_proactive`, `workflow`, `call`, and `playbook` plans stay `private`. Under a Team default, a private project or private source/document keeps the plan `private`. Assigning to another team member auto-promotes to `team`, even over an explicit `private` (and for automated sources), unless the plan has private sources, or (under a Team default with `visibility` omitted) a linked private document, or is in a private project with `visibility` omitted on `cora_requested` / `user_added` (stays `private`). Playbooks default to `team`, and `instantiate_playbook` inherits the playbook's visibility onto the plans it creates.
 
 **Workflow steps.** A playbook step can be `kind: "workflow"`: it runs one of your Marcora workflows once, on demand, and completes by itself when the run succeeds (it can't be completed or reopened by hand, 409). Playbook reads leave workflow steps out unless you pass `include_workflow_steps: true`. **ChatGPT never sees workflow steps:** the four step-workflow tools are hidden and refused there, `include_workflow_steps`, `workflow` fields and `kind: "workflow"` are removed from the playbook and plan tools, workflow steps are omitted from playbook and plan reads, and writes that try to add one are refused.
 
@@ -2809,10 +2816,10 @@ Create a new content plan in the specified team (`team_id`).
 | `source` | string | No | `user_added`, `cora_proactive`, `cora_requested`, `workflow`, or `playbook`. Default: `cora_requested`. Immutable after creation |
 | `source_metadata` | object | No | Contextual metadata (JSON). Immutable after creation |
 | `assigned_to` | integer | No | Integer user ID. Defaults to creator. Must be an enabled member of that team |
-| `visibility` | string | No | `private` (default) or `team`. Assigning to another member auto-promotes to `team` |
+| `visibility` | string | No | `private` or `team`. When omitted, follows the person's default for `cora_requested` / `user_added`, or `private` for `cora_proactive`, `workflow`, `call`, and `playbook`. Assigning to another member auto-promotes to `team`, even over an explicit `private` (and for automated sources), unless it has private sources, or (under a Team default with `visibility` omitted) a linked private document, or is in a private project with `visibility` omitted on `cora_requested` / `user_added` (stays `private`) |
 | `plan_uuid` | string (uuid) | No | Client-supplied UUIDv4 for optimistic creates. Server generates if omitted |
 
-**Output:** Full plan object (same fields as `get_plan`).
+**Output:** Full plan object (same fields as `get_plan`), plus `kept_private_because` (`private_source` or `private_project`) and `source_names` (with `private_source`) when a Team default kept the plan `private`.
 
 **Example prompts:**
 - "Create a plan to write a case study about our Acme deal"
