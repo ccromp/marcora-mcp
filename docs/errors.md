@@ -88,12 +88,12 @@ Neither error returns any context or the project's brief.
 - For `"Nothing was applied. This document has private source history..."`, follow the next step named in the message: call `apply_finding_fix` again with the same `finding_ids` and without `context_item_overrides` when that fixes the document itself; otherwise revise the document with `update_content`, then re-check.
 - For `"This check cannot use the document’s private sources..."`, only your own Private document built on private sources you can read (including a Private project's brief) can be checked privately over MCP (revise and re-check with `check_content_grounding` — `apply_finding_fix`, `list_ci_findings`, and `update_ci_finding_status` cannot use private-run finding IDs). When the check returns this refusal, relay it as returned (no Marcora link is included). If `content_id` + `content` needs private-source confirmation, nothing is saved or checked — ask the user, save with `update_content` (or `ask_content_assistant` in the Marcora agent), then call `check_content_grounding` with `content_id` alone.
 
-### "Curated in Enablement · comment to suggest a change"
+### "Curated in Sales Enablement · comment to suggest a change"
 
-**Cause:** While Enablement is turned on for a team, only Enablement curators (team Admins or members granted curator permission) can edit curated Enablement material. Non-curators receive this `403` (`isError: true`) refusal from `ask_content_assistant` (when `chat_only_mode` is `false`), `apply_finding_fix`, `answer_finding_question`, `undo_finding_fix`, `update_content`, `update_context`, and related edit/delete/restore paths when targeting a curated item or its linked document.
+**Cause:** While Sales Enablement is turned on for a team, only Sales Enablement curators (team Admins or members granted curator permission) can edit curated Sales Enablement material. Non-curators receive this `403` (`isError: true`) refusal from `ask_content_assistant` (when `chat_only_mode` is `false`), `apply_finding_fix`, `answer_finding_question`, `undo_finding_fix`, `update_content`, `update_context`, and related edit/delete/restore paths when targeting a curated item or its linked document.
 
 **Solutions:**
-- Relay the refusal to the user — do not retry or duplicate the material. Tell them they can comment on the document in the Marcora Enablement Hub to suggest a change, or ask an Enablement curator to make the edit.
+- Relay the refusal to the user — do not retry or duplicate the material. Tell them they can comment on the document in Sales Enablement to suggest a change, or ask a Sales Enablement curator to make the edit.
 - For `ask_content_assistant`, passing `chat_only_mode: true` still works for read-only questions without editing the document.
 
 ### "Only reference library curators can …" (`library_curator_only`)

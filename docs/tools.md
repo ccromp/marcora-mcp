@@ -496,9 +496,9 @@ Looks up the apps Marcora offers to connect (for example Gong or Fathom), by nam
 
 ### `find_enablement_documents`
 
-Finds existing curated sales and marketing documents for someone to read, such as messaging briefs, battlecards, pricing guides and sales kits. The user need not mention the Enablement Hub. Read-only. Always listed; returns documents only when the team has the Sales Enablement Hub turned on (it comes with the Business plan). When it is off, the call still succeeds with `enabled: false`, a `message`, `learn_more_url` and `contact_url` (a team whose plan leaves it out gets it with the Business plan).
+Finds existing curated sales and marketing documents for someone to read, such as messaging briefs, battlecards, pricing guides and sales kits. The user need not mention Sales Enablement. Read-only. Always listed; returns documents only when the team has Sales Enablement turned on (it comes with the Business plan). When it is off, the call still succeeds with `enabled: false`, a `message`, `learn_more_url` and `contact_url` (a team whose plan leaves it out gets it with the Business plan).
 
-**When to use it:** when a user wants existing curated sales or marketing material to read (a messaging brief, a battlecard, a pricing guide, a sales kit), whether or not they mention the Enablement Hub. Do not use `list_content` to browse it. `list_context_items`, `get_context_item` and `get_relevant_context` also return an `enablement` object (`categories`, `internal_only`, `hub_url`) on items that are published Hub documents: give a person `enablement.hub_url` to read it (a sign-in workspace link, not a prospect link).
+**When to use it:** when a user wants existing curated sales or marketing material to read (a messaging brief, a battlecard, a pricing guide, a sales kit), whether or not they mention Sales Enablement. Do not use `list_content` to browse it. `list_context_items`, `get_context_item` and `get_relevant_context` also return an `enablement` object (`categories`, `internal_only`, `hub_url`) on items that are published Sales Enablement documents: give a person `enablement.hub_url` to read it (a sign-in workspace link, not a prospect link).
 
 **Parameters:**
 
@@ -506,28 +506,28 @@ Finds existing curated sales and marketing documents for someone to read, such a
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `query` | string | No | Search text, matched against document title, category name, meaning, category description and document body. Omit or leave blank to browse categories and their documents. |
-| `category_ids` | string[] | No | Enablement category UUIDs to filter by. Omit or pass `[]` to include all hub categories (and uncategorized hub documents when browsing). |
+| `category_ids` | string[] | No | Sales Enablement category UUIDs to filter by. Omit or pass `[]` to include all Sales Enablement categories (and uncategorized Sales Enablement documents when browsing). |
 | `limit` | integer | No | Maximum document entries to return, 1 to 50. Default 25. Bounds ranked documents in search mode, and total category placements plus uncategorized documents in browse mode (since a document appears under each of its categories). |
 
 **Output:**
 
 | Field | Type | Description |
 |---|---|---|
-| `enabled` | boolean | `true` when the team has the Sales Enablement Hub on. `false` means it is off: no documents are returned, and `message`, `learn_more_url` and `contact_url` explain how to get it |
+| `enabled` | boolean | `true` when the team has Sales Enablement on. `false` means it is off: no documents are returned, and `message`, `learn_more_url` and `contact_url` explain how to get it |
 | `message` / `learn_more_url` / `contact_url` | string | Present only when `enabled` is `false` |
 | `mode` | string | `"browse"` (no query) or `"search"` (ranked query match) |
-| `total_documents` | integer | Total matching published unique hub documents (before `limit`) |
+| `total_documents` | integer | Total matching published unique Sales Enablement documents (before `limit`) |
 | `has_more` | boolean | `true` when more matching documents or category placements exist beyond `limit` (there is no offset; narrow with `category_ids` or `query`) |
 | `note` | string | Present when `has_more` is `true`, reporting how many entries were returned and to narrow with `category_ids` or `query` |
-| `categories` | array | Enablement categories in display order (`id`, `name`, `description`, `position`, full `document_count`, and ordered `documents` in browse mode up to the remaining `limit` budget) |
-| `documents` | array | Ranked matching hub documents in search mode (empty in browse mode). Each has `id`, `title`, `categories[]`, `internal_only`, `link_url`, and `updated_at`. |
-| `uncategorized_documents` | array | Published hub documents with no category (included in browse mode when `category_ids` is omitted, up to the remaining `limit` budget) |
+| `categories` | array | Sales Enablement categories in display order (`id`, `name`, `description`, `position`, full `document_count`, and ordered `documents` in browse mode up to the remaining `limit` budget) |
+| `documents` | array | Ranked matching Sales Enablement documents in search mode (empty in browse mode). Each has `id`, `title`, `categories[]`, `internal_only`, `link_url`, and `updated_at`. |
+| `uncategorized_documents` | array | Published Sales Enablement documents with no category (included in browse mode when `category_ids` is omitted, up to the remaining `limit` budget) |
 
 Present each document's `link_url` character for character as returned, and call out `internal_only: true` documents so the user knows they cannot be shared outside the workspace. When `has_more` is `true`, narrow with `category_ids` or `query`.
 
 **Example prompts:**
-- "What battlecards do we have in the Enablement Hub?"
-- "Browse our Enablement Hub documents"
+- "What battlecards do we have in Sales Enablement?"
+- "Browse our Sales Enablement documents"
 
 ---
 
@@ -681,7 +681,7 @@ Both `collection_id` and `project_id` accept a JSON `null` — the tool's input 
 | `relevancy_processed_status` | string | RAG re-processing status (`unprocessed`, `provisional`, `complete`). Flips to `unprocessed` whenever name or content changes |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
 
-> **Curated Enablement material:** when Enablement is on and the item is curated in Enablement, non-curators receive `"Curated in Enablement · comment to suggest a change"` (403).
+> **Curated Sales Enablement material:** when Sales Enablement is on and the item is curated in Sales Enablement, non-curators receive `"Curated in Sales Enablement · comment to suggest a change"` (403).
 
 **Example prompts:**
 - "Rename that brand voice context item to 'Brand Voice v2'"
@@ -736,7 +736,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | URL to view this context item in the Marcora web app |
-| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
+| `enablement` | object | Present only on an item that is a published Sales Enablement document you can use: `categories` (array of `{id, name}`, the Sales Enablement categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in) |
 | `audience` | string | Present (`"only_me"`) only on a private source: a Private item, or an item filed in a private project (its other members may read it); other Team items omit it |
 | `call` | object | Call details (`date`, `kind`, `company`, `people`, `visibility`); present only on call items |
@@ -787,7 +787,7 @@ The IDs you pass here can come from `list_context_items`, `list_projects({ team_
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
-| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
+| `enablement` | object | Present only on an item that is a published Sales Enablement document you can use: `categories` (array of `{id, name}`, the Sales Enablement categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in) |
 | `category_label` | object | How Marcora uses this item: `category` (`company_authoritative`, `reference_material`, `guidance_only`, or `null`), `source` (`automatic`, `human`, `collection`, or `unknown`), `reason` (string \| `null`), `labeled_by` (`{ id, name }` \| `null`), `labeled_at` (epoch ms \| `null`), `collection` (`{ id, name }` \| `null`), and `collections_disagree` (boolean). Change it with `update_context_item_label` (or `update_collection_label` when `source` is `collection`) |
 
@@ -1056,7 +1056,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `collection_ids` | array (integer) | All accessible collection IDs the item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `collections` | array (`{id, name}`) | All accessible collections the item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project the item belongs to, if any |
-| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
+| `enablement` | object | Present only on an item that is a published Sales Enablement document you can use: `categories` (array of `{id, name}`, the Sales Enablement categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `last_updated` | string (date) \| null | Date of the item's last update, `YYYY-MM-DD` (`null` if never updated) |
 | `context_rag_ids` | array (uuid) | The chunk IDs in this response that came from this item |
 | `open_question` | object | Present only when this item has an open Context Health question: the most severe one, shaped as in `open_questions` (without this item in `conflicts_with`) |
@@ -1223,7 +1223,7 @@ Answer an open Context Health question finding (`decision: "ask"`) by UUID, appl
 
 The updated presented finding object (`id`, `status`, `decision`, `clear_reason`, `applied_at`, `applied_by_marcora`, `can_undo`, `target`, `link_url`, `resolved_at`, `resolved_by`).
 
-**Authorization:** requires **Admin or Creator** role, all cited evidence readable, and write access to the target context item (not Enablement-curated for non-curators).
+**Authorization:** requires **Admin or Creator** role, all cited evidence readable, and write access to the target context item (not Sales Enablement-curated for non-curators).
 
 **Errors:**
 - **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, non-string `right_source_id`, `right_source_id` sent with any choice other than `this_right`, or finding unreadable.
@@ -1434,7 +1434,7 @@ You never compose the fix yourself. Every finding already stores its recommended
 - **Finding not found.** — per finding, in `errors[]`: a `finding_id` that is unknown or whose evidence you cannot read. That finding is skipped; the others still run.
 - **Marcora is already updating this document.** — per finding, in `errors[]`: another run on that document is still in progress. Wait for it to finish, then retry those findings.
 - **Nothing was applied. This document has private source history** (an `isError` result) — a fix on such a document cannot update a context item in your reference library. The message names the next step that will work: call again with the same `finding_ids` and without `context_item_overrides` when that fixes the document itself; otherwise revise the document with `update_content`, then re-check.
-- **"Curated in Enablement · comment to suggest a change"** (in `errors[]` for a target `content_document` or `context_item`, or 403) — when Enablement is on and the target is curated in Enablement, non-curators cannot apply fixes to it directly. Suggest the change via an Enablement comment instead.
+- **"Curated in Sales Enablement · comment to suggest a change"** (in `errors[]` for a target `content_document` or `context_item`, or 403) — when Sales Enablement is on and the target is curated in Sales Enablement, non-curators cannot apply fixes to it directly. Suggest the change via a Sales Enablement comment instead.
 
 **Example prompts:**
 - "Fix the pricing conflict it found"
@@ -2195,7 +2195,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 - `notfound` — `content_id` doesn't match any content document
 - `inputerror` — no mutable field supplied; invalid `category_id`; invalid `project_id`; or the document is a non-editable document type (e.g. a context-item editor document, which is managed by a separate sync flow)
 - `accessdenied` — you don't have write access to the document
-- `enablement_curated` (`"Curated in Enablement · comment to suggest a change"`) — when Enablement is on and the document is curated in Enablement, non-curators cannot edit it directly; suggest the change via an Enablement comment instead
+- `enablement_curated` (`"Curated in Sales Enablement · comment to suggest a change"`) — when Sales Enablement is on and the document is curated in Sales Enablement, non-curators cannot edit it directly; suggest the change via a Sales Enablement comment instead
 
 **Example prompts:**
 - "Mark my latest case study as ready"
@@ -2326,7 +2326,7 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 **Errors:**
 - `notfound` — `content_id` matches no content document
 - "Marcora is already updating this document." — another run on this document is still in progress. Wait for it to finish (poll `get_generation_status` if you have its `generation_id`), then retry. Do not retry in a tight loop.
-- `"Curated in Enablement · comment to suggest a change"` — when Enablement is on, the document is curated in Enablement, `chat_only_mode` is `false`, and the caller is not an Enablement curator. Read-only questions (`chat_only_mode: true`) remain allowed.
+- `"Curated in Sales Enablement · comment to suggest a change"` — when Sales Enablement is on, the document is curated in Sales Enablement, `chat_only_mode` is `false`, and the caller is not a Sales Enablement curator. Read-only questions (`chat_only_mode: true`) remain allowed.
 
 ---
 
