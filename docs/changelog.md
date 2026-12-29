@@ -4,13 +4,21 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ## Unreleased
 
+### Changed
+- **`answer_finding_question` accepts optional `right_source_id` (with `this_right` only):** when three or more cited documents disagree, pass `choice: "this_right"` and `right_source_id` set to the `question.sides[].source_id` (from `list_ci_findings` with `finding_id`; a UUID for a context item or a numeric string for a Brand Foundation part) of the document that is right. Every other cited document that can be edited here is brought to agree with it; if every other document already agrees, nothing is edited and `can_undo` is `false`. **Compatibility change:** `library_right` is now refused (409 `answer_not_applicable`) when two or more other cited documents have different quotes; pass `this_right` with `right_source_id` instead. After a private read in this session on an account with other people, `right_source_id` (like `text`) is refused when the answer would change the Brand Foundation.
+
+## 2026-12-29 (Share link page choices, assumptions in replies, email confirmation refusal, brand_kit, Sales Enablement naming)
+
+### Skill → v0.8.34 · Plugin → v1.3.34 · `server.json` stays v1.0.28
+
 ### Added
 - **Choose what a share link's page shows:** `create_external_share` takes five optional inputs, `show_name`, `show_title`, `button_mode`, `button_text` and `button_url`, so a link can be made without the sharer's name, with or without their job title, and with a chosen button. Without them a link follows the user's own default. When send confirmation is enabled, the card shows what the page will have. Changing a link later is done in the Marcora app.
 - **Read-only `brand_kit` on `get_brand_foundation` and `get_relevant_context`:** returns `{ logo_url, logo_kind, logo_tone, colors }` (with `colors: { main, second, accent }` as `#RRGGBB` or `null`) when the team has a logo or brand color saved. It is absent when a team has neither (or if the brand kit cannot be read). `get_brand_foundation` still includes it when `elements` is passed; `get_relevant_context` includes it at the top level only when `brand_foundation.included` is `true`. `logo_url` opens without signing in; `logo_kind` is `"horizontal"`, `"icon"`, or `null`; `logo_tone` is `"normal"`, `"darkened"` (saved dark, for light backgrounds), `"mixed"` (needs a dark plate behind it), or `null`. Read-only; Admins change logo and colors in **Team settings > Branding**.
 
 ### Changed
-- **`answer_finding_question` accepts optional `right_source_id` (with `this_right` only):** when three or more cited documents disagree, pass `choice: "this_right"` and `right_source_id` set to the `question.sides[].source_id` (from `list_ci_findings` with `finding_id`; a UUID for a context item or a numeric string for a Brand Foundation part) of the document that is right. Every other cited document that can be edited here is brought to agree with it; if every other document already agrees, nothing is edited and `can_undo` is `false`. **Compatibility change:** `library_right` is now refused (409 `answer_not_applicable`) when two or more other cited documents have different quotes; pass `this_right` with `right_source_id` instead. After a private read in this session on an account with other people, `right_source_id` (like `text`) is refused when the answer would change the Brand Foundation.
 - **Marcora's assumptions reach the assistant:** when Marcora had to assume something in a new document, such as the country, `create_content` and `get_generation_status` list it in `assumptions` with `assumptions_instruction`. Each is also a comment on the document.
+- **Email confirmation before using credits:** new teams that have not confirmed an email receive `"Marcora needs you to confirm your email before it uses your credits."` (with a confirmation link; `isError: true`, or `error_message` on a polled run) before credit-costing tools run. Searching and reading the library still work; paid teams and teams with a confirmed member are not asked.
+- **Sales Enablement naming:** aligned current docs and error references to **Sales Enablement** and `"Curated in Sales Enablement · comment to suggest a change"`.
 
 ## 2026-12-28 (Running playbook limits, curator and Contributor wording, style profile approval, brand setup recipe, US English)
 
