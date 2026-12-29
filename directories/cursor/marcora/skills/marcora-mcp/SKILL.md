@@ -4,7 +4,7 @@ description: "Use this skill BEFORE calling any Marcora MCP tool (create_content
 license: MIT
 metadata:
   mcp-server: marcora
-  version: 0.8.31
+  version: 0.8.32
 ---
 
 # Marcora AI Workflows
@@ -115,6 +115,7 @@ Client-specific MCP limits (not agent-only): ChatGPT hides Marcora's workflow to
 - **State your plan in one sentence before any call that creates, changes or spends credits**, and confirm before actions the user didn't explicitly ask for.
 - **Don't create duplicates.** Attaching a document to a project is a link, not a copy (`update_content` with `project_id`; it replaces any existing project), and editing an item is `update_*`, not a second `add_*` / `create_*`. Inside the Marcora agent and workflow runs `update_content` isn't available: ask the user to attach it in the Marcora app. Check the list tools with a search or filter first when re-creating is possible.
 - **Write new content yourself; don't hand a plain "write X" to Marcora's generator.** Call `get_relevant_context` (MCP clients get the Brand Foundation by default; pass `include_brand_foundation=false` on later calls once you have it), write the piece, then save it with `create_content` `content` — that path stores your text verbatim and consults no context, so skipping the call gives an off-brand draft. Marcora's generator (`instructions`) is for three cases: the user asks Marcora to write it, a Blueprint is used, or a plan is being fulfilled; on that path don't pre-fetch, since it pulls Brand Foundation, the Reference Library and the project's context and brief itself. See `references/generate-content.md`.
+- **Pass on Marcora's assumptions.** If `create_content` or `get_generation_status` carries `assumptions`, tell the user each thing Marcora assumed (for example the country), and that each is a comment by Marcora on the document. Don't correct the document unless they ask.
 - **Flag open questions in context.** If a `get_relevant_context` result carries `open_questions` (or a source carries `open_question`), tell the user those passages may conflict before you rely on them, and end your reply by offering to resolve each one, showing its `link_url`. Don't answer a question on the user's behalf. `create_content` and `get_generation_status` carry the same signal as `open_context_questions`.
 - **Don't fetch a body you just generated** — hand over the link. Read with `get_content` only when you must answer a question about the body, feed an export, or read a truncated brief.
 - **Async work is silent unless you poll.** Blueprint-driven or Multi-model `create_content`, `produce_plan`, `create_blueprint`, `create_blueprint_draft`, `finalize_blueprint_draft`, `ask_content_assistant` and grounding fixes return a job id: poll its status tool (~every 30 s) and surface progress. Never re-call the starting tool to check progress. Quick generation (`instructions`, no blueprint) is sync but can take about 45 s to 3½ min — say so first and allow a long timeout.

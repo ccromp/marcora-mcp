@@ -903,7 +903,7 @@ Shows what changed in the app's file since a context item was brought in: reads 
 | `edited_in_marcora` | boolean | `true` when the item's text was edited in Marcora, so a refresh would replace those edits |
 | `source_modified_at` | integer \| null | When the app says the file last changed (epoch milliseconds) |
 
-Errors name the app (reconnect, no access any more, busy).
+Errors name the app (reconnect, no access anymore, busy).
 
 **Example prompts:**
 - "Has the pricing page changed in Notion since I imported it?"
@@ -936,7 +936,7 @@ Replaces a context item's text with the file's current text from the app it was 
 | `context_item_id` | string | The context item |
 | `outcome` | string | `refreshed` or `unchanged` |
 
-If the item was edited in Marcora since it was brought in, the call is refused with `source_edited_in_marcora` until `confirm_replace_edits: true`, because the refresh replaces those edits. Errors name the app (reconnect, no access any more, busy).
+If the item was edited in Marcora since it was brought in, the call is refused with `source_edited_in_marcora` until `confirm_replace_edits: true`, because the refresh replaces those edits. Errors name the app (reconnect, no access anymore, busy).
 
 **Example prompts:**
 - "Pull the latest version of that Notion page into Marcora"
@@ -1215,8 +1215,9 @@ Answer an open Context Health question finding (`decision: "ask"`) by UUID, appl
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `finding_id` | string (uuid) | Yes | UUID of the open question finding (from `list_ci_findings({ bucket: "questions" })`) |
-| `choice` | string | Yes | One of: `apply` (apply Marcora's proposed fix), `edit` (apply custom wording/instructions in `text`), `leave_out` (close without changing the document or context item), `library_right`, `this_right`, or `both_right` (resolve a conflict by declaring which source is right) |
+| `choice` | string | Yes | One of: `apply` (apply Marcora's proposed fix), `edit` (apply custom wording/instructions in `text`), `leave_out` (close without changing the document or context item), `library_right`, `this_right`, or `both_right` (resolve a conflict by declaring which source is right). When three or more cited documents disagree, `library_right` is refused if two or more other documents have different quotes; pass `choice: "this_right"` with `right_source_id` instead |
 | `text` | string | Conditional | Required when `choice` is `edit`: custom replacement wording or edit instructions |
+| `right_source_id` | string | No | With `choice: "this_right"` only (refused with any other choice). The `question.sides[].source_id` (from `list_ci_findings` with `finding_id`) of the cited document that is right; every other cited document that can be edited here is brought to agree with it. A UUID for a context item or a numeric string for a Brand Foundation part (not restricted to UUID format). When every other document already agrees, nothing is edited and `can_undo` is `false`. After a private read in this session, on an account with other people, `text` and `right_source_id` are refused when the answer would change the Brand Foundation: the user answers in the app |
 
 **Output:**
 
@@ -1225,12 +1226,13 @@ The updated presented finding object (`id`, `status`, `decision`, `clear_reason`
 **Authorization:** requires **Admin or Creator** role, all cited evidence readable, and write access to the target context item (not Enablement-curated for non-curators).
 
 **Errors:**
-- **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, or finding unreadable.
-- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable`, `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or `finding_redeciding` (the question is being decided again, for example because its cited text changed; nothing was written, so list open questions again later, where it may return reworded or not at all).
+- **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, non-string `right_source_id`, `right_source_id` sent with any choice other than `this_right`, or finding unreadable.
+- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable` (including when `right_source_id` is not cited, deleted, unreadable, used on a gap question, or no other cited document can be edited here, or when `library_right` is sent while two or more other cited documents disagree), `private_session_read` (after a private read on an account with other people, when `text` or `right_source_id` would change the Brand Foundation), `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or `finding_redeciding` (the question is being decided again, for example because its cited text changed; nothing was written, so list open questions again later, where it may return reworded or not at all).
 
 **Example prompts:**
 - "Apply Marcora's suggested fix for that question"
 - "Answer that finding with custom wording: ..."
+- "Resolve that conflict — the Pricing sheet (`source_id`) is the one that's right"
 - "Resolve that conflict — both our library and this source are right"
 
 ---
@@ -1950,6 +1952,8 @@ You must provide either `content` or `instructions` (not both).
 | `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
 | `open_context_questions` | array | Present only when Context Health has an open question on the context the document drew on, computed when the response is built. Shaped like `open_questions` on `get_relevant_context`. Tell the user and offer to resolve it with the Context Health tools |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `assumptions` | array | Present only when Marcora wrote the document from `instructions` without a blueprint and had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document. Tell the user. Absent when none |
+| `assumptions_instruction` | string | Present with `assumptions`: tells the assistant to pass each one on to the user |
 
 **Output (Multi-model or with a blueprint — asynchronous):**
 
@@ -2007,6 +2011,8 @@ The response always includes `status`, `generation_id`, and `flow_type` (plus `e
 | `content` | object \| null | `null` until the run completes (stays `null` for `document_update` flows). Shape depends on `flow_type` (below) |
 | `open_context_questions` | array | Present only on a completed `blueprint` or `document` flow when Context Health has an open question on the context the document drew on. Computed on each read, so a question resolved later drops out. Shaped like `open_questions` on `get_relevant_context` |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `assumptions` | array | Present only on a completed `blueprint` or `document` flow where Marcora had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document; resolved ones drop out. Tell the user. Absent when none |
+| `assumptions_instruction` | string | Present with `assumptions`: tells the assistant to pass each one on to the user |
 
 **`content` — document generation** (`flow_type` `blueprint` or `document`; `blueprint_id` appears only with a blueprint):
 
