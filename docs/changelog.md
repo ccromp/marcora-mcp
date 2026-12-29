@@ -2,7 +2,9 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
-## Unreleased
+## 2026-12-29 (Share link page choices, assumptions in replies, email confirmation refusal, brand_kit, Sales Enablement naming)
+
+### Skill → v0.8.34 · Plugin → v1.3.34 · `server.json` stays v1.0.28
 
 ### Added
 - **Choose what a share link's page shows:** `create_external_share` takes five optional inputs, `show_name`, `show_title`, `button_mode`, `button_text` and `button_url`, so a link can be made without the sharer's name, with or without their job title, and with a chosen button. Without them a link follows the user's own default. When send confirmation is enabled, the card shows what the page will have. Changing a link later is done in the Marcora app.
@@ -10,6 +12,8 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Changed
 - **Marcora's assumptions reach the assistant:** when Marcora had to assume something in a new document, such as the country, `create_content` and `get_generation_status` list it in `assumptions` with `assumptions_instruction`. Each is also a comment on the document.
+- **Email confirmation before using credits:** new teams that have not confirmed an email receive `"Marcora needs you to confirm your email before it uses your credits."` (with a confirmation link; `isError: true`, or `error_message` on a polled run) before credit-costing tools run. Searching and reading the library still work; paid teams and teams with a confirmed member are not asked.
+- **Sales Enablement naming:** aligned current docs and error references to **Sales Enablement** and `"Curated in Sales Enablement · comment to suggest a change"`, and added a CI check guarding against old names.
 
 ## 2026-12-28 (Running playbook limits, curator and Contributor wording, style profile approval, brand setup recipe, US English)
 
