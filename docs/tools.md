@@ -1602,7 +1602,7 @@ It also accepts or dismisses the capability suggestions listed by `list_targetin
 - Only `Capabilities` options can sit under a `Product` option or another `Capabilities` option.
 - No cycles (an option cannot contain itself or one of its descendants).
 - Descriptions are at most 300 characters.
-- Content already tagged with an option keeps its tag ID when the option is renamed or moved.
+- Documents and plans keep a renamed or moved option. Adding or editing an option, or renaming a dimension, rebuilds all context item tags, so those can change.
 - Relevancy scoring updates automatically in the background after creating, renaming, describing, or moving options.
 
 **Parameters:**
