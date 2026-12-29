@@ -136,6 +136,13 @@ By default returns all four elements. Pass `elements` to scope the response to a
 | `can_edit_profiles` | boolean | Present only when Style rules are on for the team: whether you may edit style profiles (`update_style_profile`) |
 | `writing_style_source` | string | Present only when Style rules are on for the team and `writing_style` is returned: `"house"` when from House style, `"profile"` when overridden by the resolved style profile |
 | `writing_examples_source` | string | Present only when Style rules are on for the team and `writing_examples` is returned: `"house"` when from House style, `"profile"` when overridden by the resolved style profile |
+| `brand_kit` | object | Read-only object with the team's logo and colors (`logo_url`, `logo_kind`, `logo_tone`, `colors`). Absent when the team has neither a logo nor a color (or if the brand kit cannot be read). Still included when `elements` is passed. See below |
+
+> **`brand_kit` object (read-only):** returns `{ logo_url, logo_kind, logo_tone, colors }`, or is omitted when the team has neither a logo nor a color. An Admin changes the logo and colors in **Team settings > Branding**.
+> - `logo_url` (`string | null`): absolute `http(s)` URL that opens without signing in.
+> - `logo_kind` (`"horizontal" | "icon" | null`): layout of the logo image.
+> - `logo_tone` (`"normal" | "darkened" | "mixed" | null`): `darkened` is a darkened copy for light backgrounds; `mixed` needs a dark plate behind it.
+> - `colors` (`{ main, second, accent }`): each value is uppercase `#RRGGBB` or `null`.
 
 > **Style rules.** Style rules are being rolled out team by team. Until they are switched on for a team, none of the style fields above appear and `project_id` / `profile_id` are ignored. When they are on, `writing_style` / `writing_examples` resolve to the selected profile's text (with `writing_style_source` / `writing_examples_source`), and `style_profile` carries the rules and terms to write by (dashes, spelling, numbers, never-use terms and more).
 
@@ -987,7 +994,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `only_these_collections` | boolean | No | Default `false`. When `true`, searches **strictly** the specified `collection_ids` and excludes the general Reference Library (requires non-empty positive integers in `collection_ids`; cannot be combined with `project_id` or `calls`) |
 | `dimension_option_ids` | array | No | Targeting option IDs that bias relevancy toward an audience / persona / industry / product / capability |
 | `context_rag_ids` | array | No | Previously returned chunk IDs to exclude (for pagination) |
-| `include_brand_foundation` | boolean | No | Default `true`: the response includes the team's Brand Foundation. Pass `false` on follow-up calls in the same conversation (and on pages after the first when paginating) so it isn't re-sent each time |
+| `include_brand_foundation` | boolean | No | Default `true`: the response includes the team's Brand Foundation (and read-only `brand_kit` when the team has a logo or color). Pass `false` on follow-up calls in the same conversation (and on pages after the first when paginating) so it isn't re-sent each time |
 | `include_only_me` | boolean | No | Leave unset: your own Private items are searched only while you are the only person on the account. `true` also searches your own Private items, including Private calls, and items and calls filed in private projects you can read, including those created by other project members; never another member's Private items. `false` leaves them out |
 | `calls` | object | No | Also search the team's calls: `{ date_from, date_to, kinds, companies }`, every field optional (dates `YYYY-MM-DD` or ISO 8601; `kinds` from `customer`, `external`, `team_meeting`, `one_on_one`, `recorded`; `companies` match the whole company name ignoring case and spaces, and empty or non-text values are refused; `{}` is every call you may use). Each call carries its date, kind and company in its heading. With others on the account only Team calls outside private projects come back by default, never a teammate's Private call; `include_only_me` adds your own Private calls and calls filed in private projects you can read. Cannot be combined with `only_these_collections: true` |
 | `include_project_brief` | boolean | No | Default `true`. When `project_id` is given, also returns that project's brief as a top-level `project_brief` block. Leave it `true` (or omit it) on the **first** call for a project in a conversation; set `false` on later calls for the same project so the brief isn't re-sent. Ignored when `project_id` is omitted |
@@ -1004,6 +1011,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `open_questions` | array | Present only when Context Health has an open question on the context returned (and on Brand Foundation, when it is included), deduplicated by `finding_id`. Each: An open-question object: `finding_id` (uuid), `kind` (`question` or `queued_fix`), `summary`, `conflicts_with` (the other cited items: `{source: "context_item", context_item_id, name}` or `{source: "brand_foundation", core_context_item_id, name}`), `apply_after` (`queued_fix` only, ms epoch) and `link_url` (the Context Health tab). Only findings whose every cited item you can read are shown. Tell the user the passages involved may conflict, and offer to resolve it with `list_ci_findings` then `answer_finding_question` (`question`) or `apply_finding_fix` / `update_ci_finding_status` (`queued_fix`); do not answer for them |
 | `open_questions_instruction` | string | Present with `open_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 | `style_profile` | object | Present only when Style rules are on for the team and the Brand Foundation is included: the resolved style profile (for `project_id` when given, otherwise House style) to write by. Absent otherwise. See [Style rules](#style-rules) |
+| `brand_kit` | object | Present only when `brand_foundation.included` is `true` and the team has a logo or color: read-only `{ logo_url, logo_kind, logo_tone, colors }` (same shape as [`get_brand_foundation`](#get_brand_foundation)). Absent otherwise |
 
 > The previous top-level `context_item_ids` field has been **removed** — each entry in `sources` carries its own `context_item_id`, and the union of every source's `context_rag_ids` equals the top-level `context_rag_ids`.
 
@@ -1039,6 +1047,15 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `link_url` | string | Deep-link to the Brand Foundation tab in the Marcora app. Present only when included |
 | `writing_style_source` | string | Present only when Style rules are on for the team, Brand Foundation is included, and `writing_style` is present in `elements`: `"house"` or `"profile"` |
 | `writing_examples_source` | string | Present only when Style rules are on for the team, Brand Foundation is included, and `writing_examples` is present in `elements`: `"house"` or `"profile"` |
+
+**`brand_kit` object** (same read-only shape as [`get_brand_foundation`](#get_brand_foundation); present at the top level only when `brand_foundation.included` is `true` and the team has a logo or color, absent otherwise):
+
+| Field | Type | Description |
+|---|---|---|
+| `logo_url` | string \| null | Absolute `http(s)` URL that opens without signing in |
+| `logo_kind` | string \| null | `"horizontal"`, `"icon"`, or `null` |
+| `logo_tone` | string \| null | `"normal"`, `"darkened"` (for light backgrounds), `"mixed"` (needs a dark plate behind it), or `null` |
+| `colors` | object | `{ main, second, accent }`, each uppercase `#RRGGBB` or `null` |
 
 **`sources[]` — each entry:**
 

@@ -138,7 +138,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 |---|---|---|
 | Account | `get_current_user_info` | Get profile, enabled `teams[]`, roles, subscription plans, credits, and member rosters |
 | Account | `invite_user` | Invite a teammate or project Contributor to a team by email |
-| Context & Resources | `get_brand_foundation` | Get team's Brand Foundation (company overview, voice, style, examples) and, when Style rules are on, its style profiles |
+| Context & Resources | `get_brand_foundation` | Get team's Brand Foundation (company overview, voice, style, examples), its style profiles when Style rules are on, and read-only `brand_kit` (logo and colors, when set) |
 | Context & Resources | `update_brand_foundation` | Overwrite one Brand Foundation element |
 | Style | `check_style` | Check text against the team's Style rules and get the safe fixes applied (free; rolling out team by team) |
 | Style | `update_style_profile` | Create, rename, or edit one style profile: name (create, or rename a variant), rules, terms, and variant Writing Style / Writing Examples (rolling out team by team) |
@@ -153,7 +153,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `update_context_item_label` | Change how Marcora uses one context item (`company_authoritative`, `reference_material`, `unclassified`, or `automatic`) |
 | Context & Resources | `list_context_items` | List context items in your library (optional semantic `search`) |
 | Context & Resources | `get_context_item` | Get a context item's full markdown content |
-| Context & Resources | `get_relevant_context` | Search context library by prompt (with optional `only_these_collections` filter; with a `project_id`, also returns the project's brief) |
+| Context & Resources | `get_relevant_context` | Search context library by prompt (with optional `only_these_collections` filter; with a `project_id`, also returns the project's brief; when Brand Foundation is included, also returns read-only `brand_kit` when set) |
 | Context & Resources | `list_call_instructions` | List your standing call instructions (guidance and word fixes) and automatic call imports |
 | Context & Resources | `save_call_instruction` | Save a standing call instruction (`guidance` or `word_fix`) for future calls, or edit/switch on or off an existing one with `instruction_id` |
 | Context & Resources | `remove_call_instruction` | Permanently remove a standing call instruction |
