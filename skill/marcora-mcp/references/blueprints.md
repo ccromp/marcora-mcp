@@ -26,7 +26,7 @@ Read this before creating a blueprint, or browsing / importing one from the Blue
 
 **Steps.**
 1. `marcora:list_community_blueprints` (optional `category`, `limit` default 150 max 300, `offset`) — returns a compact index of `community_blueprints` (`id`, `slug`, `name`, `category`, `is_featured`, `link_url`), plus `total` and `next_offset` (when `next_offset` is not `null`, call again with `offset=next_offset`).
-2. For summary, contributor info, input instructions, and full sample content on a specific one: `marcora:list_community_blueprints(blueprint_exchange_id=<id>)` using the UUID in the returned `id` field (not `slug`, which is refused with a readable tool error). Add `include_writing_package: true` when writing from it yourself (with `get_relevant_context`). Give the user each suggestion's `link_url` exactly as returned: it opens that blueprint in the app.
+2. For summary, contributor info, input instructions, and full sample content on a specific one: `marcora:list_community_blueprints(blueprint_exchange_id=<id>)` using the UUID in the returned `id` field (not `slug`, which is refused with a readable tool error). Give the user each suggestion's `link_url` exactly as returned: it opens that blueprint in the app.
 3. **State your plan** (this clones the blueprint into the user's library).
 4. `marcora:import_community_blueprint(team_id, blueprint_exchange_id=<id>)` (pass the same `id` UUID, not `slug`) — returns the new team-level `uuid` for use with `create_content`.
 
