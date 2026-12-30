@@ -968,7 +968,7 @@ In default scope (when `only_these_collections` is omitted or `false`), any read
 - Before saving text you wrote yourself through the `content` parameter of `create_content` / `update_content`: those store it verbatim and consult no context.
 
 **When not to use it:**
-- Before `create_content` with `instructions` (used only when the user asks Marcora to write it, a blueprint is used, or a plan is being fulfilled): Marcora gathers the context itself.
+- Before `create_content` with `instructions` (used only when the user asks Marcora to write it or a plan is being fulfilled): Marcora gathers the context itself.
 - For brand voice, company overview, writing style or writing examples on their own: relevancy search never returns Brand Foundation. Use `get_brand_foundation`, or call `get_relevant_context`, which includes it by default.
 
 > **Loaded up front in Claude Code.** `get_relevant_context` and `get_brand_foundation` are marked to load at the start of a session, so Claude Code doesn't defer them behind tool search.
@@ -1673,6 +1673,7 @@ Get all blueprints in your team's library as a flat list. Each blueprint include
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `blueprint_uuid` | string (uuid) | No | Optional. UUID of one blueprint (from this tool's list, `create_blueprint` or `finalize_blueprint_draft`). Omit it to list every blueprint; pass it to read that one blueprint in full. The blueprint must belong to the team or have been created by you; private blueprints are readable only by their creator |
+| `include_writing_package` | boolean | No | Optional. Set to `true` when reading one blueprint by `blueprint_uuid` to write from it yourself. Returns `writing_package` (writing instructions, structure guide, structure-only example, verification checklist, and current date) in place of the separate raw `source_content`, `reference_content`, and `blueprint_dna` fields. Ignored when listing |
 **Output (list):** An object with a single `blueprints` key holding a flat array of blueprints. Each item:
 
 | Field | Type | Description |
@@ -1705,6 +1706,7 @@ Get all blueprints in your team's library as a flat list. Each blueprint include
 | `created_at` | integer | Unix timestamp of creation |
 | `status` | string | Present when the blueprint is still processing (`"processing"`) or failed processing (`"failed"`) |
 | `error_message` | string | Present when `status` is `"failed"`; explains why blueprint processing failed |
+| `writing_package` | string | Present when `include_writing_package` is `true` on a ready single-blueprint read. Replaces `source_content`, `reference_content`, and `blueprint_dna` with a self-contained writing package (writing instructions, structure guide, structure-only example, verification checklist, and current date) |
 
 **Example prompts:**
 - "Show me my blueprints"
@@ -1828,6 +1830,7 @@ Summary, contributor, input instructions, and the full content are not in this l
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `blueprint_exchange_id` | string (uuid) | No | Optional. The `id` of a community blueprint from this tool's list (never the `slug`; a slug returns a readable `isError: true` error). Omit it to browse the index; pass it to read that one entry in full (`category`, `limit` and `offset` are then ignored). Entries retired from the library return a not-found error |
+| `include_writing_package` | boolean | No | Optional. Set to `true` when reading one community blueprint by `blueprint_exchange_id` to write from it yourself. Returns `writing_package` (writing instructions, structure guide, structure-only anonymized example, verification checklist, and current date) in place of the separate `content` and `content_description` fields. Ignored when browsing the index |
 | `category` | string | No | Category name filter (contains, any case) |
 | `limit` | integer | No | Page size (default `150`, min `1`, max `300`) |
 | `offset` | integer | No | Entries to skip; pass `next_offset` from the previous page (min `0`) |
@@ -1858,6 +1861,7 @@ Summary, contributor, input instructions, and the full content are not in this l
 | `is_featured` | boolean | Whether the blueprint is featured |
 | `visibility` | string | Visibility setting |
 | `link_url` | string (uri) | Direct URL to view this community blueprint in Marcora |
+| `writing_package` | string | Present when `include_writing_package` is `true` on a single-blueprint read. Replaces `content` and `content_description` with a self-contained writing package (writing instructions, structure guide, structure-only anonymized example, verification checklist, and current date) |
 
 **Example prompts:**
 - "Show me community blueprints"
@@ -1903,7 +1907,7 @@ Import a blueprint from the Marcora community exchange into your team's library.
 
 Saves a new piece of content as a document in the user's Marcora workspace. Every successful call creates a new saved document, not a chat reply.
 
-**When to use it:** to save content in the user's Marcora workspace. **By default you write the content yourself and save it with `content`:** call `get_relevant_context` (it includes the Brand Foundation by default), write the piece from what it returns, then save it. If the user wants a draft in the chat instead, don't call it. Marcora's own writer (`instructions`, optionally with `blueprint_uuid`) is for three cases only: the user asks Marcora to write it, a blueprint is used, or a plan is being fulfilled.
+**When to use it:** to save content in the user's Marcora workspace. **By default you write the content yourself and save it with `content`:** call `get_relevant_context` (it includes the Brand Foundation by default), write the piece from what it returns, then save it. When the user names a Blueprint or writing template, or picks one from the list, read it with `list_blueprints` (or `list_community_blueprints`) passing its ID and `include_writing_package: true`, call `get_relevant_context`, and write it yourself from `writing_package` (save with `content`, no `blueprint_uuid`). If the user wants a draft in the chat instead, don't call it. Marcora's own writer (`instructions`, optionally with `blueprint_uuid`) is for two cases only: the user asks Marcora to write it or a plan is being fulfilled.
 
 > **Revising an existing document? Use `update_content` instead** — edit it in place rather than forking a new doc. Edits are non-destructive: Marcora keeps a version history and the user can revert from the app.
 
@@ -1922,7 +1926,7 @@ You must provide either `content` or `instructions` (not both).
 
 **Credits.** The `instructions` paths use credits, charged when the document completes at the model's cost (1 credit = 1¢, rounded up; typically Quick 5 to 15, Multi-model about 15 to 50). Starting needs 5 credits available for Quick and 25 for Multi-model; otherwise the call fails with an `insufficient_credits` error (code 402) and nothing is generated. Saving `content` uses none.
 
-> **Context handling depends on which input you use.** With **`content`** (you write it, the default for new content), the tool stores your markdown **verbatim** and consults **no** context. So call `get_relevant_context` **first** (it includes the Brand Foundation by default) (add `project_id` when writing for a project) and write from what it returns, otherwise your draft ignores the team's brand and reference material. With **`instructions`** (Marcora writes it: only when the user asks Marcora to write it, a blueprint is used, or a plan is being fulfilled), the tool pulls all relevant context internally — Brand Foundation + Reference Library (relevancy-scored) + Project Context (if `project_id`) + any `collection_ids` — so on that path do **not** pre-fetch with `get_relevant_context`; that's wasted work. To build on existing documents when you write it yourself, read them with `get_content` and write from them; `reference_content_ids` is for the `instructions` paths and is rejected with `content`.
+> **Context handling depends on which input you use.** With **`content`** (you write it, the default for new content), the tool stores your markdown **verbatim** and consults **no** context. So call `get_relevant_context` **first** (it includes the Brand Foundation by default) (add `project_id` when writing for a project) and write from what it returns, otherwise your draft ignores the team's brand and reference material. With **`instructions`** (Marcora writes it: only when the user asks Marcora to write it or a plan is being fulfilled), the tool pulls all relevant context internally — Brand Foundation + Reference Library (relevancy-scored) + Project Context (if `project_id`) + any `collection_ids` — so on that path do **not** pre-fetch with `get_relevant_context`; that's wasted work. To build on existing documents when you write it yourself, read them with `get_content` and write from them; `reference_content_ids` is for the `instructions` paths and is rejected with `content`.
 
 **Parameters:**
 
@@ -1931,7 +1935,7 @@ You must provide either `content` or `instructions` (not both).
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `content` | string | No* | Your own text to save directly as a document. Cannot be used with `blueprint_uuid` |
 | `instructions` | string | No* | Detailed instructions describing what to create (AI will generate it) |
-| `blueprint_uuid` | string | No | Blueprint UUID to generate from. Makes the call async. Only works with `instructions` |
+| `blueprint_uuid` | string | No | Blueprint UUID to have Marcora generate from when the user explicitly asks Marcora to write it or a plan is being fulfilled. Makes the call async. Only works with `instructions` |
 | `generation_mode` | string | No | `quick` (one model) or `multi_model` (two drafts and a synthesis; async). Default: `multi_model` with `blueprint_uuid`, `quick` without. `instructions` paths only |
 | `ai_provider` | string | No | Quick only: which model family writes the document. Allowed values and default are in the tool's input schema. Ignored with `multi_model` |
 | `plan_id` | string (uuid) | No | Plan UUID from `create_plan`, `list_plans`, or `get_plan` (use `plan_uuid`, not the integer id). Associates the new content with the plan and triggers an automatic stage transition to `In_Process`. Auto-linking only applies when used with `blueprint_uuid`. Do not pass if the plan is in `Complete` stage — call `update_plan` with `target_stage=Accepted` first |
