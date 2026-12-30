@@ -1271,6 +1271,8 @@ Revert an applied Marcora fix by `finding_id` when `can_undo` is true, restoring
 
 The updated presented finding object (`id`, `status`, `undone_at`, `undone_by`, `can_undo: false`, `declined`, `clear_reason`, `target`, `link_url`).
 
+Undoing an answered question (`decision: "ask"`) restores the text and reopens the finding with `status: "pending"`, its original question and choices, and `undone_at: null`, so it can be answered again with `answer_finding_question` (and undone again). Undoing an automatic or suggested fix still leaves it `dismissed` with `undone_at` set. Document issues still queue (`status: "undo_queued"`).
+
 **Authorization:** requires **Admin or Creator** role and full evidence readability on the finding.
 
 **Errors:**
