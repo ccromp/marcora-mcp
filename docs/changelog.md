@@ -2,6 +2,12 @@
 
 All notable changes to the Marcora MCP server will be documented in this file.
 
+## Unreleased
+
+### Added
+- **`project_brief.settled_facts` (`list_projects` with `project_id`, `get_relevant_context`):** when a project has fresh settled facts choosing its brief over team-readable Reference Library sentences, `project_brief` now includes `settled_facts` (`[{ brief_sentence, overrides_library_sentences }]`) and instructs assistants to follow the brief on those facts in that project only. Omitted when there are none.
+- **`update_ci_finding_status` (`status: "use_brief"`):** records that a team project brief wins over conflicting Reference Library sentence(s) on a Grounding conflict finding (`content_conflict`) in that project only, with no AI and no credits. Private briefs, non-team-shared library sources, documents briefing more than one project, and Undo stay in the Marcora app.
+
 ## 2026-12-26 (Setup links, text-length limits, held step notes, role checks)
 
 ### Skill → v0.8.31 · Plugin → v1.3.31 · `server.json` stays v1.0.28

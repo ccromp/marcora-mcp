@@ -60,8 +60,9 @@ The brief is the project's authoritative statement of premise, scope and the str
 **Steps.**
 1. On your **first** touch of a project in the conversation, take the brief from whichever of the two calls you make first.
 2. Read `content_intro`. If `truncated` is `true`, it is only the opening excerpt — call `marcora:get_content(team_id, content_id)` for the full body **before** doing the work. (This is always a legitimate use of `get_content`.)
-3. On **every later** `get_relevant_context` call for the same project in the same conversation, pass `include_project_brief: false` — you already have it. If you got the brief from `list_projects` first, the first `get_relevant_context` call for that project already counts as a later call. The same goes for a brief your environment has already put in your instructions for that project.
-4. A **different** project is a fresh start: leave `include_project_brief` at its default for your first call on it.
+3. If `project_brief` includes `settled_facts`, follow the brief's `brief_sentence` over the listed `overrides_library_sentences` in this project only — do not "correct" those facts from the Reference Library. Projects with no settled facts omit `settled_facts`.
+4. On **every later** `get_relevant_context` call for the same project in the same conversation, pass `include_project_brief: false` — you already have it. If you got the brief from `list_projects` first, the first `get_relevant_context` call for that project already counts as a later call. The same goes for a brief your environment has already put in your instructions for that project.
+5. A **different** project is a fresh start: leave `include_project_brief` at its default for your first call on it.
 
 **When you don't need to read it yourself.** Handing off to `create_content` with `instructions` + `project_id` — Marcora layers the brief in internally (Layer 3 of the context model). Read it when *you* are the one reasoning about the project.
 
