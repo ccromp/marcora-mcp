@@ -1226,7 +1226,7 @@ The updated presented finding object (including `status`, `declined`, `declined_
 
 ### `answer_finding_question`
 
-Answer an open Context Health question finding (`decision: "ask"`) by UUID, applying the chosen update or clearing the finding.
+Answer an open Context Health question finding (`decision: "ask"`) by UUID, applying the chosen update or clearing the finding. It changes only this team's own content inside Marcora.
 
 **Parameters:**
 
@@ -2430,7 +2430,7 @@ Only team Admins and Creators (`admin` / `creator`) who can open the link's docu
 | Field | Type | Description |
 |---|---|---|
 | `mode` | string | `"list"` or `"detail"` |
-| `tracking_locked` | boolean | `true` when the team plan has no open tracking; only `mode`, `tracking_locked`, `team`, and `message` return |
+| `tracking_locked` | boolean | `true` when the team's plan has no open tracking; only `mode`, `tracking_locked`, `team`, and `message` return |
 | `team` | object | `{ id, name }` of the team |
 | `links_page` | object | List mode when unlocked: `counts`, `summary_7d`, `note`, `links[]` (each link includes optional `recipient_name` and `recipient_email`, or `null`), `total`, `limit`, `offset` |
 | `link_detail` | object | Detail mode when unlocked: `opened`, `summary`, `coverage_note`, `link` (includes optional `recipient_name` and `recipient_email`, or `null`), `opens`, `unique_viewers`, `first_opened_at`, `last_opened_at`, `opens_without_details`, `viewers[]`, `automated`, `open_log` |

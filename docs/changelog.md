@@ -6,6 +6,9 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ### Changed
 - **The finding tools also work on document issues:** content that still states a fact your team changed or deleted. `list_ci_findings` lists and reads them, `apply_finding_fix` fixes them (new optional `confirm_private_sources`), `get_generation_status` reports how the fix is going (`flow_type: "document_fix"`), `undo_finding_fix` reverts it, and `update_ci_finding_status` dismisses one (new optional `dismiss_reason` and `note`). No new tools.
+- **`undo_finding_fix` reopens answered questions:** undoing an answered Context Health question (`decision: "ask"`) restores the text and reopens the finding with `status: "pending"`, its original question and choices, and `undone_at: null` so it can be answered again with `answer_finding_question` (and undone again). Automatic and suggested fixes still stay `dismissed` with `undone_at` set, and document issues still queue (`status: "undo_queued"`).
+- **`answer_finding_question` wording:** clarifies that answering a question changes only this team's own content inside Marcora.
+- **`get_share_link_activity` wording:** `tracking_locked` description says "the team's plan" instead of "the team plan".
 
 ## 2026-12-29 (right_source_id, Quick or Multi-model step writing, starting visibility, weekend dates, undated runs)
 
