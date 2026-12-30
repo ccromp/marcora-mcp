@@ -4,8 +4,19 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ## Unreleased
 
+## 2026-12-29 (right_source_id, Quick or Multi-model step writing, starting visibility, weekend dates, undated runs)
+
+### Skill → v0.8.35 · Plugin → v1.3.35 · `server.json` stays v1.0.28
+
+### Added
+- **Keep or move weekend dates on playbook runs:** `instantiate_playbook` takes optional `move_weekend_dates` (default `true`: step due and goes-out dates that land on a weekend move to Friday before the launch day or Monday after; dates on the launch day stay; no holidays). Pass `false` only when the user asks to keep weekend dates (`run.move_weekend_dates` is returned as `false` only then). `update_playbook_cycle` follows the run's weekend setting when `move_steps: true`.
+
 ### Changed
+- **Quick or Multi-model setting on playbook and plan tools:** existing playbook, cycle-step, and plan tools (`create_playbook`, `get_playbook`, `update_playbook`, `instantiate_playbook` `step_overrides`, `get_playbook_cycle`, `add_playbook_step`, `create_plan`, `get_plan`, `list_plans`, `update_plan`) accept and return `generation_mode` (`"quick"` Quick or `"multi_model"` Multi-model; absent/null = automatic). `update_plan` preserves a saved `generation_mode` when omitted or when `generation_settings: null` is sent; pass `{ generation_mode: null }` to reset to automatic. `produce_plan` now follows the step's saved setting when `generation_mode` is omitted (caller override wins; document updates stay Quick). `generate_cycle_content` accepts optional `writing` (`"step_settings"` default or `"quick"` to write every step on Quick without changing saved settings), and both `generate_cycle_content` and `get_cycle_generation` return `batch.writing`.
 - **`answer_finding_question` accepts optional `right_source_id` (with `this_right` only):** when three or more cited documents disagree, pass `choice: "this_right"` and `right_source_id` set to the `question.sides[].source_id` (from `list_ci_findings` with `finding_id`; a UUID for a context item or a numeric string for a Brand Foundation part) of the document that is right. Every other cited document that can be edited here is brought to agree with it; if every other document already agrees, nothing is edited and `can_undo` is `false`. **Compatibility change:** `library_right` is now refused (409 `answer_not_applicable`) when two or more other cited documents have different quotes; pass `this_right` with `right_source_id` instead. After a private read in this session on an account with other people, `right_source_id` (like `text`) is refused when the answer would change the Brand Foundation.
+- **Starting visibility follows each person's default:** `create_content` and `create_plan` (for `cora_requested` and `user_added` when `visibility` is omitted) follow the person's Private or Team default for new documents, and return `kept_private_because` (`"private_source"` or `"private_project"`) and `source_names` when a Team default stays private. `get_generation_status` returns `audience` (plus `kept_private_because` and `source_names` when kept private) on completed document runs where recorded.
+- **`update_playbook_cycle` dates undated runs:** with `move_steps: true` and no previous launch day, each missing due or goes-out date gets the playbook's date from `anchor_date` (existing dates stay; steps with no offset or whose playbook step is gone stay undated; `moved_steps` counts moved or dated steps). Clearing `anchor_date` still moves nothing.
+- **`update_targeting_dimensions` tag-retention wording:** aligned the note in `docs/tools.md` with current server behavior (documents and plans keep a renamed or moved option; adding or editing an option, or renaming a dimension, rebuilds all context item tags).
 
 ## 2026-12-29 (Share link page choices, assumptions in replies, email confirmation refusal, brand_kit, Sales Enablement naming)
 
