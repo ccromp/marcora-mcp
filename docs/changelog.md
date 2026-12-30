@@ -4,6 +4,9 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ## Unreleased
 
+### Changed
+- **The finding tools also work on document issues:** content that still states a fact your team changed or deleted. `list_ci_findings` lists and reads them, `apply_finding_fix` fixes them (new optional `confirm_private_sources`), `get_generation_status` reports how the fix is going (`flow_type: "document_fix"`), `undo_finding_fix` reverts it, and `update_ci_finding_status` dismisses one (new optional `dismiss_reason` and `note`). No new tools.
+
 ## 2026-12-29 (right_source_id, Quick or Multi-model step writing, starting visibility, weekend dates, undated runs)
 
 ### Skill → v0.8.35 · Plugin → v1.3.35 · `server.json` stays v1.0.28
