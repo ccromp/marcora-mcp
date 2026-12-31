@@ -4,6 +4,10 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ## Unreleased
 
+## 2026-12-30 (Document issues through finding tools, undo_finding_fix reopens answered questions, wording fixes)
+
+### Skill → v0.8.36 · Plugin → v1.3.36 · `server.json` stays v1.0.28
+
 ### Changed
 - **The finding tools also work on document issues:** content that still states a fact your team changed or deleted. `list_ci_findings` lists and reads them, `apply_finding_fix` fixes them (new optional `confirm_private_sources`), `get_generation_status` reports how the fix is going (`flow_type: "document_fix"`), `undo_finding_fix` reverts it, and `update_ci_finding_status` dismisses one (new optional `dismiss_reason` and `note`). No new tools.
 - **`undo_finding_fix` reopens answered questions:** undoing an answered Context Health question (`decision: "ask"`) restores the text and reopens the finding with `status: "pending"`, its original question and choices, and `undone_at: null` so it can be answered again with `answer_finding_question` (and undone again). Automatic and suggested fixes still stay `dismissed` with `undone_at` set, and document issues still queue (`status: "undo_queued"`).
