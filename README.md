@@ -31,7 +31,7 @@ Marcora's MCP server enables AI clients to:
 - Generate marketing content from context and blueprints
 - Organize work with projects and collections
 - Browse and import community blueprints and templates
-- Plan content on the plans board and produce it, individually or from reusable playbooks (playbooks come with the Business plan)
+- Plan content on the plans board and produce it, individually or from reusable playbooks (available on every plan; the Free plan and the Pro plan run one at a time, and the Business and Enterprise plans have no limit)
 - Automate recurring work with reusable, multi-step workflows (workflows come with the Pro plan and higher)
 - Share content externally and export to Word
 
@@ -100,13 +100,22 @@ unzip ~/Downloads/marcora-mcp.skill -d ~/.claude/skills/
 
 Restart Claude Code. The skill loads automatically on any matching task.
 
-**Claude Desktop:**
+**Claude (web and desktop):**
 
-Import the `.skill` file via Claude Desktop's Skills folder. See [Anthropic's Skills documentation](https://support.anthropic.com/en/articles/agent-skills) for the current path on your platform.
+1. Download `marcora-mcp.skill` from the [latest release](https://github.com/ccromp/marcora-mcp/releases/latest).
+2. In Claude, open [**Plugins**](https://claude.ai/plugins), select **Add**, then **Upload plugin**, and choose the file. If your sidebar shows **Customize** instead, go to **Customize > Skills**, select **+**, then **Create skill**, then **Upload a skill**.
 
-**ChatGPT, Cursor, and other non-Anthropic clients:**
+Skills need code execution turned on in Claude's settings. See [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude), which also covers Team and Enterprise.
 
-These clients don't directly support Anthropic Skills (yet). Workaround: unzip the `.skill` file and paste the contents of `SKILL.md` into your client's custom instructions or system-prompt slot. `SKILL.md` names the reference file for each workflow: paste the ones you use most (for example `references/workflows.md` if you build Marcora workflows), or all of them if your client supports longer context.
+This adds the skill only. If you haven't connected Marcora yet, start from [claude.ai/directory/marcora](https://claude.ai/directory/marcora). For now, skip the listing marked **Connector & skill**: its copy of the skill is out of date.
+
+**Cursor:**
+
+Cursor reads Agent Skills, including from `~/.claude/skills/` and `~/.cursor/skills/`. We haven't tested the Marcora skill in Cursor. See the [Cursor connect guide](https://marcora.ai/platform/mcp/connect/cursor) for the connection itself.
+
+**ChatGPT and clients without skill support:**
+
+Workaround: ask your assistant to call the `learn_marcora_tools` tool before multi-step Marcora work. Pass `{}` for the documentation table of contents, `page` or `query` for full workflow guides, or `topic` for a compact skill section. Alternatively, unzip the `.skill` file and paste `SKILL.md` plus the reference file for the workflow you use into your client's custom instructions or system-prompt slot.
 
 ### Power-user install (clone and symlink)
 
@@ -129,7 +138,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 |---|---|---|
 | Account | `get_current_user_info` | Get profile, enabled `teams[]`, roles, subscription plans, credits, and member rosters |
 | Account | `invite_user` | Invite a teammate or project Contributor to a team by email |
-| Context & Resources | `get_brand_foundation` | Get team's Brand Foundation (company overview, voice, style, examples) and, when Style rules are on, its style profiles |
+| Context & Resources | `get_brand_foundation` | Get team's Brand Foundation (company overview, voice, style, examples), its style profiles when Style rules are on, and read-only `brand_kit` (logo and colors, when set) |
 | Context & Resources | `update_brand_foundation` | Overwrite one Brand Foundation element |
 | Style | `check_style` | Check text against the team's Style rules and get the safe fixes applied (free; rolling out team by team) |
 | Style | `update_style_profile` | Create, rename, or edit one style profile: name (create, or rename a variant), rules, terms, and variant Writing Style / Writing Examples (rolling out team by team) |
@@ -144,7 +153,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `update_context_item_label` | Change how Marcora uses one context item (`company_authoritative`, `reference_material`, `unclassified`, or `automatic`) |
 | Context & Resources | `list_context_items` | List context items in your library (optional semantic `search`) |
 | Context & Resources | `get_context_item` | Get a context item's full markdown content |
-| Context & Resources | `get_relevant_context` | Search context library by prompt (with optional `only_these_collections` filter; with a `project_id`, also returns the project's brief) |
+| Context & Resources | `get_relevant_context` | Search context library by prompt (with optional `only_these_collections` filter; with a `project_id`, also returns the project's brief; when Brand Foundation is included, also returns read-only `brand_kit` when set) |
 | Context & Resources | `list_call_instructions` | List your standing call instructions (guidance and word fixes) and automatic call imports |
 | Context & Resources | `save_call_instruction` | Save a standing call instruction (`guidance` or `word_fix`) for future calls, or edit/switch on or off an existing one with `instruction_id` |
 | Context & Resources | `remove_call_instruction` | Permanently remove a standing call instruction |
@@ -152,10 +161,10 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `update_context_item_source` | Turn change-watching and/or "bring in edits" on or off for a context item brought in from an app |
 | Context & Resources | `get_context_item_source_changes` | Show what changed in the app's file since a context item was brought in |
 | Context & Resources | `refresh_context_item_from_source` | Replace a context item's text with the file's current text from its app |
-| Enablement | `find_enablement_documents` | Find and browse curated Enablement Hub documents (always listed; returns `enabled: false` with a message when the team does not have the Hub, which comes with the Business plan) |
+| Sales Enablement | `find_enablement_documents` | Find and browse curated Sales Enablement documents (always listed; returns `enabled: false` with a message when the team does not have Sales Enablement, which comes with the Business plan) |
 | Context Health | `list_ci_findings` | List findings by queue/lifecycle `bucket` (`questions`, `queued`, `applied`, `cleared`) or `status`, or pass `finding_id` to read one finding in full detail |
 | Context Health | `update_ci_finding_status` | Acknowledge, dismiss, resolve, decline, undecline, or record `use_brief` on a Grounding conflict finding |
-| Context Health | `answer_finding_question` | Answer an open question finding (`apply`, `edit`, `leave_out`, `library_right`, `this_right`, `both_right`) |
+| Context Health | `answer_finding_question` | Answer an open question finding (`apply`, `edit`, `leave_out`, `library_right`, `this_right` with optional `right_source_id`, `both_right`) |
 | Context Health | `undo_finding_fix` | Revert an applied Marcora fix when `can_undo` is true |
 | Content Grounding | `check_content_grounding` | Check a document's claims against your context library |
 | Content Grounding | `get_grounding_result` | Read a grounding scan's result (poll with `scan_id`) |
@@ -178,7 +187,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Content | `update_content` | Update a content document |
 | Content | `publish_content` | Check publish status, publish a document to a connected app destination, update all linked copies, or link an existing external copy |
 | Content | `ask_content_assistant` | Run the in-document Content Assistant on a document |
-| Sharing & Export | `create_external_share` | Create a public share link (optional recipient name/email; refused for Internal only documents; supports `confirm_private_sources`) |
+| Sharing & Export | `create_external_share` | Request a public share link — asks to confirm in Marcora first (optional recipient name/email; Private items named on card; refused for Internal only documents) |
 | Sharing & Export | `get_share_link_activity` | List workspace share links (`share_link` omitted) or inspect one link's viewers, recipient, and opens |
 | Sharing & Export | `convert_markdown_to_word_doc` | Export markdown as Word doc |
 | Projects | `list_projects` | List all projects, or pass `project_id` to read one project's details, including its brief |
@@ -257,7 +266,7 @@ Marcora's [privacy policy](https://marcora.ai/privacy-policy) and [Security & Tr
 ## Security, Privacy & Runtime Disclosures
 
 - **External service & authentication:** This package connects over HTTPS to Marcora's hosted MCP server at `https://mcp.marcora.ai/`. Connecting requires a Marcora account (the Free plan is permanent; see [marcora.ai/pricing](https://marcora.ai/pricing)) authenticated via OAuth 2.1 with PKCE (`/oauth/authorize`, `/oauth/token`, `/oauth/register`, `/oauth/revoke`) or a user-generated Bearer API token from [Team settings > Developer > Access tokens](https://app.marcora.ai/settings?tab=developer).
-- **Runtime tool surface & credit costs:** At runtime, `https://mcp.marcora.ai/` serves the tools listed above: the read-only tools (`readOnlyHint: true`, `destructiveHint: false`) are always free to call, and the non-read-only tools (`readOnlyHint: false`) either have `destructiveHint: false` or have `destructiveHint: true` because they overwrite existing records in place, trigger scans/workflows/publishes, undo fixes, or send team invites; `find_enablement_documents` is listed for every team (it returns `enabled: false` when the Hub is off), and the external template setup tools are hidden from ChatGPT by default. The non-read-only tools create or update team records or consume team Marcora credits when AI generation or scans run (`create_content` on the `instructions` generation path, `produce_plan`, `generate_cycle_content` (one generation per step), `create_blueprint_draft`, `create_project` with `project_brief_instructions`, `ask_content_assistant`, `check_content_grounding`, `run_workflow`, and `run_playbook_step_workflow`; `setup_competitor_watch` is edit-only outside ChatGPT and never starts a run, though a saved workflow with an `On` schedule consumes credits when it runs). Every team-scoped tool requires an explicit numeric `team_id` (and team-scoped writes echo `team: { id, name }`).
+- **Runtime tool surface & credit costs:** At runtime, `https://mcp.marcora.ai/` serves the tools listed above: the read-only tools (`readOnlyHint: true`, `destructiveHint: false`) are always free to call, and the non-read-only tools (`readOnlyHint: false`) either have `destructiveHint: false` or have `destructiveHint: true` because they overwrite existing records in place, trigger scans/workflows/publishes, undo fixes, or send team invites; `find_enablement_documents` is listed for every team (it returns `enabled: false` when Sales Enablement is off), and the external template setup tools are hidden from ChatGPT by default. The non-read-only tools create or update team records or consume team Marcora credits when AI generation or scans run (`create_content` on the `instructions` generation path, `produce_plan`, `generate_cycle_content` (one generation per step), `create_blueprint_draft`, `create_project` with `project_brief_instructions`, `ask_content_assistant`, `check_content_grounding`, `run_workflow`, and `run_playbook_step_workflow`; `setup_competitor_watch` is edit-only outside ChatGPT and never starts a run, though a saved workflow with an `On` schedule consumes credits when it runs). Every team-scoped tool requires an explicit numeric `team_id` (and team-scoped writes echo `team: { id, name }`).
 - **Server-side background agents, scheduled workflows & connected apps:** Calling `run_workflow` starts an automated agent session on Marcora's backend that executes the workflow's steps using Marcora tools and any third-party apps the user has connected in Marcora (`allowed_tools` on a workflow is a prompt instruction to the workflow runner, not a separate hard permission check). Workflows created (`create_workflow`) or activated (`update_workflow` with `status: "active"`) that have an `On` schedule are dispatched automatically by Marcora's server-side scheduler independently of the local MCP client. Calling `ask_content_assistant` starts an asynchronous background AI assistant run on an existing document that may edit the document body in place.
 - **Advisory nature of MCP annotations & Hermes `trust: "untrusted"` scope:** MCP `ToolAnnotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) are advisory hints; each MCP host decides whether and how to prompt for confirmation. In Hermes Agent, `plugin.json` declares `"trust": "untrusted"` and `"timeout": 180` on the `marcora` server so Hermes's host policy prompts before client-initiated calls to non-read-only tools, but client-side `trust: "untrusted"` and MCP annotations only govern calls initiated by the local client and do not prevent server-side scheduled workflow runs or background agent execution once a workflow is started or activated on Marcora.
 - **Privacy Policy:** [marcora.ai/privacy-policy](https://marcora.ai/privacy-policy)

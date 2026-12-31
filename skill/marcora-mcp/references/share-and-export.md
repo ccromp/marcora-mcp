@@ -9,14 +9,22 @@ Read this before creating an external share link or exporting a document to Word
 **Goal.** Generate a public share URL for a piece of content.
 
 **Steps.**
-1. `marcora:create_external_share(team_id, content_id, expires_at?, confirm_private_sources?, recipient_name?, recipient_email?)` — `expires_at` is an optional Unix timestamp in milliseconds; `recipient_name` and `recipient_email` optionally tie the link to a recipient (`null` or `""` omits).
-2. Hand the returned `share_link` to the user.
+1. `marcora:create_external_share(team_id, content_id, expires_at?, confirm_private_sources?, recipient_name?, recipient_email?, show_name?, show_title?, button_mode?, button_text?, button_url?)` — `expires_at` is an optional Unix timestamp in milliseconds; `recipient_name` and `recipient_email` optionally tie the link to a recipient (`null` or `""` omits). The last five set what the page shows about the person sharing (see **What the page shows**); pass only what the user asked for.
+2. If `status` is `awaiting_approval` or `already_waiting`, give the user `link_url` verbatim to review and confirm in Marcora (available for 15 minutes outside workflows) and do not retry or try another way. After the user confirms, repeat the same call, with the same name, title and button choices, to get `share_link`: for 15 minutes from when the link was made (not from when `link_url` was sent), repeating returns `status: "handled"` with it as `share_link`. If Marcora could not confirm whether the link was created, a repeat returns `status: "handled"` with `share_link: null` — check `get_share_link_activity` (list mode) instead of creating another (if `tracking_locked: true`, have the user find the link in Marcora). After a decline, failure, or expiry, or more than 15 minutes after the link was made, a repeat raises a new approval request, so do not repeat unless the user asks again (for an older link, use `get_share_link_activity` in list mode; if `tracking_locked: true`, have the user find the link in Marcora). When send confirmation is off, hand the returned `share_link` to the user.
 3. Later, when the user asks whether it was opened (or who a link was created for): `marcora:get_share_link_activity(team_id, share_link)` with the link or its token, or omit `share_link` (`marcora:get_share_link_activity(team_id, filter?, query?)`) to list every link in that team. On paid plans with tracking enabled, each link includes `recipient_name` and `recipient_email` (or `null`) for who the link was created for; report `summary` (from `link_detail`), and if `opened` is true but the viewer list is short or empty, say some opens predate open details (`coverage_note`). Viewers are anonymous numbers, so never claim a named recipient opened it. Never open the link yourself to check.
+
+**What the page shows.** The page can show the sharer's name, job title and one button. Anything you leave out follows the user's own default.
+- "Without my name" → `show_name: false`. Always pass it when the user asks; don't rely on their default. Their job title, photo and LinkedIn link are left off too, and so is their default button. A button written for this link (`button_mode: "own"`) stays. `button_mode: "default"` puts the default button back, and its web address may still show whose it is.
+- "Show my job title" → `show_title: true` (`false` hides it). Refused if their profile has no job title: tell them to add one on their profile in Marcora, under **Your name on share pages**. With no name, no title is shown.
+- A button for this link → `button_mode: "own"` with both `button_text` (at most 30 characters) and `button_url` (a full `https://` address the user gave). `"none"` removes the button; `"default"` uses theirs.
+- The Marcora confirmation card lists, under **The page shows**, the name, job title and button the page will have.
+- These tools set the choices only when a link is made. To change a link already sent, or to save a default, the user does it in the Marcora app. The link's address stays the same.
 
 **Rules & Preconditions.**
 - Content must be `completed` — async generations need to finish first.
-- Documents marked **Internal only** cannot be shared outside the workspace (refused directly).
-- If the document used `only_me` material, the call returns a `confirm_private_sources` token instead of a link — ask the user, and only if they agree repeat the call with `confirm_private_sources` set to that token.
+- Anyone with the link can read it without a Marcora account, and it always shows the document's current text.
+- Documents marked **Internal only** cannot be shared outside the team (refused directly).
+- Any unreleased `only_me` material is listed on the same Marcora confirmation card (no 5-minute token while send confirmation is on); `confirm_private_sources` is ignored when confirmation is enabled. Only when send confirmation is off does the call return a 5-minute `confirm_private_sources` token — ask the user, and only if they agree repeat the call with that token.
 
 ---
 

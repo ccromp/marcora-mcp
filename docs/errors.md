@@ -78,6 +78,7 @@ Neither error returns any context or the project's brief.
 **Cause:**
 - **`"Finding not found."`** — returned as a tool error (`isError: true`) by `list_ci_findings`, `update_ci_finding_status`, `answer_finding_question`, or `undo_finding_fix` (and per finding in `apply_finding_fix`'s `errors[]`) when the `finding_id` is unknown, belongs to another team, or targets an item you cannot access; `update_ci_finding_status` (`decline`/`undecline`), `answer_finding_question`, `undo_finding_fix`, and queued-lifecycle findings in `apply_finding_fix` also return it when any cited evidence is private or unreadable.
 - **`finding_needs_answer` / `finding_declined` (in `apply_finding_fix` `errors[]`)** — `apply_finding_fix` cannot apply an open question (`decision: "ask"`) or a declined auto-fix directly. Answer questions with `answer_finding_question`, or restore a declined auto-fix with `update_ci_finding_status({ status: "undecline" })` first.
+- **`answer_not_applicable` / `right_source_id` refusals (`answer_finding_question`, `isError: true`)** — `right_source_id` is accepted only with `choice: "this_right"` (400 `"right_source_id goes only with choice 'this_right'."`). When three or more cited documents disagree and two or more other documents have different quotes, `library_right` is refused (409 `answer_not_applicable`) asking for `choice: "this_right"` and `right_source_id` set to the `question.sides[].source_id` of the right document. `answer_not_applicable` is also returned before any AI call if `right_source_id` is not cited, deleted, unreadable by this person, used on a gap question, or no other cited document can be edited here.
 - **`changed_since_apply` / `never_applied` (`undo_finding_fix`, `isError: true`)** — `undo_finding_fix` refuses when the target was edited after Marcora applied the fix (`changed_since_apply`), or when the finding was resolved manually outside Marcora (`never_applied`). Other 409 reasons (`already_undone`, `not_applied`, `not_undoable`, `undo_unsupported`, `history_unavailable`) carry their reason prefix as well.
 - **`"Nothing was applied. This document has private source history..."`** — returned as a tool error (`isError: true`) by `apply_finding_fix` when a fix on a document with private source history would update a context item in your Reference Library.
 - **`"This check cannot use the document’s private sources..."`** — returned as a tool error (`isError: true`) by `check_content_grounding` when private material is still restricted to its owner on a document you can open that is not your own Private one (such as a colleague's document you can open through its Private project); a colleague's document you cannot open returns `"Content not found"`. Your own Private document built on private sources you can read (including a Private project's brief) is checked privately over MCP instead (visible to you only; its findings are not saved in the findings list). A Private document with no private sources of its own gets the normal shared check (leaving Only-me items out, saving findings, with `apply_finding_fix` working), and a Team document whose private material was already confirmed into it also gets the normal shared check.
@@ -87,17 +88,17 @@ Neither error returns any context or the project's brief.
 - For `"Nothing was applied. This document has private source history..."`, follow the next step named in the message: call `apply_finding_fix` again with the same `finding_ids` and without `context_item_overrides` when that fixes the document itself; otherwise revise the document with `update_content`, then re-check.
 - For `"This check cannot use the document’s private sources..."`, only your own Private document built on private sources you can read (including a Private project's brief) can be checked privately over MCP (revise and re-check with `check_content_grounding` — `apply_finding_fix`, `list_ci_findings`, and `update_ci_finding_status` cannot use private-run finding IDs). When the check returns this refusal, relay it as returned (no Marcora link is included). If `content_id` + `content` needs private-source confirmation, nothing is saved or checked — ask the user, save with `update_content` (or `ask_content_assistant` in the Marcora agent), then call `check_content_grounding` with `content_id` alone.
 
-### "Curated in Enablement · comment to suggest a change"
+### "Curated in Sales Enablement · comment to suggest a change"
 
-**Cause:** While Enablement is turned on for a team, only Enablement curators (team Admins or members granted curator permission) can edit curated Enablement material. Non-curators receive this `403` (`isError: true`) refusal from `ask_content_assistant` (when `chat_only_mode` is `false`), `apply_finding_fix`, `answer_finding_question`, `undo_finding_fix`, `update_content`, `update_context`, and related edit/delete/restore paths when targeting a curated item or its linked document.
+**Cause:** While Sales Enablement is turned on for a team, only Sales Enablement curators (team Admins or members granted curator permission) can edit curated Sales Enablement material. Non-curators receive this `403` (`isError: true`) refusal from `ask_content_assistant` (when `chat_only_mode` is `false`), `apply_finding_fix`, `answer_finding_question`, `undo_finding_fix`, `update_content`, `update_context`, and related edit/delete/restore paths when targeting a curated item or its linked document.
 
 **Solutions:**
-- Relay the refusal to the user — do not retry or duplicate the material. Tell them they can comment on the document in the Marcora Enablement Hub to suggest a change, or ask an Enablement curator to make the edit.
+- Relay the refusal to the user — do not retry or duplicate the material. Tell them they can comment on the document in Sales Enablement to suggest a change, or ask a Sales Enablement curator to make the edit.
 - For `ask_content_assistant`, passing `chat_only_mode: true` still works for read-only questions without editing the document.
 
 ### "Only reference library curators can …" (`library_curator_only`)
 
-**Cause:** The team limits reference library changes to curators (team Admins and members granted curator permission). A non-curator calling `create_context_collection`, `update_context_item_source`, `refresh_context_item_from_source`, `undo_finding_fix`, or a library-scoped `apply_finding_fix` fix gets this `403` (`isError: true`, or an `errors[]` entry for `apply_finding_fix`). The message names up to five curators.
+**Cause:** The team limits reference library changes to curators (team Admins and members granted curator permission). A non-curator calling `create_context_collection`, `update_context_item_source`, `refresh_context_item_from_source`, `update_ci_finding_status` (`acknowledged`, `dismissed`, `resolved`, `decline`, or `undecline` on a Reference Library finding; grounding findings are unaffected), `resolve_document_update` (`decision: "approve"` on a plan update into a Reference Library-linked document; confirming a `no_changes` plan update is not curator-checked because nothing is written to the document), setting or changing `review_mode: "direct"` targeting a Reference Library-linked document (`create_plan`, `update_plan`, `add_playbook_step`, `create_playbook`, `update_playbook`, `instantiate_playbook` `step_overrides`), drafting a direct update targeting one (`produce_plan`), `undo_finding_fix`, or a library-scoped `apply_finding_fix` fix gets this `403` (`isError: true`, or an `errors[]` entry for `apply_finding_fix`). In `generate_cycle_content`, a refused direct-update step does not return this code — the call succeeds and records that step as a failed piece carrying the refusal message. The message names up to five curators.
 
 **Solutions:**
 - Relay the message and the curator names to the user; do not retry. They can ask one of those curators to make the change.
@@ -133,6 +134,14 @@ Neither error returns any context or the project's brief.
 **Solutions:**
 - Add credits or upgrade through the link in the message, then retry.
 - Check what's left with `get_current_user_info` (`teams[].ai_credits_available`).
+
+### "Marcora needs you to confirm your email before it uses your credits."
+
+**Cause:** A new team must confirm an email address before it uses credits. A tool that spends them returns a tool error (`isError: true`) with a link to the confirmation page. Nothing is charged. Searching and reading your library still works. The same message can appear as `error_message` when you poll a run with `get_generation_status`.
+
+**Solutions:**
+- Open the link and confirm your email, then ask again. Only the account holder can do this; retrying before then returns the same message.
+- Teams on a paid plan, and teams with at least one confirmed member, are not asked.
 
 ### Changing a saved workflow's setup (`revision_conflict`, `unknown_entry`, `setup_required`, `unsupported_in_chatgpt`)
 

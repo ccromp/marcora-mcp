@@ -136,6 +136,13 @@ By default returns all four elements. Pass `elements` to scope the response to a
 | `can_edit_profiles` | boolean | Present only when Style rules are on for the team: whether you may edit style profiles (`update_style_profile`) |
 | `writing_style_source` | string | Present only when Style rules are on for the team and `writing_style` is returned: `"house"` when from House style, `"profile"` when overridden by the resolved style profile |
 | `writing_examples_source` | string | Present only when Style rules are on for the team and `writing_examples` is returned: `"house"` when from House style, `"profile"` when overridden by the resolved style profile |
+| `brand_kit` | object | Read-only object with the team's logo and colors (`logo_url`, `logo_kind`, `logo_tone`, `colors`). Absent when the team has neither a logo nor a color (or if the brand kit cannot be read). Still included when `elements` is passed. See below |
+
+> **`brand_kit` object (read-only):** returns `{ logo_url, logo_kind, logo_tone, colors }`, or is omitted when the team has neither a logo nor a color. An Admin changes the logo and colors in **Team settings > Branding**.
+> - `logo_url` (`string | null`): absolute `http(s)` URL that opens without signing in.
+> - `logo_kind` (`"horizontal" | "icon" | null`): layout of the logo image.
+> - `logo_tone` (`"normal" | "darkened" | "mixed" | null`): `darkened` is a darkened copy for light backgrounds; `mixed` needs a dark plate behind it.
+> - `colors` (`{ main, second, accent }`): each value is uppercase `#RRGGBB` or `null`.
 
 > **Style rules.** Style rules are being rolled out team by team. Until they are switched on for a team, none of the style fields above appear and `project_id` / `profile_id` are ignored. When they are on, `writing_style` / `writing_examples` resolve to the selected profile's text (with `writing_style_source` / `writing_examples_source`), and `style_profile` carries the rules and terms to write by (dashes, spelling, numbers, never-use terms and more).
 
@@ -496,9 +503,9 @@ Looks up the apps Marcora offers to connect (for example Gong or Fathom), by nam
 
 ### `find_enablement_documents`
 
-Finds existing curated sales and marketing documents for someone to read, such as messaging briefs, battlecards, pricing guides and sales kits. The user need not mention the Enablement Hub. Read-only. Always listed; returns documents only when the team has the Sales Enablement Hub turned on (it comes with the Business plan). When it is off, the call still succeeds with `enabled: false`, a `message`, `learn_more_url` and `contact_url` (a team whose plan leaves it out gets it with the Business plan).
+Finds existing curated sales and marketing documents for someone to read, such as messaging briefs, battlecards, pricing guides and sales kits. The user need not mention Sales Enablement. Read-only. Always listed; returns documents only when the team has Sales Enablement turned on (it comes with the Business plan). When it is off, the call still succeeds with `enabled: false`, a `message`, `learn_more_url` and `contact_url` (a team whose plan leaves it out gets it with the Business plan).
 
-**When to use it:** when a user wants existing curated sales or marketing material to read (a messaging brief, a battlecard, a pricing guide, a sales kit), whether or not they mention the Enablement Hub. Do not use `list_content` to browse it. `list_context_items`, `get_context_item` and `get_relevant_context` also return an `enablement` object (`categories`, `internal_only`, `hub_url`) on items that are published Hub documents: give a person `enablement.hub_url` to read it (a sign-in workspace link, not a prospect link).
+**When to use it:** when a user wants existing curated sales or marketing material to read (a messaging brief, a battlecard, a pricing guide, a sales kit), whether or not they mention Sales Enablement. Do not use `list_content` to browse it. `list_context_items`, `get_context_item` and `get_relevant_context` also return an `enablement` object (`categories`, `internal_only`, `hub_url`) on items that are published Sales Enablement documents: give a person `enablement.hub_url` to read it (a sign-in workspace link, not a prospect link).
 
 **Parameters:**
 
@@ -506,28 +513,28 @@ Finds existing curated sales and marketing documents for someone to read, such a
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `query` | string | No | Search text, matched against document title, category name, meaning, category description and document body. Omit or leave blank to browse categories and their documents. |
-| `category_ids` | string[] | No | Enablement category UUIDs to filter by. Omit or pass `[]` to include all hub categories (and uncategorized hub documents when browsing). |
+| `category_ids` | string[] | No | Sales Enablement category UUIDs to filter by. Omit or pass `[]` to include all Sales Enablement categories (and uncategorized Sales Enablement documents when browsing). |
 | `limit` | integer | No | Maximum document entries to return, 1 to 50. Default 25. Bounds ranked documents in search mode, and total category placements plus uncategorized documents in browse mode (since a document appears under each of its categories). |
 
 **Output:**
 
 | Field | Type | Description |
 |---|---|---|
-| `enabled` | boolean | `true` when the team has the Sales Enablement Hub on. `false` means it is off: no documents are returned, and `message`, `learn_more_url` and `contact_url` explain how to get it |
+| `enabled` | boolean | `true` when the team has Sales Enablement on. `false` means it is off: no documents are returned, and `message`, `learn_more_url` and `contact_url` explain how to get it |
 | `message` / `learn_more_url` / `contact_url` | string | Present only when `enabled` is `false` |
 | `mode` | string | `"browse"` (no query) or `"search"` (ranked query match) |
-| `total_documents` | integer | Total matching published unique hub documents (before `limit`) |
+| `total_documents` | integer | Total matching published unique Sales Enablement documents (before `limit`) |
 | `has_more` | boolean | `true` when more matching documents or category placements exist beyond `limit` (there is no offset; narrow with `category_ids` or `query`) |
 | `note` | string | Present when `has_more` is `true`, reporting how many entries were returned and to narrow with `category_ids` or `query` |
-| `categories` | array | Enablement categories in display order (`id`, `name`, `description`, `position`, full `document_count`, and ordered `documents` in browse mode up to the remaining `limit` budget) |
-| `documents` | array | Ranked matching hub documents in search mode (empty in browse mode). Each has `id`, `title`, `categories[]`, `internal_only`, `link_url`, and `updated_at`. |
-| `uncategorized_documents` | array | Published hub documents with no category (included in browse mode when `category_ids` is omitted, up to the remaining `limit` budget) |
+| `categories` | array | Sales Enablement categories in display order (`id`, `name`, `description`, `position`, full `document_count`, and ordered `documents` in browse mode up to the remaining `limit` budget) |
+| `documents` | array | Ranked matching Sales Enablement documents in search mode (empty in browse mode). Each has `id`, `title`, `categories[]`, `internal_only`, `link_url`, and `updated_at`. |
+| `uncategorized_documents` | array | Published Sales Enablement documents with no category (included in browse mode when `category_ids` is omitted, up to the remaining `limit` budget) |
 
 Present each document's `link_url` character for character as returned, and call out `internal_only: true` documents so the user knows they cannot be shared outside the workspace. When `has_more` is `true`, narrow with `category_ids` or `query`.
 
 **Example prompts:**
-- "What battlecards do we have in the Enablement Hub?"
-- "Browse our Enablement Hub documents"
+- "What battlecards do we have in Sales Enablement?"
+- "Browse our Sales Enablement documents"
 
 ---
 
@@ -681,7 +688,7 @@ Both `collection_id` and `project_id` accept a JSON `null` — the tool's input 
 | `relevancy_processed_status` | string | RAG re-processing status (`unprocessed`, `provisional`, `complete`). Flips to `unprocessed` whenever name or content changes |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
 
-> **Curated Enablement material:** when Enablement is on and the item is curated in Enablement, non-curators receive `"Curated in Enablement · comment to suggest a change"` (403).
+> **Curated Sales Enablement material:** when Sales Enablement is on and the item is curated in Sales Enablement, non-curators receive `"Curated in Sales Enablement · comment to suggest a change"` (403).
 
 **Example prompts:**
 - "Rename that brand voice context item to 'Brand Voice v2'"
@@ -736,7 +743,7 @@ Each returned item carries its `collection_id` (primary collection ID, or `null`
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | URL to view this context item in the Marcora web app |
-| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
+| `enablement` | object | Present only on an item that is a published Sales Enablement document you can use: `categories` (array of `{id, name}`, the Sales Enablement categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in) |
 | `audience` | string | Present (`"only_me"`) only on a private source: a Private item, or an item filed in a private project (its other members may read it); other Team items omit it |
 | `call` | object | Call details (`date`, `kind`, `company`, `people`, `visibility`); present only on call items |
@@ -787,7 +794,7 @@ The IDs you pass here can come from `list_context_items`, `list_projects({ team_
 | `collections` | array (`{id, name}`) | All accessible collections this item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project this item is associated with, or `null` |
 | `link_url` | string | Direct URL to view this context item in the Marcora app |
-| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
+| `enablement` | object | Present only on an item that is a published Sales Enablement document you can use: `categories` (array of `{id, name}`, the Sales Enablement categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `source` | object \| null | Where the item came from when it was brought in from a connected app (Google Drive, OneDrive, SharePoint, Notion or Confluence); `null` for every other item. Carries `app`, `app_name`, `url` (the file in the app), `path`, `mime_type`, `type_label`, `imported_by` (`{id, name}`), `imported_at`, `is_importer` (true when you brought it in; only the importer can check, diff or refresh it), `watch`, `last_checked_at`, `changed` (the file changed since it came in, as of the last background check; watched files are rechecked after 60 minutes), `changed_detected_at`, `check_state` (`ok`, `no_access` or `no_connection`), `can_check`, `edited_since_import`, `source_modified_at`, `bring_in_edits` (edits made in the app come in by themselves unless the item was edited in Marcora; one-way; only ever `true` while `watch` is on), `last_auto_refreshed_at` (epoch milliseconds, or `null`) and `auto_blocked_reason` (`not_allowed`, `edited_in_marcora`, `no_credits` or `busy`, or `null`: why the last app edit was not brought in) |
 | `category_label` | object | How Marcora uses this item: `category` (`company_authoritative`, `reference_material`, `guidance_only`, or `null`), `source` (`automatic`, `human`, `collection`, or `unknown`), `reason` (string \| `null`), `labeled_by` (`{ id, name }` \| `null`), `labeled_at` (epoch ms \| `null`), `collection` (`{ id, name }` \| `null`), and `collections_disagree` (boolean). Change it with `update_context_item_label` (or `update_collection_label` when `source` is `collection`) |
 
@@ -903,7 +910,7 @@ Shows what changed in the app's file since a context item was brought in: reads 
 | `edited_in_marcora` | boolean | `true` when the item's text was edited in Marcora, so a refresh would replace those edits |
 | `source_modified_at` | integer \| null | When the app says the file last changed (epoch milliseconds) |
 
-Errors name the app (reconnect, no access any more, busy).
+Errors name the app (reconnect, no access anymore, busy).
 
 **Example prompts:**
 - "Has the pricing page changed in Notion since I imported it?"
@@ -936,7 +943,7 @@ Replaces a context item's text with the file's current text from the app it was 
 | `context_item_id` | string | The context item |
 | `outcome` | string | `refreshed` or `unchanged` |
 
-If the item was edited in Marcora since it was brought in, the call is refused with `source_edited_in_marcora` until `confirm_replace_edits: true`, because the refresh replaces those edits. Errors name the app (reconnect, no access any more, busy).
+If the item was edited in Marcora since it was brought in, the call is refused with `source_edited_in_marcora` until `confirm_replace_edits: true`, because the refresh replaces those edits. Errors name the app (reconnect, no access anymore, busy).
 
 **Example prompts:**
 - "Pull the latest version of that Notion page into Marcora"
@@ -961,7 +968,7 @@ In default scope (when `only_these_collections` is omitted or `false`), any read
 - Before saving text you wrote yourself through the `content` parameter of `create_content` / `update_content`: those store it verbatim and consult no context.
 
 **When not to use it:**
-- Before `create_content` with `instructions` (used only when the user asks Marcora to write it, a blueprint is used, or a plan is being fulfilled): Marcora gathers the context itself.
+- Before `create_content` with `instructions` (used only when the user asks Marcora to write it or a plan is being fulfilled): Marcora gathers the context itself.
 - For brand voice, company overview, writing style or writing examples on their own: relevancy search never returns Brand Foundation. Use `get_brand_foundation`, or call `get_relevant_context`, which includes it by default.
 
 > **Loaded up front in Claude Code.** `get_relevant_context` and `get_brand_foundation` are marked to load at the start of a session, so Claude Code doesn't defer them behind tool search.
@@ -987,7 +994,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `only_these_collections` | boolean | No | Default `false`. When `true`, searches **strictly** the specified `collection_ids` and excludes the general Reference Library (requires non-empty positive integers in `collection_ids`; cannot be combined with `project_id` or `calls`) |
 | `dimension_option_ids` | array | No | Targeting option IDs that bias relevancy toward an audience / persona / industry / product / capability |
 | `context_rag_ids` | array | No | Previously returned chunk IDs to exclude (for pagination) |
-| `include_brand_foundation` | boolean | No | Default `true`: the response includes the team's Brand Foundation. Pass `false` on follow-up calls in the same conversation (and on pages after the first when paginating) so it isn't re-sent each time |
+| `include_brand_foundation` | boolean | No | Default `true`: the response includes the team's Brand Foundation (and read-only `brand_kit` when the team has a logo or color). Pass `false` on follow-up calls in the same conversation (and on pages after the first when paginating) so it isn't re-sent each time |
 | `include_only_me` | boolean | No | Leave unset: your own Private items are searched only while you are the only person on the account. `true` also searches your own Private items, including Private calls, and items and calls filed in private projects you can read, including those created by other project members; never another member's Private items. `false` leaves them out |
 | `calls` | object | No | Also search the team's calls: `{ date_from, date_to, kinds, companies }`, every field optional (dates `YYYY-MM-DD` or ISO 8601; `kinds` from `customer`, `external`, `team_meeting`, `one_on_one`, `recorded`; `companies` match the whole company name ignoring case and spaces, and empty or non-text values are refused; `{}` is every call you may use). Each call carries its date, kind and company in its heading. With others on the account only Team calls outside private projects come back by default, never a teammate's Private call; `include_only_me` adds your own Private calls and calls filed in private projects you can read. Cannot be combined with `only_these_collections: true` |
 | `include_project_brief` | boolean | No | Default `true`. When `project_id` is given, also returns that project's brief as a top-level `project_brief` block. Leave it `true` (or omit it) on the **first** call for a project in a conversation; set `false` on later calls for the same project so the brief isn't re-sent. Ignored when `project_id` is omitted |
@@ -1004,6 +1011,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `open_questions` | array | Present only when Context Health has an open question on the context returned (and on Brand Foundation, when it is included), deduplicated by `finding_id`. Each: An open-question object: `finding_id` (uuid), `kind` (`question` or `queued_fix`), `summary`, `conflicts_with` (the other cited items: `{source: "context_item", context_item_id, name}` or `{source: "brand_foundation", core_context_item_id, name}`), `apply_after` (`queued_fix` only, ms epoch) and `link_url` (the Context Health tab). Only findings whose every cited item you can read are shown. Tell the user the passages involved may conflict, and offer to resolve it with `list_ci_findings` then `answer_finding_question` (`question`) or `apply_finding_fix` / `update_ci_finding_status` (`queued_fix`); do not answer for them |
 | `open_questions_instruction` | string | Present with `open_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
 | `style_profile` | object | Present only when Style rules are on for the team and the Brand Foundation is included: the resolved style profile (for `project_id` when given, otherwise House style) to write by. Absent otherwise. See [Style rules](#style-rules) |
+| `brand_kit` | object | Present only when `brand_foundation.included` is `true` and the team has a logo or color: read-only `{ logo_url, logo_kind, logo_tone, colors }` (same shape as [`get_brand_foundation`](#get_brand_foundation)). Absent otherwise |
 
 > The previous top-level `context_item_ids` field has been **removed** — each entry in `sources` carries its own `context_item_id`, and the union of every source's `context_rag_ids` equals the top-level `context_rag_ids`.
 
@@ -1041,6 +1049,15 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `writing_style_source` | string | Present only when Style rules are on for the team, Brand Foundation is included, and `writing_style` is present in `elements`: `"house"` or `"profile"` |
 | `writing_examples_source` | string | Present only when Style rules are on for the team, Brand Foundation is included, and `writing_examples` is present in `elements`: `"house"` or `"profile"` |
 
+**`brand_kit` object** (same read-only shape as [`get_brand_foundation`](#get_brand_foundation); present at the top level only when `brand_foundation.included` is `true` and the team has a logo or color, absent otherwise):
+
+| Field | Type | Description |
+|---|---|---|
+| `logo_url` | string \| null | Absolute `http(s)` URL that opens without signing in |
+| `logo_kind` | string \| null | `"horizontal"`, `"icon"`, or `null` |
+| `logo_tone` | string \| null | `"normal"`, `"darkened"` (for light backgrounds), `"mixed"` (needs a dark plate behind it), or `null` |
+| `colors` | object | `{ main, second, accent }`, each uppercase `#RRGGBB` or `null` |
+
 **`sources[]` — each entry:**
 
 | Field | Type | Description |
@@ -1057,7 +1074,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `collection_ids` | array (integer) | All accessible collection IDs the item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `collections` | array (`{id, name}`) | All accessible collections the item belongs to (primary collection first; `[]` when in the Reference Library) |
 | `project_id` | string (uuid) \| null | Project the item belongs to, if any |
-| `enablement` | object | Present only on an item that is a published Sales Enablement Hub document you can use: `categories` (array of `{id, name}`, the Hub categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
+| `enablement` | object | Present only on an item that is a published Sales Enablement document you can use: `categories` (array of `{id, name}`, the Sales Enablement categories it is filed under), `internal_only` (boolean; `true` means it may inform a draft but is never reproduced for outsiders) and `hub_url` (the document's reading page, a sign-in workspace link, not for prospects). Absent otherwise; absence does not mean a document is safe to share |
 | `last_updated` | string (date) \| null | Date of the item's last update, `YYYY-MM-DD` (`null` if never updated) |
 | `context_rag_ids` | array (uuid) | The chunk IDs in this response that came from this item |
 | `open_question` | object | Present only when this item has an open Context Health question: the most severe one, shaped as in `open_questions` (without this item in `conflicts_with`) |
@@ -1094,6 +1111,8 @@ Context Health is Marcora's automated review layer for your reference library. H
 List Context Health findings for your team — issues Marcora's automated scans detected in your reference library or document grounding checks. This is the right **first call** to get finding UUIDs and see what needs action.
 
 When `bucket` is omitted, `list_ci_findings` returns all non-draft findings across library and `content_grounding` scans (respecting `status`, `severity`, and `process_type` filters; undecided library rows stay hidden). Pass `bucket` (`questions`, `queued`, `applied`, or `cleared`) to filter library findings by lifecycle view (`content_grounding` rows are excluded when `bucket` is set). Findings are returned **newest-first** (or next-to-apply for `queued` and most-recently-applied for `applied`), withholding evidence details the caller cannot access.
+
+**Document issues:** the list also includes open document issues (`document_issue: true`): content that still states a fact your team changed or deleted. They carry `content_id`, `content_title`, `claim_text`, `old_fact`, `current_fact`, `suggested_fix`, `change`, `can_apply`, `can_undo` and `link_url`, list only as `pending`, and are left out when `bucket` or `severity` is set. Pass `finding_id` to read one with its fix state. [`apply_finding_fix`](#apply_finding_fix) fixes them (queued; poll [`get_generation_status`](#get_generation_status)), [`undo_finding_fix`](#undo_finding_fix) reverts a fix, and [`update_ci_finding_status`](#update_ci_finding_status) with `status: "dismissed"` (optional `dismiss_reason` and `note`) dismisses one. No paid plan or Studio Credits are needed for these.
 
 **Read one with `finding_id`:** fetch one finding in full detail, including `suggested_fix`, `decision`, `question`, `fix_ops`, `apply_after`, `applied_at`, `declined`, `can_undo`, `target`, and `link_url`. The list filters are ignored.
 
@@ -1193,7 +1212,7 @@ Status meanings:
 
 The updated presented finding object (including `status`, `declined`, `declined_at`, `declined_by`, `can_undo`, `clear_reason`, and `link_url`). For `use_brief`, returns `id`, `status`, `project_id`, `decision_id`, `decision_status`, `version`, `brief_sentence`, `overrides_library_sentences`, and `link_url`.
 
-**Authorization:** requires **Admin or Creator** role. `decline` and `undecline` also require all cited evidence to be readable.
+**Authorization:** requires **Admin or Creator** role. `decline` and `undecline` also require all cited evidence to be readable. On teams that restrict Reference Library changes to curators, only a Reference Library curator can change a Reference Library finding (`acknowledged`, `dismissed`, `resolved`, `decline`, or `undecline`); document grounding findings are unaffected.
 
 **Errors:**
 - **Invalid status** — must be one of `acknowledged`, `dismissed`, `resolved`, `decline`, `undecline`, `use_brief`.
@@ -1209,7 +1228,7 @@ The updated presented finding object (including `status`, `declined`, `declined_
 
 ### `answer_finding_question`
 
-Answer an open Context Health question finding (`decision: "ask"`) by UUID, applying the chosen update or clearing the finding.
+Answer an open Context Health question finding (`decision: "ask"`) by UUID, applying the chosen update or clearing the finding. It changes only this team's own content inside Marcora.
 
 **Parameters:**
 
@@ -1217,22 +1236,24 @@ Answer an open Context Health question finding (`decision: "ask"`) by UUID, appl
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `finding_id` | string (uuid) | Yes | UUID of the open question finding (from `list_ci_findings({ bucket: "questions" })`) |
-| `choice` | string | Yes | One of: `apply` (apply Marcora's proposed fix), `edit` (apply custom wording/instructions in `text`), `leave_out` (close without changing the document or context item), `library_right`, `this_right`, or `both_right` (resolve a conflict by declaring which source is right) |
+| `choice` | string | Yes | One of: `apply` (apply Marcora's proposed fix), `edit` (apply custom wording/instructions in `text`), `leave_out` (close without changing the document or context item), `library_right`, `this_right`, or `both_right` (resolve a conflict by declaring which source is right). When three or more cited documents disagree, `library_right` is refused if two or more other documents have different quotes; pass `choice: "this_right"` with `right_source_id` instead |
 | `text` | string | Conditional | Required when `choice` is `edit`: custom replacement wording or edit instructions |
+| `right_source_id` | string | No | With `choice: "this_right"` only (refused with any other choice). The `question.sides[].source_id` (from `list_ci_findings` with `finding_id`) of the cited document that is right; every other cited document that can be edited here is brought to agree with it. A UUID for a context item or a numeric string for a Brand Foundation part (not restricted to UUID format). When every other document already agrees, nothing is edited and `can_undo` is `false`. After a private read in this session, on an account with other people, `text` and `right_source_id` are refused when the answer would change the Brand Foundation: the user answers in the app |
 
 **Output:**
 
 The updated presented finding object (`id`, `status`, `decision`, `clear_reason`, `applied_at`, `applied_by_marcora`, `can_undo`, `target`, `link_url`, `resolved_at`, `resolved_by`).
 
-**Authorization:** requires **Admin or Creator** role, all cited evidence readable, and write access to the target context item (not Enablement-curated for non-curators).
+**Authorization:** requires **Admin or Creator** role, all cited evidence readable, and write access to the target context item (not Sales Enablement-curated for non-curators).
 
 **Errors:**
-- **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, or finding unreadable.
-- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable`, `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or `finding_redeciding` (the question is being decided again, for example because its cited text changed; nothing was written, so list open questions again later, where it may return reworded or not at all).
+- **400 (`isError: true`)** — invalid `finding_id`, invalid `choice`, missing `text` when `choice` is `edit`, non-string `right_source_id`, `right_source_id` sent with any choice other than `this_right`, or finding unreadable.
+- **409 (`isError: true`, prefixed with reason code)** — `finding_already_applied`, `finding_not_a_question`, `answer_not_applicable` (including when `right_source_id` is not cited, deleted, unreadable, used on a gap question, or no other cited document can be edited here, or when `library_right` is sent while two or more other cited documents disagree), `private_session_read` (after a private read on an account with other people, when `text` or `right_source_id` would change the Brand Foundation), `history_unavailable`, `finding_target_changed`, `linked_document_requires_edit`, `linked_document_drifted`, `linked_document_being_edited`, `linked_document_run_active`, or `finding_redeciding` (the question is being decided again, for example because its cited text changed; nothing was written, so list open questions again later, where it may return reworded or not at all).
 
 **Example prompts:**
 - "Apply Marcora's suggested fix for that question"
 - "Answer that finding with custom wording: ..."
+- "Resolve that conflict — the Pricing sheet (`source_id`) is the one that's right"
 - "Resolve that conflict — both our library and this source are right"
 
 ---
@@ -1240,6 +1261,8 @@ The updated presented finding object (`id`, `status`, `decision`, `clear_reason`
 ### `undo_finding_fix`
 
 Revert an applied Marcora fix by `finding_id` when `can_undo` is true, restoring the prior context item or Brand Foundation text.
+
+> **Document issues.** Undo reverts every fix the same request applied in that content (`covered_issue_ids`) and is queued: `status: "undo_queued"` carries a `generation_id` to poll with `get_generation_status`. `needs_private_source_confirmation` means nothing was queued: ask the user, then retry with `confirm_private_sources`.
 
 > **Reference library curators.** When the team limits reference library changes to curators, undoing a fix to a team reference library item or Brand Foundation by someone who is not a curator is refused with `library_curator_only`; the message names up to five curators to ask. It comes back as a normal tool error (`isError: true`).
 
@@ -1253,6 +1276,8 @@ Revert an applied Marcora fix by `finding_id` when `can_undo` is true, restoring
 **Output:**
 
 The updated presented finding object (`id`, `status`, `undone_at`, `undone_by`, `can_undo: false`, `declined`, `clear_reason`, `target`, `link_url`).
+
+Undoing an answered question (`decision: "ask"`) restores the text and reopens the finding with `status: "pending"`, its original question and choices, and `undone_at: null`, so it can be answered again with `answer_finding_question` (and undone again). Undoing an automatic or suggested fix still leaves it `dismissed` with `undone_at` set. Document issues still queue (`status: "undo_queued"`).
 
 **Authorization:** requires **Admin or Creator** role and full evidence readability on the finding.
 
@@ -1434,7 +1459,7 @@ You never compose the fix yourself. Every finding already stores its recommended
 - **Finding not found.** — per finding, in `errors[]`: a `finding_id` that is unknown or whose evidence you cannot read. That finding is skipped; the others still run.
 - **Marcora is already updating this document.** — per finding, in `errors[]`: another run on that document is still in progress. Wait for it to finish, then retry those findings.
 - **Nothing was applied. This document has private source history** (an `isError` result) — a fix on such a document cannot update a context item in your reference library. The message names the next step that will work: call again with the same `finding_ids` and without `context_item_overrides` when that fixes the document itself; otherwise revise the document with `update_content`, then re-check.
-- **"Curated in Enablement · comment to suggest a change"** (in `errors[]` for a target `content_document` or `context_item`, or 403) — when Enablement is on and the target is curated in Enablement, non-curators cannot apply fixes to it directly. Suggest the change via an Enablement comment instead.
+- **"Curated in Sales Enablement · comment to suggest a change"** (in `errors[]` for a target `content_document` or `context_item`, or 403) — when Sales Enablement is on and the target is curated in Sales Enablement, non-curators cannot apply fixes to it directly. Suggest the change via a Sales Enablement comment instead.
 
 **Example prompts:**
 - "Fix the pricing conflict it found"
@@ -1585,7 +1610,7 @@ It also accepts or dismisses the capability suggestions listed by `list_targetin
 - Only `Capabilities` options can sit under a `Product` option or another `Capabilities` option.
 - No cycles (an option cannot contain itself or one of its descendants).
 - Descriptions are at most 300 characters.
-- Content already tagged with an option keeps its tag ID when the option is renamed or moved.
+- Documents and plans keep a renamed or moved option. Adding or editing an option, or renaming a dimension, rebuilds all context item tags, so those can change.
 - Relevancy scoring updates automatically in the background after creating, renaming, describing, or moving options.
 
 **Parameters:**
@@ -1646,9 +1671,9 @@ Read-only: it reads no workspace data, changes nothing, and uses no credits.
 
 ### `list_blueprints`
 
-Get all blueprints in your team's library as a flat list. Each blueprint includes its content category and a web URL.
+Get all blueprints in your team's library as a flat list. Each blueprint includes its content category and a web URL. A Blueprint is Marcora's AI-ready document template: use this tool when the user asks for a template for a piece of writing (such as a case study template or battlecard template), not for workflow or automation templates, which use their own tools.
 
-**Read one with `blueprint_uuid`:** retrieve one blueprint's full details instead of the list: its content, AI-generated analysis, and metadata. Also use it to check whether an asynchronous `create_blueprint` or `finalize_blueprint_draft` call is still processing or failed (`status` / `error_message`).
+**Read one with `blueprint_uuid`:** retrieve one blueprint's full details instead of the list: its content, AI-generated analysis, and metadata. Pass `include_writing_package: true` on a ready blueprint to get `writing_package` and write from it yourself (with `get_relevant_context`), omitting the duplicate raw `source_content`, `reference_content`, and `blueprint_dna` fields; or use `blueprint_uuid` with `create_content` (`instructions`) when the user asks Marcora to write it or a plan is being fulfilled. Also use it to check whether an asynchronous `create_blueprint` or `finalize_blueprint_draft` call is still processing or failed (`status` / `error_message`).
 
 **Parameters:**
 
@@ -1656,11 +1681,12 @@ Get all blueprints in your team's library as a flat list. Each blueprint include
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `blueprint_uuid` | string (uuid) | No | Optional. UUID of one blueprint (from this tool's list, `create_blueprint` or `finalize_blueprint_draft`). Omit it to list every blueprint; pass it to read that one blueprint in full. The blueprint must belong to the team or have been created by you; private blueprints are readable only by their creator |
+| `include_writing_package` | boolean | No | Optional. Set to `true` when reading one blueprint by `blueprint_uuid` to write from it yourself. Returns `writing_package` (writing instructions, structure guide, structure-only example, verification checklist, and current date) in place of the separate raw `source_content`, `reference_content`, and `blueprint_dna` fields. Ignored when listing |
 **Output (list):** An object with a single `blueprints` key holding a flat array of blueprints. Each item:
 
 | Field | Type | Description |
 |---|---|---|
-| `blueprint_uuid` | string (uuid) | Unique identifier — pass as `blueprint_uuid` to `create_content` |
+| `blueprint_uuid` | string (uuid) | Unique identifier — pass to this tool with `include_writing_package: true` to write from it yourself, or as `blueprint_uuid` to `create_content` (`instructions`) when the user asks Marcora to write it or a plan is being fulfilled |
 | `name` | string | Blueprint name |
 | `input_instructions` | string | Guidance on what context to provide when generating from this blueprint |
 | `team_visibility` | string | Visibility within your team (e.g. `team`, `private`) |
@@ -1688,6 +1714,7 @@ Get all blueprints in your team's library as a flat list. Each blueprint include
 | `created_at` | integer | Unix timestamp of creation |
 | `status` | string | Present when the blueprint is still processing (`"processing"`) or failed processing (`"failed"`) |
 | `error_message` | string | Present when `status` is `"failed"`; explains why blueprint processing failed |
+| `writing_package` | string | Present when `include_writing_package` is `true` on a ready single-blueprint read. Contains writing instructions, structure guide, structure-only example, verification checklist, and current date (returned in place of `source_content`, `reference_content`, and `blueprint_dna`) |
 
 **Example prompts:**
 - "Show me my blueprints"
@@ -1800,17 +1827,18 @@ Finalize (publish) a previously created blueprint draft into a full, usable blue
 
 ### `list_community_blueprints`
 
-Browse community blueprints available for import as a compact index: `id`, `slug`, `name`, `category`, `is_featured`, and `link_url` (featured first, then newest). Find a blueprint by its name or category here.
+Browse community blueprints available for import as a compact index: `id`, `slug`, `name`, `category`, `is_featured`, and `link_url` (featured first, then newest). A Blueprint is Marcora's AI-ready document template: use this tool when the user asks for a template for a piece of writing (such as a case study template or battlecard template), not for workflow or automation templates, which use their own tools. Find a blueprint by its name or category here.
 
 Summary, contributor, input instructions, and the full content are not in this list — pass the returned `id` as `blueprint_exchange_id` to this tool to read one in full. Large catalogs come back in pages of up to 150 (max 300); when `next_offset` is not `null`, call again with `offset: next_offset`. Pass `category` to narrow the list.
 
-**Read one with `blueprint_exchange_id`:** get the full details of one community blueprint, including its complete example content, style guide (`content_description`), input instructions, summary and contributor information. Pass the `id` from the list, never the `slug`; `category`, `limit` and `offset` are then ignored.
+**Read one with `blueprint_exchange_id`:** get the full details of one community blueprint, including its complete example content, style guide (`content_description`), input instructions, summary and contributor information. Set `include_writing_package: true` when writing from the blueprint yourself (with `get_relevant_context`) to get metadata plus `writing_package` in place of the duplicate `content` and `content_description` fields. Pass the `id` from the list, never the `slug`; `category`, `limit` and `offset` are then ignored.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `blueprint_exchange_id` | string (uuid) | No | Optional. The `id` of a community blueprint from this tool's list (never the `slug`; a slug returns a readable `isError: true` error). Omit it to browse the index; pass it to read that one entry in full (`category`, `limit` and `offset` are then ignored). Entries retired from the library return a not-found error |
+| `include_writing_package` | boolean | No | Optional. Set to `true` when reading one community blueprint by `blueprint_exchange_id` to write from it yourself. Returns `writing_package` (writing instructions, structure guide, structure-only anonymized example, verification checklist, and current date) in place of the separate `content` and `content_description` fields. Ignored when browsing the index |
 | `category` | string | No | Category name filter (contains, any case) |
 | `limit` | integer | No | Page size (default `150`, min `1`, max `300`) |
 | `offset` | integer | No | Entries to skip; pass `next_offset` from the previous page (min `0`) |
@@ -1841,6 +1869,7 @@ Summary, contributor, input instructions, and the full content are not in this l
 | `is_featured` | boolean | Whether the blueprint is featured |
 | `visibility` | string | Visibility setting |
 | `link_url` | string (uri) | Direct URL to view this community blueprint in Marcora |
+| `writing_package` | string | Present when `include_writing_package` is `true` on a single-blueprint read. Contains writing instructions, structure guide, structure-only anonymized example, verification checklist, and current date (returned in place of `content` and `content_description`) |
 
 **Example prompts:**
 - "Show me community blueprints"
@@ -1886,7 +1915,7 @@ Import a blueprint from the Marcora community exchange into your team's library.
 
 Saves a new piece of content as a document in the user's Marcora workspace. Every successful call creates a new saved document, not a chat reply.
 
-**When to use it:** to save content in the user's Marcora workspace. **By default you write the content yourself and save it with `content`:** call `get_relevant_context` (it includes the Brand Foundation by default), write the piece from what it returns, then save it. If the user wants a draft in the chat instead, don't call it. Marcora's own writer (`instructions`, optionally with `blueprint_uuid`) is for three cases only: the user asks Marcora to write it, a blueprint is used, or a plan is being fulfilled.
+**When to use it:** to save content in the user's Marcora workspace. **By default you write the content yourself:** call `get_relevant_context` (it includes the Brand Foundation by default), write the piece from what it returns, and save it with `content` only when the user asks to save it in Marcora. When the user names a Blueprint or writing template, or picks one from the list, read it with `list_blueprints` (or `list_community_blueprints`) passing its ID and `include_writing_package: true`, call `get_relevant_context`, and write it yourself from `writing_package`: follow the template's structure and length wherever you write it (if you use a document, artifact or canvas tool, those instructions take priority over advice to shorten or leave sections out; keep every heading, subheading, list, table and quote position, develop each section about as fully as the example, build around what you know where a fact is missing, never invent facts and never drop a part), and do not save the document to Marcora with `create_content` unless the user asks you to save it (`content` only, no `blueprint_uuid`). If the user wants a draft in the chat instead, don't call it. Marcora's own writer (`instructions`, optionally with `blueprint_uuid`) is for two cases only: the user asks Marcora to write it or a plan is being fulfilled.
 
 > **Revising an existing document? Use `update_content` instead** — edit it in place rather than forking a new doc. Edits are non-destructive: Marcora keeps a version history and the user can revert from the app.
 
@@ -1905,7 +1934,7 @@ You must provide either `content` or `instructions` (not both).
 
 **Credits.** The `instructions` paths use credits, charged when the document completes at the model's cost (1 credit = 1¢, rounded up; typically Quick 5 to 15, Multi-model about 15 to 50). Starting needs 5 credits available for Quick and 25 for Multi-model; otherwise the call fails with an `insufficient_credits` error (code 402) and nothing is generated. Saving `content` uses none.
 
-> **Context handling depends on which input you use.** With **`content`** (you write it, the default for new content), the tool stores your markdown **verbatim** and consults **no** context. So call `get_relevant_context` **first** (it includes the Brand Foundation by default) (add `project_id` when writing for a project) and write from what it returns, otherwise your draft ignores the team's brand and reference material. With **`instructions`** (Marcora writes it: only when the user asks Marcora to write it, a blueprint is used, or a plan is being fulfilled), the tool pulls all relevant context internally — Brand Foundation + Reference Library (relevancy-scored) + Project Context (if `project_id`) + any `collection_ids` — so on that path do **not** pre-fetch with `get_relevant_context`; that's wasted work. To build on existing documents when you write it yourself, read them with `get_content` and write from them; `reference_content_ids` is for the `instructions` paths and is rejected with `content`.
+> **Context handling depends on which input you use.** With **`content`** (you write it, the default for new content), the tool stores your markdown **verbatim** and consults **no** context. So call `get_relevant_context` **first** (it includes the Brand Foundation by default) (add `project_id` when writing for a project) and write from what it returns, otherwise your draft ignores the team's brand and reference material. With **`instructions`** (Marcora writes it: only when the user asks Marcora to write it or a plan is being fulfilled), the tool pulls all relevant context internally — Brand Foundation + Reference Library (relevancy-scored) + Project Context (if `project_id`) + any `collection_ids` — so on that path do **not** pre-fetch with `get_relevant_context`; that's wasted work. To build on existing documents when you write it yourself, read them with `get_content` and write from them; `reference_content_ids` is for the `instructions` paths and is rejected with `content`.
 
 **Parameters:**
 
@@ -1914,7 +1943,7 @@ You must provide either `content` or `instructions` (not both).
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `content` | string | No* | Your own text to save directly as a document. Cannot be used with `blueprint_uuid` |
 | `instructions` | string | No* | Detailed instructions describing what to create (AI will generate it) |
-| `blueprint_uuid` | string | No | Blueprint UUID to generate from. Makes the call async. Only works with `instructions` |
+| `blueprint_uuid` | string | No | Blueprint UUID to have Marcora generate from when the user explicitly asks Marcora to write it or a plan is being fulfilled. Makes the call async. Only works with `instructions` |
 | `generation_mode` | string | No | `quick` (one model) or `multi_model` (two drafts and a synthesis; async). Default: `multi_model` with `blueprint_uuid`, `quick` without. `instructions` paths only |
 | `ai_provider` | string | No | Quick only: which model family writes the document. Allowed values and default are in the tool's input schema. Ignored with `multi_model` |
 | `plan_id` | string (uuid) | No | Plan UUID from `create_plan`, `list_plans`, or `get_plan` (use `plan_uuid`, not the integer id). Associates the new content with the plan and triggers an automatic stage transition to `In_Process`. Auto-linking only applies when used with `blueprint_uuid`. Do not pass if the plan is in `Complete` stage — call `update_plan` with `target_stage=Accepted` first |
@@ -1938,6 +1967,8 @@ You must provide either `content` or `instructions` (not both).
 | `title` | string | Document title |
 | `link_url` | string | Direct URL to view in Marcora |
 | `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
+| `kept_private_because` | string | Present only when the person's default for new documents is Team and the document stayed `private` anyway: `private_source` or `private_project`. Tell the user why it stayed private |
+| `source_names` | string[] | Present with `kept_private_because: "private_source"`: readable names of the private sources or documents that kept the document private (empty if none are readable) |
 | `content_revision` | string | Version marker of the saved body. Pass it as `base_revision` on your first `update_content` with `content` |
 | `message` | string | Short confirmation (`"Saved. The body is not repeated here; use get_content to read it back."`). The markdown you passed is not echoed back |
 
@@ -1950,8 +1981,12 @@ You must provide either `content` or `instructions` (not both).
 | `content_id` | string | Unique identifier for use with `get_content` and share tools |
 | `link_url` | string | Direct URL to view in Marcora |
 | `audience` | string | `private` or `team`: who can see the saved document, read from the saved record (not from your request). `private` means only you (plus members of `project_id` if filed in a project); `team` means everyone on the team. Tell the user from this value |
+| `kept_private_because` | string | Present only when the person's default for new documents is Team and the document stayed `private` anyway: `private_source` or `private_project`. Tell the user why it stayed private |
+| `source_names` | string[] | Present with `kept_private_because: "private_source"`: readable names of the private sources or documents that kept the document private (empty if none are readable) |
 | `open_context_questions` | array | Present only when Context Health has an open question on the context the document drew on, computed when the response is built. Shaped like `open_questions` on `get_relevant_context`. Tell the user and offer to resolve it with the Context Health tools |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `assumptions` | array | Present only when Marcora wrote the document from `instructions` without a blueprint and had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document. Tell the user. Absent when none |
+| `assumptions_instruction` | string | Present with `assumptions`: tells the assistant to pass each one on to the user |
 
 **Output (Multi-model or with a blueprint — asynchronous):**
 
@@ -2009,6 +2044,11 @@ The response always includes `status`, `generation_id`, and `flow_type` (plus `e
 | `content` | object \| null | `null` until the run completes (stays `null` for `document_update` flows). Shape depends on `flow_type` (below) |
 | `open_context_questions` | array | Present only on a completed `blueprint` or `document` flow when Context Health has an open question on the context the document drew on. Computed on each read, so a question resolved later drops out. Shaped like `open_questions` on `get_relevant_context` |
 | `open_context_questions_instruction` | string | Present with `open_context_questions`: tells the assistant to end its reply by offering to resolve them and to show each `link_url` |
+| `audience` | string | Present only on completed `blueprint` or `document` runs when the starting visibility outcome was recorded: `private` or `team`. Tell the user who can see it from this value; when absent, never assume |
+| `kept_private_because` | string | Present only when the person's default for new documents is Team and the finished document stayed `private` anyway: `private_source` or `private_project` |
+| `source_names` | string[] | Present with `kept_private_because: "private_source"`: readable names of the private sources or documents that kept the document private (empty if none are readable) |
+| `assumptions` | array | Present only on a completed `blueprint` or `document` flow where Marcora had to assume something, such as the country. Each entry is `{ assumed, message }` and is a comment by Marcora on the document; resolved ones drop out. Tell the user. Absent when none |
+| `assumptions_instruction` | string | Present with `assumptions`: tells the assistant to pass each one on to the user |
 
 **`content` — document generation** (`flow_type` `blueprint` or `document`; `blueprint_id` appears only with a blueprint):
 
@@ -2191,7 +2231,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 - `notfound` — `content_id` doesn't match any content document
 - `inputerror` — no mutable field supplied; invalid `category_id`; invalid `project_id`; or the document is a non-editable document type (e.g. a context-item editor document, which is managed by a separate sync flow)
 - `accessdenied` — you don't have write access to the document
-- `enablement_curated` (`"Curated in Enablement · comment to suggest a change"`) — when Enablement is on and the document is curated in Enablement, non-curators cannot edit it directly; suggest the change via an Enablement comment instead
+- `enablement_curated` (`"Curated in Sales Enablement · comment to suggest a change"`) — when Sales Enablement is on and the document is curated in Sales Enablement, non-curators cannot edit it directly; suggest the change via a Sales Enablement comment instead
 
 **Example prompts:**
 - "Mark my latest case study as ready"
@@ -2322,7 +2362,7 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 **Errors:**
 - `notfound` — `content_id` matches no content document
 - "Marcora is already updating this document." — another run on this document is still in progress. Wait for it to finish (poll `get_generation_status` if you have its `generation_id`), then retry. Do not retry in a tight loop.
-- `"Curated in Enablement · comment to suggest a change"` — when Enablement is on, the document is curated in Enablement, `chat_only_mode` is `false`, and the caller is not an Enablement curator. Read-only questions (`chat_only_mode: true`) remain allowed.
+- `"Curated in Sales Enablement · comment to suggest a change"` — when Sales Enablement is on, the document is curated in Sales Enablement, `chat_only_mode` is `false`, and the caller is not a Sales Enablement curator. Read-only questions (`chat_only_mode: true`) remain allowed.
 
 ---
 
@@ -2330,7 +2370,7 @@ Send a natural-language request to Marcora's in-document **Content Assistant** f
 
 ### `create_external_share`
 
-Creates a public share link for content, with optional expiration and optional recipient details (`recipient_name`, `recipient_email`). Accessible publicly without a Marcora account. Documents marked Internal only cannot be shared outside the workspace.
+Creates a public share link for content, with optional expiration and optional recipient details (`recipient_name`, `recipient_email`). Accessible by anyone without a Marcora account, and always shows the current text. The page can show the sharer's name, job title and one button; anything left unsaid follows the user's own default, and the Marcora confirmation card shows what the page will have. With `show_name: false` the job title, photo, LinkedIn link and default button are left off too (a button set with `button_mode: "own"` stays). These choices are set when the link is made; changing a link later, or saving a default, is done in the Marcora app. When send confirmation is enabled (default), it asks the user to confirm in Marcora first: it returns `status: "awaiting_approval"` (or `"already_waiting"`), `link_url` (share verbatim to confirm; available for 15 minutes outside workflows), and `share_link: null` without creating a link — do not retry or try another way. Any unreleased Private material is named on that same confirmation card. After the user confirms, repeat the same call, with the same name, title and button choices, to get `share_link`: for 15 minutes from when the link was made (not from when `link_url` was sent), repeating returns `status: "handled"` with the link in `share_link`. If Marcora could not confirm whether the link was created, a repeat returns `status: "handled"` with `share_link: null`; check `get_share_link_activity` (list mode) instead of creating another (if `tracking_locked: true`, have the user find the link in Marcora). After a decline, failure, or expiry — or more than 15 minutes after the link was made — repeating the call raises a new approval request, so don't repeat unless the user asks again (for an older link, check `get_share_link_activity` in list mode; if `tracking_locked: true`, have the user find the link in Marcora). Documents marked Internal only cannot be shared outside the workspace.
 
 **Parameters:**
 
@@ -2339,21 +2379,32 @@ Creates a public share link for content, with optional expiration and optional r
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `content_id` | string | Yes | The ID of the content to share |
 | `expires_at` | integer | No | Unix timestamp in milliseconds for link expiration |
-| `confirm_private_sources` | string | No | Pass only after the user agrees. Sharing a document built from Private material outside the workspace is refused with a confirmation token; repeat the same call with that token here only once the user has said yes. |
+| `confirm_private_sources` | string | No | Used only when send confirmation is off. When send confirmation is on, this parameter is ignored because Private material is named and confirmed on the Marcora approval card (no 5-minute token). When off, pass only after the user agrees, with the 5-minute token from a refused external share of a document built from Private material. |
 | `recipient_name` | string \| null | No | Optional recipient name (trimmed, max 200 characters; `null` or `""` omits) |
 | `recipient_email` | string \| null | No | Optional recipient email (trimmed, lowercased, validated, max 320 characters; `null` or `""` omits) |
+| `show_name` | boolean | No | Whether the page shows the sharer's name. `false` leaves it off, with their job title, photo, LinkedIn link and default button. Omit to follow their default |
+| `show_title` | boolean | No | Whether the page shows their job title. Omit to follow their default. `true` is refused when their profile has no job title |
+| `button_mode` | string | No | `"own"` (a button for this link; needs `button_text` and `button_url`), `"none"`, or `"default"` (their default button) |
+| `button_text` | string | No | Button text, at most 30 characters. Only with `button_mode: "own"` |
+| `button_url` | string | No | Full `https://` web address the button opens. Only with `button_mode: "own"` |
 
 **Output:**
 
 | Field | Type | Description |
 |---|---|---|
-| `share_link` | string | Public share URL (on `app.marcora.ai`, or the team's own share domain when it has one) anyone can use to view the content |
+| `share_link` | string \| null | Public share URL (on `app.marcora.ai`, or the team's own share domain when it has one) anyone can use to view the content, or `null` while waiting for approval in Marcora (or on a `handled` repeat when Marcora could not confirm whether the link was created) |
+| `status` | string | Optional. `"awaiting_approval"`, `"already_waiting"`, or `"handled"` when send confirmation is enabled and this call returned an approval request or earlier handled outcome |
+| `request_id` | string (uuid) | Optional. Approval request UUID when send confirmation is enabled |
+| `link_url` | string | Optional. Link to review and confirm this request in Marcora when send confirmation is enabled |
+| `message` | string | Optional. Plain-text instruction describing whether the request is waiting for approval or was already handled |
 | `recipient_name` | string \| null | Trimmed recipient name recorded on the link, or `null` if omitted |
 | `recipient_email` | string \| null | Lowercased recipient email recorded on the link, or `null` if omitted |
 
 **Example prompts:**
 - "Create a share link for my latest blog post"
 - "Share this document with Jane Buyer (jane@acme.com) expiring in 7 days"
+- "Make a share link for this one-pager without my name"
+- "Share this with a 'Book a demo' button that goes to https://acme.com/demo"
 
 ---
 
@@ -2385,7 +2436,7 @@ Only team Admins and Creators (`admin` / `creator`) who can open the link's docu
 | Field | Type | Description |
 |---|---|---|
 | `mode` | string | `"list"` or `"detail"` |
-| `tracking_locked` | boolean | `true` when the team plan has no open tracking; only `mode`, `tracking_locked`, `team`, and `message` return |
+| `tracking_locked` | boolean | `true` when the team's plan has no open tracking; only `mode`, `tracking_locked`, `team`, and `message` return |
 | `team` | object | `{ id, name }` of the team |
 | `links_page` | object | List mode when unlocked: `counts`, `summary_7d`, `note`, `links[]` (each link includes optional `recipient_name` and `recipient_email`, or `null`), `total`, `limit`, `offset` |
 | `link_detail` | object | Detail mode when unlocked: `opened`, `summary`, `coverage_note`, `link` (includes optional `recipient_name` and `recipient_email`, or `null`), `opens`, `unique_viewers`, `first_opened_at`, `last_opened_at`, `opens_without_details`, `viewers[]`, `automated`, `open_log` |
@@ -2648,9 +2699,9 @@ Plans are units of content intent — a titled, assignable record that captures 
 
 **Stage lifecycle:** `Suggested` → `Accepted` → `In_Process` → `Complete` (or `Dismissed` from any stage except `Dismissed`). There is no delete tool — dismiss a plan with `update_plan` `target_stage: "Dismissed"`.
 
-> **Plan.** Playbooks come with the Business plan. Without it, existing playbooks, their runs and the steps of those runs can be read but not changed; single content plans work on every plan.
+> **Plan.** Every plan can create, edit, import, archive and delete any number of playbooks, and single content plans work on every plan. The Free plan and the Pro plan can run one playbook at a time; the Business and Enterprise plans have no limit. A running playbook stays running when a plan or a new Free account's first 14 days end, and it can always be finished (or stopped in the Marcora app). Automatic steps don't start while their owner's access is paused. Playbook suggestions need the Business or Enterprise plan (a new Free account includes the Business plan for its first 14 days). Workflow steps need the Pro plan or higher.
 
-**Visibility:** plans are `private` (creator-only) by default; assigning to another team member auto-promotes to `team`. Playbooks default to `team`, and `instantiate_playbook` inherits the playbook's visibility onto the plans it creates.
+**Visibility:** when `visibility` is omitted, interactive plans (`cora_requested` / `user_added`) follow the person's default setting for new documents (`private` or `team`), while `cora_proactive`, `workflow`, `call`, and `playbook` plans stay `private`. Under a Team default, a private project or private source/document keeps the plan `private`. Assigning to another team member auto-promotes to `team`, even over an explicit `private` (and for automated sources), unless the plan has private sources, or (under a Team default with `visibility` omitted) a linked private document, or is in a private project with `visibility` omitted on `cora_requested` / `user_added` (stays `private`). Playbooks default to `team`, and `instantiate_playbook` inherits the playbook's visibility onto the plans it creates.
 
 **Workflow steps.** A playbook step can be `kind: "workflow"`: it runs one of your Marcora workflows once, on demand, and completes by itself when the run succeeds (it can't be completed or reopened by hand, 409). Playbook reads leave workflow steps out unless you pass `include_workflow_steps: true`. **ChatGPT never sees workflow steps:** the four step-workflow tools are hidden and refused there, `include_workflow_steps`, `workflow` fields and `kind: "workflow"` are removed from the playbook and plan tools, workflow steps are omitted from playbook and plan reads, and writes that try to add one are refused.
 
@@ -2731,7 +2782,7 @@ Fetch a single plan by UUID with full details including linked references, conte
 | `plan.category_id` | integer | Content category ID, or null |
 | `plan.due_date` | string | Due date, or null |
 | `plan.draft_lead_days` | integer \| null | Whole calendar days before `due_date` (0–365), or null |
-| `plan.generation_settings` | object \| null | `{ use_cycle_source?, calls_source? }`, or null |
+| `plan.generation_settings` | object \| null | `{ generation_mode?, use_cycle_source?, calls_source? }`, or null (`generation_mode`: `"quick"` Quick, `"multi_model"` Multi-model, absent/null = automatic) |
 | `plan.assigned_to` | integer | Assignee user ID |
 | `plan.created_by` | integer | Creator user ID |
 | `plan.team_id` | integer | Team ID |
@@ -2766,8 +2817,8 @@ Create a new content plan in the specified team (`team_id`).
 | `description` | string | No | Free-text description |
 | `due_date` | string | No | ISO date YYYY-MM-DD |
 | `draft_lead_days` | integer | No | Whole calendar days before `due_date` (0–365; stored lead only — MCP cannot enable auto-generate) |
-| `generation_settings` | object | No | Generation overrides `{ use_cycle_source?: boolean, calls_source?: object | null }` |
-| `document_update` | object/null | No | Configure this plan to update an existing target document instead of creating a new one: `{ mode?: "create" | "update", target_content_id?: uuid | null, target_document_id?: uuid | null (input alias), review_mode?: "approval" | "direct", instructions?: string | null (max 25,000 chars) }`. Passing `{ mode: "update" }` clears `blueprint_id` |
+| `generation_settings` | object | No | Generation overrides `{ generation_mode?: "quick" \| "multi_model" \| null, use_cycle_source?: boolean, calls_source?: object \| null }` |
+| `document_update` | object/null | No | Configure this plan to update an existing target document instead of creating a new one: `{ mode?: "create" | "update", target_content_id?: uuid | null, target_document_id?: uuid | null (input alias), review_mode?: "approval" | "direct", instructions?: string | null (max 25,000 chars) }`. Passing `{ mode: "update" }` clears `blueprint_id`. On curator-restricted teams, setting `review_mode: "direct"` targeting a Reference Library-linked document requires a Reference Library curator |
 | `prompt` | string | No | Content prompt that pre-populates the creation form when the plan is acted on |
 | `blueprint_id` | string \| integer | No | Blueprint UUID (preferred) or numeric ID |
 | `project_id` | string (uuid) | No | Project UUID to associate with |
@@ -2778,10 +2829,10 @@ Create a new content plan in the specified team (`team_id`).
 | `source` | string | No | `user_added`, `cora_proactive`, `cora_requested`, `workflow`, or `playbook`. Default: `cora_requested`. Immutable after creation |
 | `source_metadata` | object | No | Contextual metadata (JSON). Immutable after creation |
 | `assigned_to` | integer | No | Integer user ID. Defaults to creator. Must be an enabled member of that team |
-| `visibility` | string | No | `private` (default) or `team`. Assigning to another member auto-promotes to `team` |
+| `visibility` | string | No | `private` or `team`. When omitted, follows the person's default for `cora_requested` / `user_added`, or `private` for `cora_proactive`, `workflow`, `call`, and `playbook`. Assigning to another member auto-promotes to `team`, even over an explicit `private` (and for automated sources), unless it has private sources, or (under a Team default with `visibility` omitted) a linked private document, or is in a private project with `visibility` omitted on `cora_requested` / `user_added` (stays `private`) |
 | `plan_uuid` | string (uuid) | No | Client-supplied UUIDv4 for optimistic creates. Server generates if omitted |
 
-**Output:** Full plan object (same fields as `get_plan`).
+**Output:** Full plan object (same fields as `get_plan`), plus `kept_private_because` (`private_source` or `private_project`) and `source_names` (with `private_source`) when a Team default kept the plan `private`.
 
 **Example prompts:**
 - "Create a plan to write a case study about our Acme deal"
@@ -2793,9 +2844,9 @@ Create a new content plan in the specified team (`team_id`).
 
 Partial update of a plan: mutable fields and stage transitions. All fields are optional — supply only what you want to change.
 
-> **Array & object fields:** `context_collection_ids` and `targeting_dimension_ids` replace the full set (`[]` clears; `null` is ignored). A non-empty `reference_document_ids` replaces reference documents (`[]` is ignored) while keeping existing cycle step links unless `builds_on_plan_ids` is sent or earlier same-cycle plan UUIDs are included; self, later, out-of-cycle, and unknown/other-team plan IDs are rejected with `InputError`. Use `builds_on_plan_ids` (`[]` or `null` clears) to replace which earlier steps in the same cycle this step builds on. `prompt` replaces template text cleanly as plain text. `generation_settings` replaces the whole object (`null` clears).
+> **Array & object fields:** `context_collection_ids` and `targeting_dimension_ids` replace the full set (`[]` clears; `null` is ignored). A non-empty `reference_document_ids` replaces reference documents (`[]` is ignored) while keeping existing cycle step links unless `builds_on_plan_ids` is sent or earlier same-cycle plan UUIDs are included; self, later, out-of-cycle, and unknown/other-team plan IDs are rejected with `InputError`. Use `builds_on_plan_ids` (`[]` or `null` clears) to replace which earlier steps in the same cycle this step builds on. `prompt` replaces template text cleanly as plain text. `generation_settings` replaces other keys, except a saved `generation_mode` (Quick or Multi-model) is kept when omitted or when `generation_settings: null` is sent; pass `{ generation_mode: null }` to reset to automatic.
 
-> **Clearing fields:** pass `null` to clear `blueprint_id`, `due_date`, `owner_name`, `due_time`, `goes_out_time`, `builds_on_plan_ids`, or `generation_settings`. `null` is ignored for `project_id` and `category_id`: to change one of those, pass a new value. `draft_lead_days` accepts whole integers 0–365 and rejects `null`.
+> **Clearing fields:** pass `null` to clear `blueprint_id`, `due_date`, `owner_name`, `due_time`, `goes_out_time`, or `builds_on_plan_ids`. Passing `generation_settings: null` clears other keys while keeping a saved `generation_mode`; pass `{ generation_mode: null }` to reset to automatic. `null` is ignored for `project_id` and `category_id`: to change one of those, pass a new value. `draft_lead_days` accepts whole integers 0–365 and rejects `null`.
 
 > **Auto-generate (`do_on_date`) rules:** editing `draft_lead_days`, `schedule_time_zone`, `title`, `description`, `prompt`, `blueprint_id`, `project_id`, `reference_document_ids` (even `[]`), `builds_on_plan_ids` (when any link or ref doc remains), `context_collection_ids`, `targeting_dimension_ids`, `generation_settings`, non-null `owner_name`, `attach_content_id`, `assigned_to`, or transitioning to `Complete` / `Dismissed` turns auto-generate off (MCP cannot turn auto-generate on).
 
@@ -2823,7 +2874,7 @@ Partial update of a plan: mutable fields and stage transitions. All fields are o
 | `due_date` | string/null | No | ISO YYYY-MM-DD. Pass `null` to clear (also clears `due_time`) |
 | `draft_lead_days` | integer | No | Whole calendar days before `due_date` (0–365; rejects `null`) |
 | `schedule_time_zone` | string | No | IANA time zone for scheduled step generation |
-| `generation_settings` | object/null | No | `{ use_cycle_source?: boolean, calls_source?: object | null }`. Replaces the whole object; `null` clears |
+| `generation_settings` | object/null | No | `{ generation_mode?: "quick" \| "multi_model" \| null, use_cycle_source?: boolean, calls_source?: object \| null }`. Replaces other keys; a saved `generation_mode` is kept when omitted or when `generation_settings: null` is sent (`{ generation_mode: null }` resets to automatic) |
 | `assigned_to` | integer | No | Integer user ID. Must be an enabled member of that team. Choosing a team member also clears `owner_name`. Refused on a custom-workflow step, whose owner stays the person who made the workflow |
 | `visibility` | string | No | `private` or `team` (creator-only) |
 | `reference_document_ids` | string[] | No | A non-empty array REPLACES the full set of reference documents while keeping existing cycle step links unless `builds_on_plan_ids` is sent or earlier same-cycle plan UUIDs are included; any other plan or unknown ID is rejected. `[]` is ignored |
@@ -2836,7 +2887,7 @@ Partial update of a plan: mutable fields and stage transitions. All fields are o
 | `owner_name` | string/null | No | Playbook steps: typed owner (agent or non-member, max 60 chars) matched case-insensitively to existing team spellings (`list_playbook_owner_names`). Not for action steps. `null` or `assigned_to` clears it |
 | `due_time` | string/null | No | Playbook steps: optional `"HH:MM"` 24-hour time of day due (no time zone). Needs a `due_date`; `null` clears it |
 | `goes_out_time` | string/null | No | Content steps in a playbook: optional `"HH:MM"` 24-hour time of day it goes out (no time zone). Needs the step's goes-out date; `null` clears it |
-| `document_update` | object/null | No | Content steps only: update an existing target document (`{ mode: "update", target_content_id?, review_mode?: "approval" | "direct", instructions? }`, or `{ mode: "create" }` / `null` to clear to new-document mode). Changing mode or target is refused (409) once produced or while a proposal is open |
+| `document_update` | object/null | No | Content steps only: update an existing target document (`{ mode: "update", target_content_id?, review_mode?: "approval" | "direct", instructions? }`, or `{ mode: "create" }` / `null` to clear to new-document mode). Changing mode or target is refused (409) once produced or while a proposal is open. On curator-restricted teams, setting or changing `review_mode: "direct"` targeting a Reference Library-linked document requires a Reference Library curator |
 
 **Output:** Updated plan object with all fields (same shape as `get_plan`, including `step.schedule.outcome` union).
 
@@ -2853,7 +2904,7 @@ Partial update of a plan: mutable fields and stage transitions. All fields are o
 
 Produce (generate) the actual content a plan describes — or draft/redraft a document update proposal when `step.document_update.mode === "update"` — the MCP equivalent of the **Generate** button on the plans board. Requires an **Admin** or **Creator** role (Contributors are refused with `"You are not authorized to perform this action."`). The plan must be in the `Accepted` stage (transition a `Suggested` plan first with `update_plan` `target_stage: "Accepted"`). Consumes team credits (charged at completion at the model's cost; typically Quick 5 to 15, Multi-model about 15 to 50; starting needs 5 for Quick, 25 for Multi-model, otherwise `insufficient_credits` 402 and nothing is generated) and takes 1–5 minutes; confirm with the user before producing a plan they didn't explicitly ask to produce. The plan's `prompt`, targeting dimensions, context collections, and project association are used as generation inputs — set them via `update_plan` before producing.
 
-**Both paths are asynchronous** — the call returns immediately with a `generation_id`; poll `get_generation_status`. For new-document plans, completion links the produced content and moves the plan to `In_Process` (then `Complete` once its document is Ready). For update-mode plans (`flow_type: "document_update"`), completion surfaces `update` (review/approve with `list_document_updates` and `resolve_document_update`, unless `review_mode: "direct"`).
+**Both paths are asynchronous** — the call returns immediately with a `generation_id`; poll `get_generation_status`. For new-document plans, completion links the produced content and moves the plan to `In_Process` (then `Complete` once its document is Ready). For update-mode plans (`flow_type: "document_update"`), completion surfaces `update` (review/approve with `list_document_updates` and `resolve_document_update`, unless `review_mode: "direct"`). On curator-restricted teams, running a `review_mode: "direct"` update into a Reference Library-linked document requires a Reference Library curator (refused with `library_curator_only`).
 
 **Parameters:**
 
@@ -2861,7 +2912,7 @@ Produce (generate) the actual content a plan describes — or draft/redraft a do
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `plan_uuid` | string (uuid) | Yes | UUID of the plan to produce. Must be in `Accepted` stage |
-| `generation_mode` | string | No | `quick` (one model) or `multi_model` (two drafts and a synthesis). Default: `multi_model` for a plan with a blueprint, `quick` for one without |
+| `generation_mode` | string | No | `quick` (Quick, one model) or `multi_model` (Multi-model, two drafts and a synthesis). Defaults to the step's saved setting, else `multi_model` for a plan with a blueprint or `quick` without. Document updates stay Quick |
 | `ai_provider` | string | No | Quick only: which model family writes the document. Allowed values and default are in the tool's input schema. Ignored with `multi_model` |
 | `use_extended_thinking` | boolean | No | Quick only: whether the model reasons at length before writing. Default `true`; slower and costlier. Ignored with `multi_model` |
 | `redraft` | boolean | No | Update-mode plans only: `true` supersedes an open `pending`, `conflict`, or `no_changes` proposal and drafts a fresh update |
@@ -2912,7 +2963,7 @@ Fetch one content playbook by id, including its full ordered list of items.
 | `playbook_id` | integer | Yes | ID of the playbook to fetch |
 | `include_workflow_steps` | boolean | No | Default `false`: `kind: "workflow"` steps are left out of the returned `items` and `builds_on` positions are remapped to the visible items, so older clients keep working. `true` returns them with their `workflow` config. |
 
-**Output:** the playbook object — including `anchor_date` (persisted `YYYY-MM-DD` reference date, or `null`), `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`, and `link_url` (opens the playbook in the Marcora web app) — with an ordered `items` array. Each item carries `id`, the plan fields it will stamp out (`name`, `title`, `description`, `prompt`, `blueprint_id`, `category_id`), a `builds_on` array (0-based positions of the earlier steps it builds on; empty when none), `offset_days` counted from the anchor date to compute each due date on instantiation, and step fields (`kind` of `content` / `checklist` / `action`, `goes_out_offset_days`, `goes_out_time`, `due_time`, `optional`, `off_by_default`, `owner_user_id`, `owner_name`, `targeting_dimension_ids`, readable `context_collection_ids`, `use_cycle_source`, `draft_lead_days`, `document_update` [`{ mode: "update", target_content_id, review_mode: "approval" | "direct", instructions, target_title, target_link_url, target_can_open }` when configured], `action`). (`reviewer` is deprecated and not returned by MCP.) Items of `kind: "workflow"` are omitted unless `include_workflow_steps: true`; when included, each carries `workflow` (`{ workflow_id, inputs }`).
+**Output:** the playbook object — including `anchor_date` (persisted `YYYY-MM-DD` reference date, or `null`; weekend step dates move to a weekday when run unless opted out), `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`, and `link_url` (opens the playbook in the Marcora web app) — with an ordered `items` array. Each item carries `id`, the plan fields it will stamp out (`name`, `title`, `description`, `prompt`, `blueprint_id`, `category_id`), a `builds_on` array (0-based positions of the earlier steps it builds on; empty when none), `offset_days` counted from the anchor date to compute each due date on instantiation, and step fields (`kind` of `content` / `checklist` / `action`, `goes_out_offset_days`, `goes_out_time`, `due_time`, `optional`, `off_by_default`, `owner_user_id`, `owner_name`, `targeting_dimension_ids`, readable `context_collection_ids`, `generation_mode` (`"quick"` Quick or `"multi_model"` Multi-model; omitted when automatic), `use_cycle_source`, `draft_lead_days`, `document_update` [`{ mode: "update", target_content_id, review_mode: "approval" | "direct", instructions, target_title, target_link_url, target_can_open }` when configured], `action`). (`reviewer` is deprecated and not returned by MCP.) Items of `kind: "workflow"` are omitted unless `include_workflow_steps: true`; when included, each carries `workflow` (`{ workflow_id, inputs }`).
 
 **Example prompts:**
 - "What's in my launch-week playbook?"
@@ -2923,7 +2974,7 @@ Fetch one content playbook by id, including its full ordered list of items.
 
 Create a reusable content playbook — an ordered template of content-plan items ("save a repeatable content sequence"). Provide a name and, optionally, the ordered items; each item becomes one content plan when the playbook is instantiated.
 
-**From plans you already ran:** pass `plan_ids` (the plan UUIDs) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `use_cycle_source`, `document_update` and Builds-on links between the chosen plans carry over. Steps are reordered so each plan comes after the plans it builds on (selection order breaks ties). If the chosen plans contain a dependency cycle, cycle members keep their relative selection order, forward/self links inside the cycle are dropped, and each dropped link is reported in `notes`. Targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
+**From plans you already ran:** pass `plan_ids` (the plan UUIDs) instead of `items` to capture existing content plans as reusable template items ("save what worked as a template"). Their name, description, prompt, blueprint, category, and (for content steps) `draft_lead_days` are copied into playbook items (a document-update step drops its blueprint); checklist and action steps keep their kind and action; and `generation_mode`, `use_cycle_source`, `document_update` and Builds-on links between the chosen plans carry over. Steps are reordered so each plan comes after the plans it builds on (selection order breaks ties). If the chosen plans contain a dependency cycle, cycle members keep their relative selection order, forward/self links inside the cycle are dropped, and each dropped link is reported in `notes`. Targeting (dimension options), context collections, dates, owners and reviewers are not copied; set them afterwards with `update_playbook`. `name` is optional (derived from the plans when omitted). Never combine `plan_ids` with `items` or the other from-scratch fields (`anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, `project_name_pattern`, `variables`); they are refused.
 
 **Parameters:**
 
@@ -2934,8 +2985,8 @@ Create a reusable content playbook — an ordered template of content-plan items
 | `name` | string | Conditional | Playbook name. Required when authoring from scratch with `items`; optional with `plan_ids` |
 | `description` | string | No | Free-text description |
 | `visibility` | string | No | `team` (default) or `private` |
-| `anchor_date` | string | No | Optional `YYYY-MM-DD` reference date the playbook is built around (a launch, event, campaign kickoff). Persisted on the playbook; each item's `offset_days` counts from it, and it becomes the default anchor when instantiating. Leave off for an evergreen/undated template |
-| `items` | array | No | Ordered playbook items (each becomes one plan on instantiation). Each item can carry `builds_on`: an array of 0-based positions, in this same `items` array, of EARLIER items the step builds on (a link to itself or a later item is rejected). When the playbook is run, each step's generation draws on the steps it builds on. Each item can also set step fields: `kind` (`content` default, `checklist` — a to-do the owner checks off — `action` — a plain instruction the owner's in-app agent carries out — or `workflow` — runs a Marcora workflow, with `workflow: { workflow_id, inputs? }`; pick the workflow from `list_playbook_workflow_options`), `optional` (marked as a step to ask about when the playbook is run; any step can be left out via `skip_item_ids`), `off_by_default` (`true` = starts unchecked and is left out unless named in `include_item_ids`; implies `optional`), `owner_user_id` (an active team member), `owner_name` (typed owner up to 60 chars for content/checklist steps, matching `list_playbook_owner_names`, never action), `due_time` (`"HH:MM"`, needs `offset_days`), `goes_out_offset_days` (content steps: a second date, days after anchor), `goes_out_time` (`"HH:MM"`, needs `goes_out_offset_days`), and on content steps: `targeting_dimension_ids`, `context_collection_ids`, `use_cycle_source`, `draft_lead_days` (0–365), and `document_update` (`{ mode?: "create" | "update", target_content_id?: uuid | null, target_document_id?: uuid | null, review_mode?: "approval" | "direct", instructions?: string | null }`; `{ mode: "update" }` clears `blueprint_id` and keeps `{Variable}` tokens raw; `blueprint_id` accepts blueprint UUIDs from `list_blueprints`, returning 400 for malformed, empty, unknown, cross-team, or another member's private blueprint). (`reviewer` is deprecated and ignored: not written or returned by MCP; existing values are kept.) For `action` steps, `action: { instruction }`: one or two plain sentences saying what to do, up to 12,000 characters, `{Variable}` allowed. There is no fixed list of actions or apps. When the step's owner presses Run in the Marcora app, their in-app agent carries it out using the owner's own connected apps, asks the owner for exact approval before EVERY write to a connected app or anything that reaches another person, and saves the result on the step. An action step does not run over MCP. |
+| `anchor_date` | string | No | Optional `YYYY-MM-DD` reference date the playbook is built around (a launch, event, campaign kickoff). Persisted on the playbook; each item's `offset_days` counts from it (weekend dates move to a weekday when run unless opted out), and it becomes the default anchor when instantiating. Leave off for an evergreen/undated template |
+| `items` | array | No | Ordered playbook items (each becomes one plan on instantiation). Each item can carry `builds_on`: an array of 0-based positions, in this same `items` array, of EARLIER items the step builds on (a link to itself or a later item is rejected). When the playbook is run, each step's generation draws on the steps it builds on. Each item can also set step fields: `kind` (`content` default, `checklist` — a to-do the owner checks off — `action` — a plain instruction the owner's in-app agent carries out — or `workflow` — runs a Marcora workflow, with `workflow: { workflow_id, inputs? }`; pick the workflow from `list_playbook_workflow_options`), `optional` (marked as a step to ask about when the playbook is run; any step can be left out via `skip_item_ids`), `off_by_default` (`true` = starts unchecked and is left out unless named in `include_item_ids`; implies `optional`), `owner_user_id` (an active team member), `owner_name` (typed owner up to 60 chars for content/checklist steps, matching `list_playbook_owner_names`, never action), `due_time` (`"HH:MM"`, needs `offset_days`), `goes_out_offset_days` (content steps: a second date, days relative to anchor; weekend dates move to Friday before the launch day or Monday after, launch day stays, unless `move_weekend_dates: false` is passed when starting a run), `goes_out_time` (`"HH:MM"`, needs `goes_out_offset_days`), and on content steps: `targeting_dimension_ids`, `context_collection_ids`, `generation_mode` (`"quick"` Quick, `"multi_model"` Multi-model, omit or `null` for automatic), `use_cycle_source`, `draft_lead_days` (0–365), and `document_update` (`{ mode?: "create" | "update", target_content_id?: uuid | null, target_document_id?: uuid | null, review_mode?: "approval" | "direct", instructions?: string | null }`; `{ mode: "update" }` clears `blueprint_id` and keeps `{Variable}` tokens raw; on curator-restricted teams, setting `review_mode: "direct"` targeting a Reference Library-linked document requires a Reference Library curator; `blueprint_id` accepts blueprint UUIDs from `list_blueprints`, returning 400 for malformed, empty, unknown, cross-team, or another member's private blueprint). (`reviewer` is deprecated and ignored: not written or returned by MCP; existing values are kept.) For `action` steps, `action: { instruction }`: one or two plain sentences saying what to do, up to 12,000 characters, `{Variable}` allowed. There is no fixed list of actions or apps. When the step's owner presses Run in the Marcora app, their in-app agent carries it out using the owner's own connected apps, asks the owner for exact approval before EVERY write to a connected app or anything that reaches another person, and saves the result on the step. An action step does not run over MCP. |
 | `anchor_label` | string | No | What `anchor_date` is called in the app, e.g. "Launch day" (up to 60 characters). `null` clears it |
 | `default_project_id` | string (uuid) | No | Project a run of this playbook starts in by default. `null` clears it |
 | `new_project_each_use` | boolean | No | Automatically create a fresh project per cycle run when `project_id` / `new_project` are omitted |
@@ -2968,8 +3019,8 @@ Edit a content playbook. Any playbook is fully editable. Pass only the fields to
 | `name` | string | No | New name |
 | `description` | string | No | New description (pass `null` to clear) |
 | `visibility` | string | No | `team` or `private` (creator-only) |
-| `anchor_date` | string | No | Set the playbook's `YYYY-MM-DD` reference date. Omit to keep the current value; pass `null` to clear it |
-| `items` | array | No | If provided, sets the ordered item list. **Send every item you keep back with its `id` from `get_playbook`** (ids are re-issued each time items are saved, so use the latest read): an item sent with its `id` keeps omitted fields and step settings, including `builds_on` remapped to the kept items' new positions (links to removed steps are dropped; moving a step ahead of a step it builds on is rejected unless `builds_on` is also sent; pass `[]` or `null` to clear). An item without `id` is a new step. A list with no current ids that would reset checklist/action steps or step settings is refused and nothing is written; to rewrite steps on purpose, send `kind` on every item. Step fields: `kind`, `optional`, `off_by_default`, `owner_user_id`, `owner_name`, `due_time`, `goes_out_offset_days`, `goes_out_time`, `targeting_dimension_ids`, `context_collection_ids` (hidden collections the saving caller cannot see are preserved), `use_cycle_source`, `draft_lead_days`, `document_update` (`{ mode?: "create" | "update", target_content_id?, review_mode?: "approval" | "direct", instructions? }` on content steps), `blueprint_id` (accepts blueprint UUIDs from `list_blueprints`; `null` clears; 400 on malformed, empty, unknown, cross-team, or another member's private blueprint), `action` (same rules as `create_playbook`; `null` or `[]` clears readable fields; `reviewer` is deprecated and ignored). |
+| `anchor_date` | string | No | Set the playbook's `YYYY-MM-DD` reference date. Omit to keep the current value; pass `null` to clear it. Weekend step dates move to a weekday when run unless opted out |
+| `items` | array | No | If provided, sets the ordered item list. **Send every item you keep back with its `id` from `get_playbook`** (ids are re-issued each time items are saved, so use the latest read): an item sent with its `id` keeps omitted fields and step settings, including `builds_on` remapped to the kept items' new positions (links to removed steps are dropped; moving a step ahead of a step it builds on is rejected unless `builds_on` is also sent; pass `[]` or `null` to clear). An item without `id` is a new step. A list with no current ids that would reset checklist/action steps or step settings is refused and nothing is written; to rewrite steps on purpose, send `kind` on every item. Step fields: `kind`, `optional`, `off_by_default`, `owner_user_id`, `owner_name`, `due_time`, `goes_out_offset_days`, `goes_out_time`, `targeting_dimension_ids`, `context_collection_ids` (hidden collections the saving caller cannot see are preserved), `generation_mode` (`"quick"` Quick, `"multi_model"` Multi-model, omit to keep, `null` to reset to automatic), `use_cycle_source`, `draft_lead_days`, `document_update` (`{ mode?: "create" | "update", target_content_id?, review_mode?: "approval" | "direct", instructions? }` on content steps; on curator-restricted teams, adding or changing a `review_mode: "direct"` step targeting a Reference Library-linked document requires a Reference Library curator), `blueprint_id` (accepts blueprint UUIDs from `list_blueprints`; `null` clears; 400 on malformed, empty, unknown, cross-team, or another member's private blueprint), `action` (same rules as `create_playbook`; `null` or `[]` clears readable fields; `reviewer` is deprecated and ignored). |
 | `anchor_label` | string | No | What `anchor_date` is called in the app, e.g. "Launch day" (up to 60 characters). `null` clears it |
 | `default_project_id` | string (uuid) | No | Project a run of this playbook starts in by default. `null` clears it |
 | `new_project_each_use` | boolean | No | Automatically create a fresh project per cycle run when `project_id` / `new_project` are omitted |
@@ -2997,7 +3048,8 @@ Run a playbook: create one content plan per playbook item, in order, as a batch.
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `playbook_id` | integer | Yes | ID of the playbook to instantiate |
-| `anchor_date` | string \| null | No | ISO date `YYYY-MM-DD`. Omit to inherit the playbook's saved `anchor_date`; pass `null`/empty string for no anchor; pass `YYYY-MM-DD` to override |
+| `anchor_date` | string \| null | No | ISO date `YYYY-MM-DD`. Omit to inherit the playbook's saved `anchor_date`; pass `null`/empty string for no anchor; pass `YYYY-MM-DD` to override. Weekend due and goes-out dates move to Friday before the launch day or Monday after (dates on the launch day stay) unless `move_weekend_dates: false` is passed |
+| `move_weekend_dates` | boolean | No | Whether step due and goes-out dates that land on a weekend move to a weekday (before the launch day back to Friday, after it forward to Monday; dates on the launch day stay; no holidays). Defaults to `true`. Pass `false` to keep weekend dates for this run and later launch-day moves. Only pass `false` when the user asks; do not ask about weekends every time |
 | `project_id` | string (uuid) | No | Scope the created plans to this existing project (mutually exclusive with `new_project`) |
 | `new_project` | object | No | Create a fresh project for this cycle (`{ name?, description? }`, mutually exclusive with `project_id`). Templates with `new_project_each_use: true` create a fresh project automatically when both are omitted |
 | `owner_user_id` | integer | No | Cycle owner: the `user_id` of an active Admin, Editor or Creator on the team. Omit to own the cycle yourself. Steps with no assignee of their own start with the owner |
@@ -3007,7 +3059,7 @@ Run a playbook: create one content plan per playbook item, in order, as a batch.
 | `variables` | object | No | Values for the playbook's variables by name, e.g. `{ "Product": "Acme" }` (up to 500 characters each). Every variable the playbook marks required must be given |
 | `targeting_dimension_ids` | integer[] | No | Run-wide targeting dimension options (audience, product, capability) applied to created content steps for this run (beats template defaults; `[]` clears template defaults for the run; overridden per step by `step_overrides`) |
 | `context_collection_ids` | integer[] | No | Run-wide context collections applied to created content steps for this run (beats template defaults; `[]` clears template defaults for the run; overridden per step by `step_overrides`) |
-| `step_overrides` | array | No | Per-step overrides (`[{ item_id, owner?, prompt?, blueprint_id?, targeting_dimension_ids?, context_collection_ids?, target_content_id?, target_document_id?, review_mode?, document_update? }]`; precedence: step override > run-wide > template default; nothing saved on template). Any step kind accepts `owner` (`{ user_id }` or `{ name }`; changing owner or setting typed `name` turns `do_on_date` off, while keeping the same member owner keeps it on). Only content steps accept `prompt` (non-blank; `{Variable}` filled; blank prompts refused), `blueprint_id` (UUID, integer, or `null`), `targeting_dimension_ids`, `context_collection_ids`, `target_content_id`/`target_document_id` (UUID or `null` to clear), `review_mode` (`"approval"` \| `"direct"`), or `document_update` (`{ mode?, target_content_id?, review_mode?, instructions? }`; `{Variable}` tokens in `instructions` are filled; passing content-only fields on checklist/action steps is refused). On a workflow step, only `owner` is accepted (never `prompt`, `blueprint_id`, targeting or collections, nor a typed owner `name`); a custom-workflow step's owner stays pinned to the person who made the workflow, and a team-shared setup allows `owner.user_id` only for a teammate who can run it. `step_overrides` never accepts `kind` or `workflow`. |
+| `step_overrides` | array | No | Per-step overrides (`[{ item_id, owner?, prompt?, blueprint_id?, targeting_dimension_ids?, context_collection_ids?, target_content_id?, target_document_id?, review_mode?, document_update? }]`; precedence: step override > run-wide > template default; nothing saved on template). Any step kind accepts `owner` (`{ user_id }` or `{ name }`; changing owner or setting typed `name` turns `do_on_date` off, while keeping the same member owner keeps it on). Only content steps accept `prompt` (non-blank; `{Variable}` filled; blank prompts refused), `blueprint_id` (UUID, integer, or `null`), `targeting_dimension_ids`, `context_collection_ids`, `target_content_id`/`target_document_id` (UUID or `null` to clear), `review_mode` (`"approval"` \| `"direct"`), or `document_update` (`{ mode?, target_content_id?, review_mode?, instructions? }`; `{Variable}` tokens in `instructions` are filled; on curator-restricted teams, an override that sets or changes `review_mode: "direct"` targeting a Reference Library-linked document requires a Reference Library curator; passing content-only fields on checklist/action steps is refused). On a workflow step, only `owner` is accepted (never `prompt`, `blueprint_id`, targeting or collections, nor a typed owner `name`); a custom-workflow step's owner stays pinned to the person who made the workflow, and a team-shared setup allows `owner.user_id` only for a teammate who can run it. `step_overrides` never accepts `kind` or `workflow`. |
 | `suggestion_id` | string (uuid) | No | Start a call or workflow playbook suggestion from `list_playbook_suggestions` (call suggestions start uncovered steps; workflow suggestions lock workflow-prefilled variables and allow passing additional variables; replays return the started cycle) |
 | `skip_item_ids` | integer[] | No | Ids (from `get_playbook`) of steps to leave out of this cycle. Any step can be left out (a step marked `optional` is one to ask the user about), and at least one step must remain |
 | `include_item_ids` | integer[] | No | Ids (from `get_playbook`) of OFF-BY-DEFAULT (`off_by_default`) steps to include in this running playbook. Any off-by-default step not named here is left out, and any `builds_on` link to a left-out step is dropped. Unknown IDs are refused |
@@ -3018,7 +3070,7 @@ Run a playbook: create one content plan per playbook item, in order, as a batch.
 |---|---|---|
 | `playbook_id` | integer | The instantiated playbook |
 | `run_id` | integer | ID of the cycle (run) this created — the group the plans belong to |
-| `run` | object | The created cycle: `id`, `name` (auto-named `"<playbook> — <Mon YYYY>"` unless you passed a name), `context` (the `topic` you passed, or null), `anchor_date`, `project_id`, `project_name`, and `link_url` (`https://app.marcora.ai/runs/{playbook_run_uuid}`) — share it to hand the user their new cycle |
+| `run` | object | The created cycle: `id`, `name` (auto-named `"<playbook> — <Mon YYYY>"` unless you passed a name), `context` (the `topic` you passed, or null), `anchor_date`, `move_weekend_dates` (present as `false` only when weekend dates are kept), `project_id`, `project_name`, and `link_url` (`https://app.marcora.ai/runs/{playbook_run_uuid}`) — share it to hand the user their new cycle |
 | `created_count` | integer | Number of plans created (one per playbook item) |
 | `plans` | array | The created content plans (same shape as `create_plan` / `get_plan`), each with its own `link_url` (`https://app.marcora.ai/plans/{plan_uuid}`). Stage `Accepted`, source `playbook` |
 | `suggestion` | object | Present when started via `suggestion_id`: updated call or workflow suggestion object (`status: "started"`) |
@@ -3092,7 +3144,7 @@ List the playbook cycles in the specified team (`team_id`): active by default, o
 | `page` | integer | No | Page number (default 1) |
 | `per_page` | integer | No | Items per page (default 20, max 100) |
 
-**Output:** `items` (each: `run_id`, `name`, `playbook_id`, `playbook_name` [`"Deleted template"` if the source template was deleted], `topic`, `anchor_date`, `project` [`project_id` / `project_name`], `created_by`, `created_at`, `status`, `progress` with `total` / `done` / `dismissed` / `by_stage`, `link_url`), plus `itemsTotal`, `curPage`, `nextPage`, `prevPage`.
+**Output:** `items` (each: `run_id`, `name`, `playbook_id`, `playbook_name` [`"Deleted template"` if the source template was deleted], `topic`, `anchor_date` (weekend dates move to a weekday unless the run kept them), `project` [`project_id` / `project_name`], `created_by`, `created_at`, `status`, `progress` with `total` / `done` / `dismissed` / `by_stage`, `link_url`), plus `itemsTotal`, `curPage`, `nextPage`, `prevPage`.
 
 **Example prompts:** "What cycles are running?" · "How is our product launch cycle going?"
 
@@ -3111,7 +3163,7 @@ Read one cycle with its steps in order (including any steps added mid-cycle via 
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `run_id` | integer | Yes | Cycle id — the integer `run_id` from `list_playbook_cycles` / `instantiate_playbook`, not a UUID |
 
-**Output:** `cycle` (same shape as a `list_playbook_cycles` row, including `project_id` / `project_name`, and `owner` — `{ user_id, name }`, the creator when no owner was set — and `playbook_name: "Deleted template"` when deleted) and `steps`. Dismissed steps stay listed but have no `position` and are not counted in `progress.total`; a written step is done only when its document is Ready (a draft that is not Ready is `In_Process`). Action steps also carry `recovery_state` (`ready`, `ready_with_history`, `starting`, `start_failed`, `working`, `needs_approval`, `resumable`, `needs_review`, `needs_new_attempt`, `unknown`, `done`, `dismissed`), `recovery_reason` (`conversation_failed`, `conversation_cancelled`, `credit_cap`, `conversation_expired`, `conversation_missing`, `retired`, `reassigned`, `start_failed`, `provider_check_failed`, or null), `recovery_changes` (`{ app, kind, status }` only; no IDs, details, reporter names or conversation IDs) and `completed_via` (`"marcora"`, `"person"` or null), each omitted when recovery is unavailable; recovery actions happen in Marcora (`link_url`), not over MCP. Each step carries `position` (omitted on a dismissed step), `plan_uuid`, `title`, `description`, `prompt` (the instructions), `stage`, `done`, `due_date`, `assigned_to` / `assigned_to_name`, `use_cycle_source`, `builds_on` (earlier steps it builds on), `document` (the produced document with link, or null), `step` (`kind`, `optional`, `do_on_date`, `draft_lead_days`, `schedule_time_zone`, `schedule` [`outcome`: `null` \| `waiting_content` \| `waiting` \| `overdue` \| `invalidated` \| `cancelled` \| `skipped` \| `claimed` \| `dispatching` \| `started` \| `failed` \| `unknown`], `goes_out_date`, `document_update` when configured [`mode`, `target_content_id`, `review_mode`, `instructions`, `target_title`, `target_link_url`, `target_can_open`, `pending_update_id`, `pending_state`, `pending_summary`, `stale`, `latest_update_id`, `latest_state`, `can_approve`, `last_outcome`, `last_error`], plus `owner_name`, `due_time`, and `goes_out_time` when set), `result` (the step's recorded link and note, or null: a checklist step can have one before it is checked or after it is unchecked, with `completed_by: null`; `stage` and `done` say whether it is complete), `link_url` and `step_link_url` (opens the cycle on that step). Use a step's `plan_uuid` with `get_plan` for full detail or `update_playbook_step_status` to finish, reopen or save a link and note on it.
+**Output:** `cycle` (same shape as a `list_playbook_cycles` row, including `project_id` / `project_name`, and `owner` — `{ user_id, name }`, the creator when no owner was set — and `playbook_name: "Deleted template"` when deleted) and `steps`. Dismissed steps stay listed but have no `position` and are not counted in `progress.total`; a written step is done only when its document is Ready (a draft that is not Ready is `In_Process`). Action steps also carry `recovery_state` (`ready`, `ready_with_history`, `starting`, `start_failed`, `working`, `needs_approval`, `resumable`, `needs_review`, `needs_new_attempt`, `unknown`, `done`, `dismissed`), `recovery_reason` (`conversation_failed`, `conversation_cancelled`, `credit_cap`, `conversation_expired`, `conversation_missing`, `retired`, `reassigned`, `start_failed`, `provider_check_failed`, or null), `recovery_changes` (`{ app, kind, status }` only; no IDs, details, reporter names or conversation IDs) and `completed_via` (`"marcora"`, `"person"` or null), each omitted when recovery is unavailable; recovery actions happen in Marcora (`link_url`), not over MCP. Each step carries `position` (omitted on a dismissed step), `plan_uuid`, `title`, `description`, `prompt` (the instructions), `stage`, `done`, `due_date`, `assigned_to` / `assigned_to_name`, `generation_mode` (`"quick"` Quick or `"multi_model"` Multi-model; omitted when automatic), `use_cycle_source`, `builds_on` (earlier steps it builds on), `document` (the produced document with link, or null), `step` (`kind`, `optional`, `do_on_date`, `draft_lead_days`, `schedule_time_zone`, `schedule` [`outcome`: `null` \| `waiting_content` \| `waiting` \| `overdue` \| `invalidated` \| `cancelled` \| `skipped` \| `claimed` \| `dispatching` \| `started` \| `failed` \| `unknown`], `goes_out_date`, `document_update` when configured [`mode`, `target_content_id`, `review_mode`, `instructions`, `target_title`, `target_link_url`, `target_can_open`, `pending_update_id`, `pending_state`, `pending_summary`, `stale`, `latest_update_id`, `latest_state`, `can_approve`, `last_outcome`, `last_error`], plus `owner_name`, `due_time`, and `goes_out_time` when set), `result` (the step's recorded link and note, or null: a checklist step can have one before it is checked or after it is unchecked, with `completed_by: null`; `stage` and `done` say whether it is complete), `link_url` and `step_link_url` (opens the cycle on that step). Use a step's `plan_uuid` with `get_plan` for full detail or `update_playbook_step_status` to finish, reopen or save a link and note on it.
 
 **Example prompts:** "What's due next in the launch cycle?" · "What did step 2 produce?"
 
@@ -3171,12 +3223,13 @@ Position: right after `after_plan_uuid`, or at the end when omitted. `builds_on`
 | `blueprint_uuid` | string (uuid) | No | Content steps: blueprint to write from (from `list_blueprints`) |
 | `kind` | string | No | `content` (default), `checklist`, `action` (needs `action` and `owner_user_id`; runs in the app, not over MCP), or `workflow` (needs `workflow`) |
 | `workflow` | object | No | Required for `kind: "workflow"`: `{ workflow_id, inputs? }`. Pick `workflow_id` from `list_playbook_workflow_options`; `inputs` maps each declared workflow input to `{ from: "step", plan_uuid }`, `{ from: "field", name, value? }` or `{ from: "text", value }` (team-shared setups accept `step` inputs only) |
+| `generation_mode` | string/null | No | Content steps only: `"quick"` (Quick) or `"multi_model"` (Multi-model); omit or `null` for automatic |
 | `use_cycle_source` | boolean | No | Content steps: inject a live snapshot of the running cycle (omits private steps with a footer count) |
 | `draft_lead_days` | integer | No | Content steps: whole calendar days before `due_date` (0–365; later editing schedule-sensitive fields via `update_plan` turns auto-generate off) |
 | `targeting_dimension_ids` | integer[] | No | Content steps: targeting dimension options (audience, product, capability) for this step (starts empty unless explicitly passed — no cycle inheritance) |
 | `context_collection_ids` | integer[] | No | Content steps: context collections for this step (starts empty unless passed — no cycle inheritance) |
 | `action` | object/null | No | Required for `kind: "action"`: `{ instruction }`, a plain sentence or two (up to 12,000 characters, `{Variable}` allowed) |
-| `document_update` | object/null | No | Content steps only: update an existing document instead of creating a new one (`{ mode: "create" \| "update", target_content_id \| target_document_id, review_mode: "approval" \| "direct", instructions }`). Setting `mode: "update"` requires a target UUID (`target_content_id` / `target_document_id`) |
+| `document_update` | object/null | No | Content steps only: update an existing document instead of creating a new one (`{ mode: "create" \| "update", target_content_id \| target_document_id, review_mode: "approval" \| "direct", instructions }`). Setting `mode: "update"` requires a target UUID (`target_content_id` / `target_document_id`). On curator-restricted teams, setting `review_mode: "direct"` targeting a Reference Library-linked document requires a Reference Library curator |
 | `owner_user_id` | integer | No | Team member who owns the step (defaults to caller). Do not send together with `owner_name` |
 | `owner_name` | string | No | Typed owner (agent or non-member) instead of `owner_user_id`. Not for `action` or `workflow` steps. See `list_playbook_owner_names` |
 | `due_date` | string | No | `YYYY-MM-DD` deadline the step is due |
@@ -3291,7 +3344,7 @@ Replace the workflow and input mappings on an open playbook workflow step (`plan
 
 ### `update_playbook_cycle`
 
-Rename a cycle, change its topic or launch day and/or hand it to a new owner. Pass only what changes: `anchor_date` (`YYYY-MM-DD`; `null` clears) changes the launch day, and only the cycle owner, its creator or a team admin may change it. With `move_steps: true`, every step that is not Complete or Dismissed moves its due and goes-out dates by the same number of days (teammates' private steps included; step text is not rewritten); nothing moves when there was no previous launch day or when clearing it. Ask the user whether to move the steps first. `name` replaces the cycle name (it cannot be blank); `topic` replaces the topic (up to 4,000 characters; `null` or blank clears it); `owner_user_id` hands the cycle to another team member (valid on its own). Only the cycle owner, its creator or a team admin may change the owner, and the new owner must be an active Admin, Editor or Creator. The owner change is checked first, so a refused handover leaves the name and topic unchanged. While the cycle is linked to its project's brief, `topic` reads and rewrites that brief document (you need edit rights on it): read the brief first with `list_projects` or `get_content`. The 4,000-character limit applies to this input; for a longer brief, edit the document with `update_content`. Clearing the topic empties the brief. If the brief has formatting a plain-text save would lose, or it is open in a document editor, the call fails with 409 `project_brief_editor_required`: edit the brief document with `get_content` / `update_content` instead. Changing or removing the project's brief, moving or deleting it, or deleting the project ends the link permanently; the cycle then keeps its own copy of the topic. Reading `topic` returns the brief's plain text, or null if you cannot read the brief. The owner's open unstarted steps move with the cycle. The topic is folded into the prompt of content steps generated afterwards, so steps already generated are not changed by it.
+Rename a cycle, change its topic or launch day and/or hand it to a new owner. Pass only what changes: `anchor_date` (`YYYY-MM-DD`; `null` clears) changes the launch day, and only the cycle owner, its creator or a team admin may change it. With `move_steps: true`, every step that is not Complete or Dismissed moves its due and goes-out dates (teammates' private steps included; step text is not rewritten), keeping them off weekends (Friday before the launch day, Monday after; dates on the launch day stay; no holidays) unless the run kept weekend dates; with no previous launch day, each missing due or goes-out date gets the playbook's date from that day (a due or goes-out date already set stays, and only the missing one is filled in; steps with no offset or whose playbook step is gone stay undated; the run's own weekend setting applies). Clearing the launch day moves nothing. Ask the user whether to move the steps first. `name` replaces the cycle name (it cannot be blank); `topic` replaces the topic (up to 4,000 characters; `null` or blank clears it); `owner_user_id` hands the cycle to another team member (valid on its own). Only the cycle owner, its creator or a team admin may change the owner, and the new owner must be an active Admin, Editor or Creator. The owner change is checked first, so a refused handover leaves the name and topic unchanged. While the cycle is linked to its project's brief, `topic` reads and rewrites that brief document (you need edit rights on it): read the brief first with `list_projects` or `get_content`. The 4,000-character limit applies to this input; for a longer brief, edit the document with `update_content`. Clearing the topic empties the brief. If the brief has formatting a plain-text save would lose, or it is open in a document editor, the call fails with 409 `project_brief_editor_required`: edit the brief document with `get_content` / `update_content` instead. Changing or removing the project's brief, moving or deleting it, or deleting the project ends the link permanently; the cycle then keeps its own copy of the topic. Reading `topic` returns the brief's plain text, or null if you cannot read the brief. The owner's open unstarted steps move with the cycle. The topic is folded into the prompt of content steps generated afterwards, so steps already generated are not changed by it.
 
 Targeting dimensions and context collections belong on individual content steps via `update_plan` and are **refused** here. To change a step's title, prompt, due date, targeting, assignee, or to dismiss it, use `update_plan` with the step's `plan_uuid` (from `get_playbook_cycle`); to complete or reopen it, `update_playbook_step_status`.
 
@@ -3305,16 +3358,16 @@ Targeting dimensions and context collections belong on individual content steps 
 | `owner_user_id` | integer | No | New cycle owner (`user_id` of an active Admin, Editor or Creator). Omit to keep the owner. Moves the owner's open unstarted steps with it |
 | `topic` | string or null | No | New topic. Omit to keep it; `null` or blank clears it |
 | `anchor_date` | string or null | No | New launch day, `YYYY-MM-DD`. Omit to keep it; `null` clears it |
-| `move_steps` | boolean | No | Only with `anchor_date`: `true` also moves the unfinished steps' dates by the same number of days. Default `false` changes only the launch day |
+| `move_steps` | boolean | No | Only with `anchor_date`: `true` also moves unfinished steps' dates (or, with no previous launch day, gives each missing due or goes-out date the playbook's date from that day; a due or goes-out date already set stays, and only the missing one is filled in; no-offset or removed steps stay undated), keeping them off weekends (Friday before launch day, Monday after; launch day stays; no holidays) unless the run kept weekend dates. Clearing `anchor_date` moves nothing; default `false` changes only the launch day |
 
-**Output:** `run_id`, `name`, `playbook_id`, `playbook_name`, `topic`, `anchor_date`, `project_id`, `project_name`, `updated_at`, `link_url`; plus `owner` (`user_id`, `name`), `owner_handover` (`open_steps_moved`, `named_steps_moved`, `steps_stayed`) when `owner_user_id` was passed, and `moved_steps` (how many steps had their dates moved) when `anchor_date` was passed.
+**Output:** `run_id`, `name`, `playbook_id`, `playbook_name`, `topic`, `anchor_date`, `project_id`, `project_name`, `updated_at`, `link_url`; plus `owner` (`user_id`, `name`), `owner_handover` (`open_steps_moved`, `named_steps_moved`, `steps_stayed`) when `owner_user_id` was passed, and `moved_steps` (how many steps had their dates moved or dated) when `anchor_date` was passed.
 
 **Example prompts:** "Rename this cycle to Aurora launch" · "Hand this cycle to Dana" · "Change the cycle's topic to the December release"
 ---
 
 ### `generate_cycle_content`
 
-Start "Generate all" on a cycle: generate the document for every step that has none yet, in step order, on the server (it keeps going after the call returns). Requires an **Admin** or **Creator** role. Each step is generated with the cycle's topic and the steps it builds on. Generates open `content` steps assigned to or created by the caller (including steps you created that are assigned to a teammate); checklist and action steps, dismissed steps, already-generated steps, and teammates' private or unowned steps are skipped with a reason. When an update-mode step produces a proposal awaiting review (`review_mode: "approval"`), the piece finishes at `status: "skipped"` with `reason: "needs_review"` rather than blocking later steps — inspect and apply it with `list_document_updates` and `resolve_document_update`. **Uses the team's credits, one generation per step**; if credits run out the batch stops cleanly and the remaining steps are reported as `not_started`. Only one batch runs per cycle at a time: calling again while one runs returns `started: false` with the running batch. Not idempotent. For a single step use `produce_plan`.
+Start "Generate all" on a cycle: generate the document for every step that has none yet, in step order, on the server (it keeps going after the call returns). Requires an **Admin** or **Creator** role. Each step is generated with the cycle's topic and the steps it builds on. Generates open `content` steps assigned to or created by the caller (including steps you created that are assigned to a teammate); checklist and action steps, dismissed steps, already-generated steps, and teammates' private or unowned steps are skipped with a reason. When an update-mode step produces a proposal awaiting review (`review_mode: "approval"`), the piece finishes at `status: "skipped"` with `reason: "needs_review"` rather than blocking later steps — inspect and apply it with `list_document_updates` and `resolve_document_update`. On curator-restricted teams, running a `review_mode: "direct"` update into a Reference Library-linked document requires a Reference Library curator. **Uses the team's credits, one generation per step**; if credits run out the batch stops cleanly and the remaining steps are reported as `not_started`. Only one batch runs per cycle at a time: calling again while one runs returns `started: false` with the running batch. Not idempotent. For a single step use `produce_plan`.
 
 **Parameters:**
 
@@ -3322,8 +3375,9 @@ Start "Generate all" on a cycle: generate the document for every step that has n
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `run_id` | integer | Yes | Cycle id from `list_playbook_cycles` / `instantiate_playbook` |
+| `writing` | string | No | `"step_settings"` (default, follows each step's saved Quick or Multi-model setting) or `"quick"` (writes every step on Quick without changing saved settings) |
 
-**Output:** `started`, `nothing_to_generate`, `batch`, `pieces` (each: `position`, `plan_uuid`, `title`, `status` of `queued` / `generating` / `done` / `failed` / `blocked` / `skipped` / `not_started`, `reason` — including `needs_review` for update proposals awaiting approval — `message`, `generation_id`, `depends_on`) and `cycle_link_url`. Async: poll `get_cycle_generation` (and `get_generation_status` for one step's `generation_id`).
+**Output:** `started`, `nothing_to_generate`, `batch` (including `writing`: `"step_settings"` or `"quick"`), `pieces` (each: `position`, `plan_uuid`, `title`, `status` of `queued` / `generating` / `done` / `failed` / `blocked` / `skipped` / `not_started`, `reason` — including `needs_review` for update proposals awaiting approval — `message`, `generation_id`, `depends_on`) and `cycle_link_url`. Async: poll `get_cycle_generation` (and `get_generation_status` for one step's `generation_id`).
 
 **Example prompts:** "Write all the content in the launch cycle"
 
@@ -3340,7 +3394,7 @@ Read the latest "Generate all" batch of a cycle: overall status (`running`, `com
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `run_id` | integer | Yes | Cycle id from `list_playbook_cycles` |
 
-**Output:** `batch` (or null) and `cycle_link_url`.
+**Output:** `batch` (including `writing`: `"step_settings"` or `"quick"`, or null) and `cycle_link_url`.
 
 **Example prompts:** "How is the cycle generation going?"
 
@@ -3388,7 +3442,7 @@ Lists pending or historical document update proposals (across content plans, pla
 
 Approves and applies, or discards (rejects), a suggested document update by `update_id` (interactive conversations only; background workflow or playbook action runs are refused). Always call `list_document_updates` with `update_id` first, inspect the diff, and confirm with the user unless they asked you to apply or discard it.
 
-- **`decision: "approve"`** applies the reviewed draft to the target document (or confirms a `no_changes` plan update as done). Pass the proposal's `base_hash` as `expected_base_hash` so newer edits are not overwritten. For a battlecard update that adds to the team Reference Library, only a Reference Library curator can approve it (even if someone else manages the watch); if approval returns `private_sources_confirmation_required`, ask the user and repeat with `confirm_private_sources` (only the source owner can release private material).
+- **`decision: "approve"`** applies the reviewed draft to the target document (or confirms a `no_changes` plan update as done). Pass the proposal's `base_hash` as `expected_base_hash` so newer edits are not overwritten. On teams that restrict Reference Library changes to curators, only a Reference Library curator can approve a plan's document update into a document linked to a Reference Library item, or a battlecard update that adds to the team Reference Library (even if someone else manages the watch); if approval returns `private_sources_confirmation_required`, ask the user and repeat with `confirm_private_sources` (only the source owner can release private material).
 - **`decision: "discard"`** discards (rejects) a pending, conflict, or `no_changes` proposal without changing the target document. Confirm before discarding. Re-run `produce_plan` with `redraft: true` on a plan update for a fresh proposal; workflow-sourced updates do not support redraft. For a battlecard update that adds to the team Reference Library, a Reference Library curator or the watch's manager can discard it (the caller must still be able to view the watch and open any existing target document).
 
 **Parameters:**
