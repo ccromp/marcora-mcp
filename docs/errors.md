@@ -112,11 +112,11 @@ Neither error returns any context or the project's brief.
 
 ### Content generation timeout
 
-**Cause:** Content and blueprint generation can take a few minutes: Quick content up to about 3½ minutes, Multi-model and blueprint content 3–5 minutes, and blueprint creation/drafting 1–3 minutes.
+**Cause:** Content and blueprint generation can take a few minutes (blueprint creation/drafting 1–3 minutes).
 
 **Solutions:**
-- This is normal behavior, not an error. Wait for the response to complete.
-- For blueprint-based and Multi-model generation (`generation_mode: "multi_model"`), `create_content` returns a `generation_id` (and on the `blueprint_uuid` path, also the draft's `content_id` and `link_url` at start) — use `get_generation_status` to poll for completion. `produce_plan`, `create_blueprint`, `create_blueprint_draft`, and `finalize_blueprint_draft` also return a `generation_id` immediately (`status: "processing"`) for polling via `get_generation_status`
+- This is normal behavior, not an error. Wait for the response to complete (allow a long timeout for synchronous `create_content` with `instructions`).
+- For blueprint-based generation (`blueprint_uuid`), `create_content` returns a `generation_id` plus the draft's `content_id` and `link_url` at start — use `get_generation_status` to poll for completion (legacy async calls that pass `generation_mode: "multi_model"` without a blueprint also return a `generation_id`). `produce_plan`, `create_blueprint`, `create_blueprint_draft`, and `finalize_blueprint_draft` also return a `generation_id` immediately (`status: "processing"`) for polling via `get_generation_status`
 - Do not retry the call while a generation is in progress
 
 ### Invalid category_id or dimension_option_ids
