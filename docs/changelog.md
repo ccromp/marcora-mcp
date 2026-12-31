@@ -4,6 +4,10 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ## Unreleased
 
+### Added
+- **`project_brief.settled_facts` (`list_projects` with `project_id`, `get_relevant_context`):** when a project has fresh settled facts choosing its brief over team-readable Reference Library sentences, `project_brief` now includes `settled_facts` (`[{ brief_sentence, overrides_library_sentences }]`) and instructs assistants to follow the brief on those facts in that project only. Omitted when there are none.
+- **`update_ci_finding_status` (`status: "use_brief"`):** records that a team project brief wins over conflicting Reference Library sentence(s) on a Grounding conflict finding (`content_conflict`) in that project only, with no AI and no credits. Private briefs, non-team-shared library sources, documents briefing more than one project, and Undo stay in the Marcora app.
+
 ### Changed
 - **The finding tools also work on document issues:** content that still states a fact your team changed or deleted. `list_ci_findings` lists and reads them, `apply_finding_fix` fixes them (new optional `confirm_private_sources`), `get_generation_status` reports how the fix is going (`flow_type: "document_fix"`), `undo_finding_fix` reverts it, and `update_ci_finding_status` dismisses one (new optional `dismiss_reason` and `note`). No new tools.
 - **`undo_finding_fix` reopens answered questions:** undoing an answered Context Health question (`decision: "ask"`) restores the text and reopens the finding with `status: "pending"`, its original question and choices, and `undone_at: null` so it can be answered again with `answer_finding_question` (and undone again). Automatic and suggested fixes still stay `dismissed` with `undone_at` set, and document issues still queue (`status: "undo_queued"`).

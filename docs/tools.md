@@ -1037,6 +1037,7 @@ The response includes the team's Brand Foundation (company overview, brand voice
 | `content_intro` | string | The brief's full body when it is 600 words or fewer; otherwise its opening 400 words |
 | `truncated` | boolean | `true` when `content_intro` is an excerpt — call `get_content` with `content_id` for the full body |
 | `read_first` | string | An instruction to read the brief before working in the project, naming the `content_id` to fetch |
+| `settled_facts` | array | Present only when this project has fresh settled facts choosing the brief over team-readable Reference Library sentences; absent otherwise. Each item has `brief_sentence` (string) and `overrides_library_sentences` (string[]). Follow the brief on those facts in this project only and do not "correct" them from the library |
 
 **`brand_foundation` object:**
 
@@ -1197,6 +1198,7 @@ Status meanings:
 - `resolved` — the underlying issue was fixed outside Marcora (records who resolved it and when). This records resolution **only** — it does **not** apply a fix (and does not create an undoable Marcora edit). To apply a fix, use `apply_finding_fix`.
 - `decline` — decline a queued library `auto_fix` before it runs (`declined: true`, stays visible in `bucket: "queued"` for reversal).
 - `undecline` — restore a declined library `auto_fix` back to the active queue.
+- `use_brief` — on a Grounding conflict finding (`content_conflict`) for a team project brief (either on the brief itself or on a draft that agrees with its brief), record that the brief wins over the conflicting library sentence(s) in that project only. Uses no AI and no credits. Private briefs, non-team-shared library sources, documents that brief more than one project, and Undo stay in the Marcora app.
 
 **Parameters:**
 
@@ -1204,16 +1206,16 @@ Status meanings:
 |---|---|---|---|
 | `team_id` | integer | Yes | Team id to scope this call to (from `initialize` instructions or `get_current_user_info`) |
 | `finding_id` | string (uuid) | Yes | UUID of the finding (from `list_ci_findings`) |
-| `status` | string | Yes | New status: `acknowledged`, `dismissed`, `resolved`, `decline`, or `undecline` |
+| `status` | string | Yes | New status: `acknowledged`, `dismissed`, `resolved`, `decline`, `undecline`, or `use_brief` |
 
 **Output:**
 
-The updated presented finding object (including `status`, `declined`, `declined_at`, `declined_by`, `can_undo`, `clear_reason`, and `link_url`).
+The updated presented finding object (including `status`, `declined`, `declined_at`, `declined_by`, `can_undo`, `clear_reason`, and `link_url`). For `use_brief`, returns `id`, `status`, `project_id`, `decision_id`, `decision_status`, `version`, `brief_sentence`, `overrides_library_sentences`, and `link_url`.
 
 **Authorization:** requires **Admin or Creator** role. `decline` and `undecline` also require all cited evidence to be readable. On teams that restrict Reference Library changes to curators, only a Reference Library curator can change a Reference Library finding (`acknowledged`, `dismissed`, `resolved`, `decline`, or `undecline`); document grounding findings are unaffected.
 
 **Errors:**
-- **Invalid status** — must be one of `acknowledged`, `dismissed`, `resolved`, `decline`, `undecline`.
+- **Invalid status** — must be one of `acknowledged`, `dismissed`, `resolved`, `decline`, `undecline`, `use_brief`.
 - **Finding not found** / **You do not have access to this finding.** — `finding_id` is unknown, its target is inaccessible, or (for `decline`/`undecline`) its cited evidence cannot be accessed.
 - **Conflict (409, `isError: true`)** — e.g. `finding_not_queued`, `finding_already_applied`, `finding_not_declined`.
 
@@ -2529,6 +2531,7 @@ Returns all projects visible to the current user. Projects organize content into
 | `content_intro` | string | The brief's full body when it is 600 words or fewer; otherwise its opening 400 words |
 | `truncated` | boolean | `true` when `content_intro` is an excerpt — call `get_content` for the full body |
 | `read_first` | string | An instruction to read the brief before working in the project, naming the `content_id` to fetch |
+| `settled_facts` | array | Present only when this project has fresh settled facts choosing the brief over team-readable Reference Library sentences; absent otherwise. Each item has `brief_sentence` (string) and `overrides_library_sentences` (string[]). Follow the brief on those facts in this project only and do not "correct" them from the library |
 
 **Example prompts:**
 - "Show me my projects"

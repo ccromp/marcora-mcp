@@ -163,7 +163,7 @@ Releases are tagged `marcora-vX.Y.Z` — see [Releases](https://github.com/ccrom
 | Context & Resources | `refresh_context_item_from_source` | Replace a context item's text with the file's current text from its app |
 | Sales Enablement | `find_enablement_documents` | Find and browse curated Sales Enablement documents (always listed; returns `enabled: false` with a message when the team does not have Sales Enablement, which comes with the Business plan) |
 | Context Health | `list_ci_findings` | List findings by queue/lifecycle `bucket` (`questions`, `queued`, `applied`, `cleared`) or `status`, or pass `finding_id` to read one finding in full detail |
-| Context Health | `update_ci_finding_status` | Acknowledge, dismiss, resolve, decline, or undecline a finding |
+| Context Health | `update_ci_finding_status` | Acknowledge, dismiss, resolve, decline, undecline, or record `use_brief` on a Grounding conflict finding |
 | Context Health | `answer_finding_question` | Answer an open question finding (`apply`, `edit`, `leave_out`, `library_right`, `this_right` with optional `right_source_id`, `both_right`) |
 | Context Health | `undo_finding_fix` | Revert an applied Marcora fix when `can_undo` is true |
 | Content Grounding | `check_content_grounding` | Check a document's claims against your context library |
