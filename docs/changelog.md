@@ -5,7 +5,7 @@ All notable changes to the Marcora MCP server will be documented in this file.
 ## Unreleased
 
 ### Changed
-- **Admin access to former members' shared work (`update_content`, `update_plan`, `update_playbook`, `update_playbook_step_status`, `update_workflow`, `run_workflow`):** updated descriptions and docs where they stated only the creator could change visibility, edit a step, or update/run an ordinary workflow. Once the creator is no longer active on the team (Inactive, removed, account deleted including its 7-day window, or paused by a smaller plan), an active team admin may perform those actions on shared work. No new or removed tools or parameter changes.
+- **Admin access to former members' shared work (`update_content`, `update_plan`, `update_playbook`, `update_playbook_step_status`):** updated descriptions and docs where they stated only the creator could change visibility or edit a step. Once the creator is no longer active on the team (Inactive, removed, account deleted including its 7-day window, or paused by a smaller plan), an active team admin may perform those actions on shared work. Ordinary (non-template) workflows remain creator-only over MCP (an admin takes them over in the app first). No new or removed tools or parameter changes.
 
 ## 2027-01-01 (Blueprint writing packages, project brief choices, one-card rule and not_fixable refusal)
 
