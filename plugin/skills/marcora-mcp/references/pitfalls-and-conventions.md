@@ -16,9 +16,9 @@ Read this before a call you are unsure about, or when you hit a convention you d
 
 - **Don't re-send the brief on every call.** `include_project_brief` defaults to `true`; after the first `get_relevant_context` call for a project (or once you have the brief from `list_projects`), pass `false` for that project.
 
-- **Async generation is silent unless you poll.** Blueprint-driven or Multi-model `create_content`, `produce_plan`, `create_blueprint`, `create_blueprint_draft`, and `finalize_blueprint_draft` return a `generation_id` immediately. Without polling, the user thinks nothing happened. Poll `get_generation_status` every ~30s; surface progress every minute.
+- **Async generation is silent unless you poll.** Blueprint-driven or Extra polish `create_content`, `produce_plan`, `create_blueprint`, `create_blueprint_draft`, and `finalize_blueprint_draft` return a `generation_id` immediately. Without polling, the user thinks nothing happened. Poll `get_generation_status` every ~30s; surface progress every minute.
 
-- **Quick generation can take up to about 3½ minutes.** Freeform `create_content` with `instructions` (Quick, no blueprint) returns the full content directly, but the wait is real (about 45 s to 3½ min). Tell the user before calling, and allow a long timeout. `use_extended_thinking: false` is faster.
+- **Standard freeform generation can take up to about 3½ minutes.** Freeform `create_content` with `instructions` (Standard, no blueprint) returns the full content directly, but the wait is real (about 45 s to 3½ min). Tell the user before calling, and allow a long timeout. `ai_provider` and `use_extended_thinking` no longer have any effect.
 
 - **`content` and `instructions` are mutually exclusive on `create_content`.** Pick one mode. `content` cannot combine with `blueprint_uuid` either.
 
