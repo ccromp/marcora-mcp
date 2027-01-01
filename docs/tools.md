@@ -2197,7 +2197,7 @@ Update a content document by `content_id`. Partial-update semantics — every fi
 | `content` | string | No | New full markdown body. Omit to leave body unchanged |
 | `name_override` | string | No | Custom document name (up to 500 characters; existing longer names may be kept or shortened). Setting this locks the name (won't auto-resync from the content's first line on future edits) |
 | `stage` | string | No | `in_progress` or `ready` |
-| `visibility` | string | No | `private` or `team` |
+| `visibility` | string | No | `private` or `team` (creator, or a team admin once they are no longer active; making it private makes the admin its owner, and Sales Enablement documents must be unpublished first) |
 | `category_id` | integer \| null | No | Category ID from `list_content_categories`. Omit to leave unchanged; pass `null` to clear the category |
 | `project_id` | string (uuid) | No | Project UUID to associate with this content. Replaces any existing project association |
 | `style_profile_id` | string (uuid \| null) | No | A `profile_id` from `style_profiles` in `get_brand_foundation`, or `null` to reset to the project or House style (`""` is ignored), without rewriting the document text. Refused while Style rules are off for the team |
@@ -2878,7 +2878,7 @@ Partial update of a plan: mutable fields and stage transitions. All fields are o
 | `schedule_time_zone` | string | No | IANA time zone for scheduled step generation |
 | `generation_settings` | object/null | No | `{ generation_mode?: "quick" \| "multi_model" \| null, use_cycle_source?: boolean, calls_source?: object \| null }`. Replaces other keys; a saved `generation_mode` is kept when omitted or when `generation_settings: null` is sent (`{ generation_mode: null }` resets to automatic) |
 | `assigned_to` | integer | No | Integer user ID. Must be an enabled member of that team. Choosing a team member also clears `owner_name`. Refused on a custom-workflow step, whose owner stays the person who made the workflow |
-| `visibility` | string | No | `private` or `team` (creator-only) |
+| `visibility` | string | No | `private` or `team` (creator, or a team admin once they are no longer active) |
 | `reference_document_ids` | string[] | No | A non-empty array REPLACES the full set of reference documents while keeping existing cycle step links unless `builds_on_plan_ids` is sent or earlier same-cycle plan UUIDs are included; any other plan or unknown ID is rejected. `[]` is ignored |
 | `builds_on_plan_ids` | string[]/null | No | REPLACES the `plan_uuid`s of earlier same-cycle steps this step builds on while keeping reference documents. Self, later, out-of-cycle, and unknown IDs are rejected. Pass `[]` or `null` to clear step links |
 | `context_collection_ids` | integer[] | No | Replaces the full set of context collections (`[]` clears; `null` is ignored) |
@@ -3008,7 +3008,7 @@ Create a reusable content playbook — an ordered template of content-plan items
 
 ### `update_playbook`
 
-Edit a content playbook. Any playbook is fully editable. Pass only the fields to change: `name`, `description`, `variables`, `anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, and `project_name_pattern` patch in place. If `items` is provided it sets the playbook's items and their order; omit `items` to leave them untouched. Changing `visibility` is creator-only.
+Edit a content playbook. Any playbook is fully editable. Pass only the fields to change: `name`, `description`, `variables`, `anchor_date`, `anchor_label`, `default_project_id`, `new_project_each_use`, and `project_name_pattern` patch in place. If `items` is provided it sets the playbook's items and their order; omit `items` to leave them untouched. Changing `visibility` requires the creator (or a team admin once they are no longer active).
 
 **Workflow steps are never deleted by accident.** `get_playbook` leaves workflow steps out by default, so a client editing from that view would drop them. When `items` is sent without `include_workflow_steps: true` and without any workflow step, and the playbook has a workflow step whose `id` is missing from `items`, the call is refused with a 409 ("Nothing was changed. This playbook has workflow steps that are not included in this edit…") and nothing is written. Read with `get_playbook` `include_workflow_steps: true` and send the workflow steps back in `items` with their `id`s, or pass `include_workflow_steps: true` to remove one on purpose. Custom-workflow steps keep their owner pinned to the person who made the workflow.
 
@@ -3020,7 +3020,7 @@ Edit a content playbook. Any playbook is fully editable. Pass only the fields to
 | `playbook_id` | integer | Yes | ID of the playbook to update |
 | `name` | string | No | New name |
 | `description` | string | No | New description (pass `null` to clear) |
-| `visibility` | string | No | `team` or `private` (creator-only) |
+| `visibility` | string | No | `team` or `private` (creator, or a team admin once they are no longer active) |
 | `anchor_date` | string | No | Set the playbook's `YYYY-MM-DD` reference date. Omit to keep the current value; pass `null` to clear it. Weekend step dates move to a weekday when run unless opted out |
 | `items` | array | No | If provided, sets the ordered item list. **Send every item you keep back with its `id` from `get_playbook`** (ids are re-issued each time items are saved, so use the latest read): an item sent with its `id` keeps omitted fields and step settings, including `builds_on` remapped to the kept items' new positions (links to removed steps are dropped; moving a step ahead of a step it builds on is rejected unless `builds_on` is also sent; pass `[]` or `null` to clear). An item without `id` is a new step. A list with no current ids that would reset checklist/action steps or step settings is refused and nothing is written; to rewrite steps on purpose, send `kind` on every item. Step fields: `kind`, `optional`, `off_by_default`, `owner_user_id`, `owner_name`, `due_time`, `goes_out_offset_days`, `goes_out_time`, `targeting_dimension_ids`, `context_collection_ids` (hidden collections the saving caller cannot see are preserved), `generation_mode` (`"quick"` Quick, `"multi_model"` Multi-model, omit to keep, `null` to reset to automatic), `use_cycle_source`, `draft_lead_days`, `document_update` (`{ mode?: "create" | "update", target_content_id?, review_mode?: "approval" | "direct", instructions? }` on content steps; on curator-restricted teams, adding or changing a `review_mode: "direct"` step targeting a Reference Library-linked document requires a Reference Library curator), `blueprint_id` (accepts blueprint UUIDs from `list_blueprints`; `null` clears; 400 on malformed, empty, unknown, cross-team, or another member's private blueprint), `action` (same rules as `create_playbook`; `null` or `[]` clears readable fields; `reviewer` is deprecated and ignored). |
 | `anchor_label` | string | No | What `anchor_date` is called in the app, e.g. "Launch day" (up to 60 characters). `null` clears it |
@@ -3564,7 +3564,7 @@ Create a new workflow template for the specified team (`team_id`). Requires an A
 
 ### `update_workflow`
 
-Partial update of a workflow — only the keys you send mutate; unspecified keys are preserved. Read the workflow first with `list_workflows` and its `workflow_id`, then send the minimal diff. Who can update it: for a workflow set up from a template, the owner or a team admin if it is shared with the team, only the owner if it is private, and it changes through its setup (a direct edit returns `setup_required`; see [Changing a saved workflow's setup](#changing-a-saved-workflows-setup)); for any other workflow, only its creator (`created_by_user_id`).
+Partial update of a workflow — only the keys you send mutate; unspecified keys are preserved. Read the workflow first with `list_workflows` and its `workflow_id`, then send the minimal diff. Who can update it: for a workflow set up from a template, the owner or a team admin if it is shared with the team, only the owner if it is private, and it changes through its setup (a direct edit returns `setup_required`; see [Changing a saved workflow's setup](#changing-a-saved-workflows-setup)); for any other workflow, its creator (`created_by_user_id`) or a team admin once the creator is no longer active.
 
 > **Status:** `{ workflow_id, status: "active" }` sets it Active; `{ workflow_id, status: "inactive" }` sets it Turned off (its schedule is kept exactly as it was); `{ workflow_id, status: "archived" }` soft-deletes. Any other value is refused and nothing is saved — there is no `paused` workflow status. Setting a workflow Active does not turn its schedule On.
 
@@ -3598,7 +3598,7 @@ Partial update of a workflow — only the keys you send mutate; unspecified keys
 
 ### `run_workflow`
 
-Manually run a workflow now. Creates a run record and starts an automated agent session that carries out the workflow's steps, using Marcora tools and your connected apps; the session is instructed to use only the tools in the workflow's `allowed_tools`. Inspect the returned `status` to know what happened. Who can run it: for a workflow set up from a template and shared with the team, any team member, except that a message test needs its owner or a team admin; if it is private, only its owner; for any other workflow, only its creator (`created_by_user_id`). Only an **Active** workflow can run; a Turned off or archived one is refused. The schedule plays no part in a manual run.
+Manually run a workflow now. Creates a run record and starts an automated agent session that carries out the workflow's steps, using Marcora tools and your connected apps; the session is instructed to use only the tools in the workflow's `allowed_tools`. Inspect the returned `status` to know what happened. Who can run it: for a workflow set up from a template and shared with the team, any team member, except that a message test needs its owner or a team admin; if it is private, only its owner; for any other workflow, its creator (`created_by_user_id`) or a team admin once the creator is no longer active. Only an **Active** workflow can run; a Turned off or archived one is refused. The schedule plays no part in a manual run.
 
 > **Check `status`:** `running` → dispatch succeeded, the agent session is live; `failed` → dispatch failed, read `error_reason` for the cause; `skipped` → the runner decided no work was needed (rare for manual runs).
 
