@@ -3686,7 +3686,7 @@ Inspect workflow run history. Two modes, controlled by whether `run_id` is suppl
 
 ### `list_setup_workflow_templates`
 
-*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT. Requires Admin or Creator role.)*
 
 Read-only. Lists published workflow templates eligible for external MCP setup (excludes `publish-to-app`). Competitor watch, AI search visibility, and ICP & buyer research are listed with `setup_mode: "in_app"`, a plain `setup_url`, and `setup_link_tool` pointing to their read-only link tool (`get_competitor_watch_setup_link`, `get_ai_search_visibility_setup_link`, `get_icp_research_setup_link`). Other app-only templates (such as `message-testing` when your team has it and `call-import`) are listed with `setup_mode: "in_app"` and a `setup_url` to share; they cannot be set up from here. For callers in more than one enabled team, `setup_url` wraps through `/team-access?switch=<team_id>&returnTo=…` so it opens in the requested team — share it verbatim.
 
@@ -3719,7 +3719,7 @@ Read-only. Lists published workflow templates eligible for external MCP setup (e
 
 ### `suggest_competitor_watch_pages`
 
-*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT. Requires Admin or Creator role.)*
 
 Read-only and free (`discovery_cost: null`). Suggests public competitor pages (pricing, changelog, docs, blog, features), company name aliases, and a YouTube channel for a competitor website URL using SSRF-protected discovery. Private, loopback, and metadata addresses are refused (`unsafe_url`).
 
@@ -3742,7 +3742,7 @@ Read-only and free (`discovery_cost: null`). Suggests public competitor pages (p
 
 ### `list_workflow_slack_channels`
 
-*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT. Requires Admin or Creator role.)*
 
 Read-only. Lists the caller's Slack connections and channels for digest posting (`slack_channel`) or monitoring (`chat_channel`), or probes read-history permission for a chosen `channel_id`. When Slack is not connected or expired, calling without `channel_id` returns `connect_action` with an absolute link for the user; calling with `channel_id` refuses with `slack_not_connected` or `slack_connection_expired` instead.
 
@@ -3766,7 +3766,7 @@ Read-only. Lists the caller's Slack connections and channels for digest posting 
 
 ### `get_competitor_watch_setup_link`
 
-*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role; Contributors receive a refusal with no link.)*
+*(Available to external MCP clients, including ChatGPT; hidden from the in-app Marcora agent. Requires Admin or Creator role; Contributors receive a refusal with no link.)*
 
 Read-only (writes nothing, fetches nothing, starts nothing, and charges nothing). Builds a prefilled Marcora link that opens the Competitor watch setup page with 1 to 10 competitors (`name` and public `http(s)` `website` or domain). Pages, sources, schedule, Slack, and battlecards are chosen on the setup page itself. Refuses your team's own website as a competitor and refuses links over 2,048 characters without truncating. Works even when Workflows is switched off or not in the plan.
 
@@ -3786,7 +3786,7 @@ Read-only (writes nothing, fetches nothing, starts nothing, and charges nothing)
 
 ### `get_ai_search_visibility_setup_link`
 
-*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role; Contributors receive a refusal with no link.)*
+*(Available to external MCP clients, including ChatGPT; hidden from the in-app Marcora agent. Requires Admin or Creator role; Contributors receive a refusal with no link.)*
 
 Read-only (writes nothing, fetches nothing, starts nothing, and charges nothing). Builds a prefilled Marcora link that opens the AI search visibility setup page with your company and up to 15 competitors (`name` and optional public `http(s)` `website` or domain). Every competitor, question, and setting is confirmed on the setup page before starting in Marcora. Refuses your own website as a competitor and refuses links over 2,048 characters without truncating. Works even when Workflows is switched off or not in the plan (non-admins with Workflows off get the link plus an upfront `notice`).
 
@@ -3807,7 +3807,7 @@ Read-only (writes nothing, fetches nothing, starts nothing, and charges nothing)
 
 ### `get_icp_research_setup_link`
 
-*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role; Contributors receive a refusal with no link.)*
+*(Available to external MCP clients, including ChatGPT; hidden from the in-app Marcora agent. Requires Admin or Creator role; Contributors receive a refusal with no link.)*
 
 Read-only (writes nothing, fetches nothing, starts nothing, and charges nothing). Builds a prefilled Marcora link that opens the ICP & buyer research setup page with supported setup choices. Offering, hypothesis, CRM stage mapping, audience, and unlinked calls are completed on the setup page itself and cannot be passed here. Refuses links over 2,048 characters without truncating. Works even when Workflows is switched off or not in the plan (non-admins with Workflows off get the link plus an upfront `notice`).
 
@@ -3870,7 +3870,7 @@ A workflow set up from a template is changed with `preview_competitor_watch_setu
 
 ### `preview_competitor_watch_setup`
 
-*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT. Requires Admin or Creator role.)*
 
 Edit-only for MCP clients other than ChatGPT: previews changes to an existing saved Competitor watch (or other eligible template workflow) identified by `workflow_id`. To create a new Competitor watch, use `get_competitor_watch_setup_link` instead and share the link. Calling without `workflow_id` from these clients returns `isError: true` with `code: "set_up_in_app"`, `details.link_url`, and `details.not_carried` listing any fields the link could not carry.
 
@@ -3896,7 +3896,7 @@ Read-only (writes nothing). Validates the merged setup, resolves source readines
 
 ### `setup_competitor_watch`
 
-*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT by default. Requires Admin or Creator role.)*
+*(Available to external MCP clients; hidden from the in-app Marcora agent and not offered in ChatGPT. Requires Admin or Creator role.)*
 
 Edit-only for MCP clients other than ChatGPT: saves changes to an existing saved Competitor watch (or other eligible template workflow) identified by `workflow_id` and `expected_revision`. To create a new Competitor watch, use `get_competitor_watch_setup_link` instead and share the link. Calling without `workflow_id` from these clients returns `isError: true` with `code: "set_up_in_app"`, `details.link_url`, and `details.not_carried`.
 
