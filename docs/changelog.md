@@ -4,10 +4,15 @@ All notable changes to the Marcora MCP server will be documented in this file.
 
 ## Unreleased
 
+## 2027-01-02 (Draft quality, former-member admin access, reference_content_ids, answer_finding_question wording)
+
+### Skill → v0.8.38 · Plugin → v1.3.38 · `server.json` stays v1.0.28
+
 ### Changed
 - **Draft quality (`Standard` / `Extra polish`) replaces Quick / Multi-model across document generation, Blueprints, plans, and playbooks:** `generation_mode` keeps the values `"quick"` (Standard: one pass, default) and `"multi_model"` (Extra polish: writes the draft, then revises its own draft). When omitted, generation follows the step's or plan's saved pick, then the Blueprint's setting, then Standard (having a Blueprint no longer defaults to `multi_model`). If credits cover only Standard, Marcora writes Standard instead rather than refusing. `create_content` returns `generation_mode` (plus `generation_mode_note` on a credit fallback). `ai_provider` and `use_extended_thinking` on `create_content` and `produce_plan` no longer have any effect (kept so existing callers do not break). `list_blueprints` and `list_community_blueprints` return each Blueprint's effective `generation_mode`; `create_blueprint` and `finalize_blueprint_draft` accept optional `generation_mode`.
 - **`reference_content_ids` (`create_content`, `instructions` only):** also takes Reference Library items and calls, not only documents.
 - **`answer_finding_question` wording:** conflicts are described as between saved items, not only documents.
+- **Admin access to former members' shared work (`update_content`, `update_plan`, `update_playbook`, `update_playbook_step_status`):** updated descriptions and docs where they stated only the creator could change visibility or edit a step. Once the creator is no longer active on the team (Inactive, removed, account deleted including its 7-day window, or paused by a smaller plan), an active team admin may perform those actions on shared work. Ordinary (non-template) workflows remain creator-only over MCP (an admin takes them over in the app first). No new or removed tools or parameter changes.
 
 ## 2027-01-01 (Blueprint writing packages, project brief choices, one-card rule and not_fixable refusal)
 
